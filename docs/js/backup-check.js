@@ -15,7 +15,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
  */
 export function checkBackup(json) {
   if (!isObj(json)) return { ok: false, error: 'This is not an Vehicular backup (no data in it).', state: null, dropped: [], summary: null };
-  if (json.app && json.app !== 'autolime') return { ok: false, error: `This is a backup of ${String(json.app).slice(0, 20)}, not Vehicular. To bring your car over from Calamansi, use Settings › Bring my car over from Calamansi.`, state: null, dropped: [], summary: null };
+  if (json.app && json.app !== 'autolime') return { ok: false, error: `This is a backup of ${String(json.app).slice(0, 20)}, not Vehicular. To bring your car over from Broom, use Settings › Bring my car over from Broom.`, state: null, dropped: [], summary: null };
   if (!MAPS.slice(0, 4).some(k => isObj(json[k]))) return { ok: false, error: 'This is not an Vehicular backup: it has no cars or workshops.', state: null, dropped: [], summary: null };
   const s = JSON.parse(JSON.stringify(json)), dropped = [];
   for (const k of MAPS) {

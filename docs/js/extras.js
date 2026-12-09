@@ -16,7 +16,7 @@ export const TOOLS = [
   ['warranty', 'Part warranties', '🛡️', 'service', false, 'Give any part in a service a warranty; see what is still covered.'],
   ['receipt', 'Read the receipt', '🧾', 'service', false, 'In the service sheet, a photo of the receipt fills in parts and prices for you to check.'],
   ['stations', 'Fuel stations', '⛽', 'fuel', false, 'Name the station at each fill-up; see where you fill and the price a litre over time.'],
-  ['commute', 'Work commute', '🏥', 'fuel', false, 'Your km to work on shift days (from Mandarin): km and fuel for the next 30 days.'],
+  ['commute', 'Work commute', '🏥', 'fuel', false, 'Your km to work on shift days (from Opus): km and fuel for the next 30 days.'],
   ['insquotes', 'Insurance quotes', '📑', 'papers', false, 'Put renewal quotes side by side against what you pay now.'],
   ['fines', 'Traffic fines', '🚦', 'papers', false, 'A monthly nudge to check Absher, and fines paid counted in your car money.'],
   ['papercal', 'Papers in my calendar', '🗓', 'papers', false, 'Istimara, fahas, insurance and licence expiry as all-day events in Google Calendar.'],
@@ -26,7 +26,7 @@ export const TOOLS = [
   ['codes', 'Engine codes', '🟠', 'garage', true, 'Engine-light codes and dashboard lights in plain words, offline.'],
   ['noises', 'Noises', '👂', 'garage', true, 'What is that sound? A few questions, the likely causes, the Arabic for the workshop.'],
   ['anatomy', 'Anatomy', '🔍', 'garage', true, 'Every part on a drawing, with the Arabic name, and a find-it game.'],
-  ['share', 'Tell my other apps', '🔗', 'apps', true, 'Shopping needs, the trip and car money to Citrus, Calamansi, Zest, Bergamot and Sudachi. Never the plate, VIN or names.'],
+  ['share', 'Tell my other apps', '🔗', 'apps', true, 'Shopping needs, the trip and car money to Citrus, Broom, Zest, Bergamot and Sudachi. Never the plate, VIN or names.'],
 ];
 export const TOOL = Object.fromEntries(TOOLS.map(t => [t[0], { id: t[0], name: t[1], icon: t[2], tab: t[3], def: t[4], what: t[5] }]));
 export const TAB_NAME = { dash: 'Dash', service: 'Service', fuel: 'Fuel', papers: 'Papers', trip: 'Trip', garage: 'Garage', apps: 'Other apps' };
@@ -151,7 +151,7 @@ export function stations(c) {
 export const pricePerLitre = (c) => (c.fuel || []).filter(f => f.cost && f.litres).map(f => ({ date: f.date, perL: r2(f.cost / f.litres) }));
 
 // ───────────────────────── the commute (settings.custom.car.commute = km one way)
-/** Km and fuel for the shifts in the next 30 days. `workDays(from, to)` comes from Mandarin's rota (list of day keys). */
+/** Km and fuel for the shifts in the next 30 days. `workDays(from, to)` comes from Opus's rota (list of day keys). */
 export function commute(c, kmOneWay, workDays, now = new Date(), l100 = 0, perL = 0) {
   if (!kmOneWay) return null;
   const to = new Date(now); to.setDate(to.getDate() + 30); const days = workDays(startOfDay(now), to) || [];

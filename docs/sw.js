@@ -1,9 +1,10 @@
 // Vehicular service worker: precached app shell, network-first with a short timeout, Google Fonts cached for offline.
-const CACHE = 'autolime-71259154de';
+const CACHE = 'autolime-8d0d8d9385';
 const FONTS = 'autolime-fonts-v1';   // kept across releases: font files are immutable, no need to fetch them again
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap';
 // Without these the app cannot start offline: install fails (and the old worker stays) if one is missing.
-const CORE = ['./', './index.html', './css/app.css', './js/app.js', './js/util.js', './manifest.webmanifest'];
+// The shell is './' only: Cloudflare Pages answers index.html with a redirect to './', and a cached redirect can't serve a page.
+const CORE = ['./', './css/app.css', './js/app.js', './js/util.js', './manifest.webmanifest'];
 // Everything else in docs/js (scripts-bump.sh writes it from the folder). Fetched one by one so a
 // file that was renamed or merged away does not block the install; it just is not cached.
 const JS = ['anatomy','backup-check','car','carcare','cloudparts','custom','devstore','extras','garage','google','hub','migrate','money','noises','obd','papers','pdftext','photos','policy','roster','store-alerts','store','trip','ui-dash','ui-extras','ui-fuel','ui-garage','ui-kit','ui-papers','ui-service','ui-sheets','ui-trip'];
@@ -47,10 +48,10 @@ async function fontResponse(req) {
 // Network first so a new release shows up at once; the cache is the offline (or slow-network) fallback.
 // Only successful same-origin GETs are cached; only page navigations fall back to the app shell.
 async function shellResponse(e) {
-  const req = e.request, cached = () => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
-  // cache: 'no-cache' revalidates with the server, so the 10-minute browser cache on GitHub Pages can't serve last release's files
+  const req = e.request, cached = () => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? caches.match('./') : undefined));
+  // cache: 'no-cache' revalidates with the server, so a browser or CDN cache can't serve last release's files
   let saved; const net = fetch(req, { cache: 'no-cache' }).then(r => {
-    if (r.ok && r.type === 'basic') { const copy = r.clone(); saved = caches.open(CACHE).then(c => c.put(req, copy)); }
+    if (r.ok && r.type === 'basic' && !r.redirected) { const copy = r.clone(); saved = caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
   });
   // keep the worker alive until a late network answer has refreshed the cache, even after the cached copy was served

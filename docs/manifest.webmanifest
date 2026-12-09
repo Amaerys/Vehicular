@@ -3,7 +3,7 @@
   "name": "Vehicular",
   "short_name": "Vehicular",
   "description": "Your car, looked after: care by km or date with the Arabic workshop words, quotes and workshops, papers and renewals, fuel and money, road trips, engine codes and the accident card. The car app of the citrus family.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
@@ -14,10 +14,10 @@
   "background_color": "#0c0a07",
   "theme_color": "#0c0a07",
   "shortcuts": [
-    { "name": "Accident card", "short_name": "Accident", "url": "./index.html?do=accident", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Log fuel", "short_name": "Fuel", "url": "./index.html?do=fill", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Log a service", "short_name": "Service", "url": "./index.html?do=log", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Engine-light code", "short_name": "Codes", "url": "./index.html?do=codes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "Accident card", "short_name": "Accident", "url": "./?do=accident", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Log fuel", "short_name": "Fuel", "url": "./?do=fill", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Log a service", "short_name": "Service", "url": "./?do=log", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Engine-light code", "short_name": "Codes", "url": "./?do=codes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

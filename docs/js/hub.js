@@ -10,11 +10,11 @@ import * as M from './money.js';
 import * as EX from './extras.js';
 import * as CZ from './custom.js';
 
-export const SITE_URL = 'https://autolime-car.github.io/Autolime/';
+export const SITE_URL = 'https://vehicular.citrusgrove.dev/';   // Cloudflare Pages (09/12/2026)
 export const CONTRACT = 2;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-/** Your days off between two dates, from Mandarin's shifts (only days the roster covers; unknown days are left out). */
+/** Your days off between two dates, from Opus's shifts (only days the roster covers; unknown days are left out). */
 export function daysOff(from, to) {
   if (!R.has()) return [];
   const out = [], me = R.meKey();
@@ -112,7 +112,7 @@ export function buildStatus(s, now = new Date()) {
   };
 }
 
-/** What the other apps can use (toolbox "Tell my other apps"): spares to buy (Zest's list, Calamansi's format), the trip's days and
+/** What the other apps can use (toolbox "Tell my other apps"): spares to buy (Zest's list, Broom's format), the trip's days and
  *  driving hours (Zest snacks, Sudachi's listening queue), and the car's money (any money view). Never the plate, VIN or names. */
 function shared(car, trip, month, now) {
   const t = keyOf(now), out = {};

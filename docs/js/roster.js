@@ -1,4 +1,4 @@
-// Who works when, read from Mandarin (My Apps/hub/mandarin/shifts.json). Vehicular never parses rota files: Mandarin owns them.
+// Who works when, read from Opus (My Apps/hub/mandarin/shifts.json). Vehicular never parses rota files: Opus owns them.
 // shifts.json holds your own days (corrections included) from a week back to six weeks ahead, the roster by rota key
 // (`id:<staff id>` or `name:<lower-case name>`) with a legend code or only the kind of day, and the GP legend with hours.
 // This module keeps the last copy on this device (so Vehicular works offline) and answers "what is X doing on day D?".
@@ -19,7 +19,7 @@ const DOC_HOURS = { D: [8 * 60, 20 * 60], E: [14 * 60, 26 * 60], N: [20 * 60, 8 
 
 let SH = null;   // the cleaned shifts.json
 let cache = null;
-/** A clean copy of a shifts.json from Mandarin: never trust another app's file. null when it is not one. */
+/** A clean copy of a shifts.json from Opus: never trust another app's file. null when it is not one. */
 export function clean(j) {
   if (!isObj(j) || (j.app && j.app !== 'mandarin')) return null;
   const days = {}, roster = {}, legend = {};
@@ -73,7 +73,7 @@ const OFF = /^(OFF|OFF REQUEST|O)$/i;
 /** The kind of a code: work | off | leave | other (training, pulled out…). Empty is off. */
 export function kindOf(code) {
   const c = String(code || '').trim(); if (!c) return 'off';
-  if (['work', 'off', 'leave', 'other'].includes(c)) return c;   // Mandarin sends only the kind when the cell was free text
+  if (['work', 'off', 'leave', 'other'].includes(c)) return c;   // Opus sends only the kind when the cell was free text
   if (LEAVE.test(c)) return 'leave'; if (OTHER.test(c)) return 'other'; if (OFF.test(c)) return 'off';
   return 'work';
 }

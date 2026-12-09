@@ -1,0 +1,24 @@
+# Cloudflare Pages response headers for Vehicular (https://vehicular.citrusgrove.dev/).
+# The app shell is revalidated on every load, so a new release shows up at once; icons can be cached longer.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(self), microphone=()
+  X-Frame-Options: SAMEORIGIN
+
+/
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/icons/*
+  Cache-Control: public, max-age=604800
+/vendor/*
+  Cache-Control: public, max-age=2592000

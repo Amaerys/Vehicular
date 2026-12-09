@@ -1,6 +1,6 @@
 // Vehicular — the car app of the citrus family. Care by km or date with the Arabic workshop words, the planned service and
 // the list for the counter, quotes and workshops, papers and renewals, fuel and money, road trips, codes, noises, the anatomy
-// and the accident card. Split out of Calamansi's Car tab (25/11/2026). Vanilla ES modules, no build step.
+// and the accident card. Split out of Broom's Car tab (25/11/2026). Vanilla ES modules, no build step.
 import * as store from './store.js';
 import { mergeStates } from './store.js';
 import * as G from './google.js';
@@ -29,9 +29,9 @@ import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js'
 import { checkBackup, describeCounts } from './backup-check.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '2.0.1';
-const CITRUS_URL = 'https://amaerys.github.io/citrus-maxima/';
-const CALAMANSI_URL = 'https://calamansi-food.github.io/Calamansi/';
+export const VERSION = '2.1.0';
+const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
+const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
 const rt = { view: 'dash', calendars: [], syncing: false, online: navigator.onLine, hub: { at: 0, shiftsAt: '' }, fromCitrus: false };
 const $ = (s, el = document) => el.querySelector(s);
@@ -339,24 +339,24 @@ function classifyChanges(changes, w) {
 const HUB_KEY = 'autolime.hub';
 function loadHubCache() { try { const j = JSON.parse(localStorage.getItem(HUB_KEY) || 'null'); if (j && typeof j === 'object') rt.hub = { ...rt.hub, ...j }; } catch {} }
 function saveHubCache() { try { localStorage.setItem(HUB_KEY, JSON.stringify(rt.hub)); } catch {} }
-/** Mandarin's shifts.json (days off for the service, shifts during a trip) and, until the car came over, Calamansi's state once. Read only. */
+/** Opus's shifts.json (days off for the service, shifts during a trip) and, until the car came over, Broom's state once. Read only. */
 async function syncHub() {
   const root = S().settings.driveFolder;
   const sh = await G.readOtherFile(root, 'mandarin', 'shifts.json').catch(() => null);
-  if (sh?.data) { if (R.set(sh.data)) { rt.hub.shiftsAt = sh.modifiedTime || ''; rt.hub.shiftsError = ''; } else rt.hub.shiftsError = 'Mandarin’s shifts.json could not be read'; }
-  else rt.hub.shiftsError = 'Mandarin has not published shifts.json yet';
+  if (sh?.data) { if (R.set(sh.data)) { rt.hub.shiftsAt = sh.modifiedTime || ''; rt.hub.shiftsError = ''; } else rt.hub.shiftsError = 'Opus’s shifts.json could not be read'; }
+  else rt.hub.shiftsError = 'Opus has not published shifts.json yet';
   rt.hub.at = Date.now();
-  if (!S().migrated) { const cal = await G.readOtherFile(root, 'calamansi', 'state.json').catch(() => null); if (cal?.data && !S().migrated) offerMigration(cal.data, 'Calamansi on Drive'); }
+  if (!S().migrated) { const cal = await G.readOtherFile(root, 'calamansi', 'state.json').catch(() => null); if (cal?.data && !S().migrated) offerMigration(cal.data, 'Broom on Drive'); }
   saveHubCache();
 }
 let migrationOffered = false;
 function offerMigration(cal, source) {
-  const { counts } = MIG.carPart(cal); if (!counts.cars && !counts.driver) { if (source !== 'Calamansi on Drive') toast(`No car in ${source}`); return; } if (migrationOffered) return;
+  const { counts } = MIG.carPart(cal); if (!counts.cars && !counts.driver) { if (source !== 'Broom on Drive') toast(`No car in ${source}`); return; } if (migrationOffered) return;
   migrationOffered = true;
   setTimeout(() => {
-    const { close } = sheet([h('h2', {}, 'Bring your car over from Calamansi?'),
+    const { close } = sheet([h('h2', {}, 'Bring your car over from Broom?'),
       h('p', { class: 'small' }, `Found in ${source}: ${MIG.describe(counts)}.`),
-      h('p', { class: 'small muted' }, 'Vehicular copies them and owns them from now on; nothing is deleted in Calamansi. A car already here keeps whichever copy was edited last. A copy of your Vehicular data as it is now is kept on Drive first, and you can Undo.'),
+      h('p', { class: 'small muted' }, 'Vehicular copies them and owns them from now on; nothing is deleted in Broom. A car already here keeps whichever copy was edited last. A copy of your Vehicular data as it is now is kept on Drive first, and you can Undo.'),
       h('div', { class: 'row wrap sh-foot' }, h('button', { class: 'btn primary grow', onClick: () => { close(); runMigration(cal); } }, 'Bring it over'), h('button', { class: 'btn ghost', onClick: () => { close(); store.update(s => ({ ...s, migrated: { from: 'skipped', at: Date.now(), counts: {} } })); toast('Skipped. You can do it later in Settings › Backup and data.'); } }, 'Not now'))]);
   }, 300);
 }
@@ -371,7 +371,7 @@ function runMigration(cal) {
 }
 async function migrateNow() {
   if (!G.isSignedIn()) { show('more'); return toast('Sign in with Google first, then tap it again', 'err'); }
-  try { const c = await G.readOtherFile(S().settings.driveFolder, 'calamansi', 'state.json'); if (!c?.data) return toast('No Calamansi data found on Drive'); migrationOffered = false; offerMigration(c.data, 'Calamansi on Drive'); }
+  try { const c = await G.readOtherFile(S().settings.driveFolder, 'calamansi', 'state.json'); if (!c?.data) return toast('No Broom data found on Drive'); migrationOffered = false; offerMigration(c.data, 'Broom on Drive'); }
   catch (e) { toast(e.message, 'err'); }
 }
 let pubTimer = null;
@@ -611,10 +611,10 @@ function diagnosticsCard() {
     ['This device', `${store.persistence.ok ? 'saved' : '⚠ ' + store.persistence.lastError} · ${Math.round(store.persistence.bytes / 1024)} KB${rt.storagePersisted ? ' · protected from clean-up' : ''}`],
     ['Photos waiting to upload', String(pend)],
     ['Sync issues', (rt.lastProblems || []).length ? rt.lastProblems.join(' · ') : 'none'],
-    ['Shifts from Mandarin', R.has() ? `you: ${R.meName() || 'not picked in Mandarin'} · to ${R.coverEnd() ? fmtDate(R.coverEnd()) : '?'}` : (rt.hub.shiftsError || 'not read yet')],
+    ['Shifts from Opus', R.has() ? `you: ${R.meName() || 'not picked in Opus'} · to ${R.coverEnd() ? fmtDate(R.coverEnd()) : '?'}` : (rt.hub.shiftsError || 'not read yet')],
     ['Published to Citrus', rt.publishedAt ? `status.json at ${new Date(rt.publishedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'not yet this session'],
     ['Your data', `${n('cars')} car${n('cars') === 1 ? '' : 's'} · ${n('workshops')} workshops · ${n('quotes')} quotes · ${n('photos')} photos`],
-    ['From Calamansi', s.migrated ? (s.migrated.from === 'skipped' ? 'skipped' : `${new Date(s.migrated.at).toLocaleDateString('en-GB')} · ${MIG.describe(s.migrated.counts || {})}`) : 'not yet'],
+    ['From Broom', s.migrated ? (s.migrated.from === 'skipped' ? 'skipped' : `${new Date(s.migrated.at).toLocaleDateString('en-GB')} · ${MIG.describe(s.migrated.counts || {})}`) : 'not yet'],
     ['Version', VERSION], ['Installed', window.matchMedia('(display-mode: standalone)').matches ? 'yes (home screen)' : 'browser tab'],
   ];
   return h('details', { class: 'card adv' }, h('summary', {}, 'Diagnostics'), h('div', { class: 'kv' }, ...rows.flatMap(([a, b]) => [h('b', {}, a), h('span', {}, b)])),
@@ -625,7 +625,7 @@ function renderMore() {
   const out = [h('h1', {}, 'Settings'), cloudCard(), toolboxCard(), uiPicker(), customiseCard()];
   const cid = h('input', { type: 'text', value: s.settings.clientId, spellcheck: false, 'aria-label': 'OAuth client ID' });
   out.push(h('div', { class: 'card' }, h('div', { class: 'title' }, 'Google'),
-    h('div', { class: 'small muted' }, 'Drive keeps Vehicular in step on all your devices (Citrus › Life › Car - Vehicular), holds your photos, tells Citrus how the car is doing and reads your days off from Mandarin. Calendar holds the service day.'),
+    h('div', { class: 'small muted' }, 'Drive keeps Vehicular in step on all your devices (Citrus › Life › Car - Vehicular), holds your photos, tells Citrus how the car is doing and reads your days off from Opus. Calendar holds the service day.'),
     h('div', { class: 'row wrap', style: { marginTop: '8px' } },
       signed ? h('button', { class: 'btn', onClick: () => { G.signOut(); saveWatch(null); render(); } }, 'Sign out') : h('button', { class: 'btn primary', onClick: async () => { try { const id = cid.value.trim() || s.settings.clientId; if (id !== s.settings.clientId) store.update(x => ({ ...x, settings: { ...x.settings, clientId: id } }), { remote: false }); if (!G.ready() || id !== s.settings.clientId) await G.init(id); await G.signIn({ renew: G.wasSignedIn() }); toast('Signed in', 'ok'); refreshAll(true, { full: true }); } catch (e) { toast(e.message, 'err'); } } }, G.wasSignedIn() ? 'Reconnect Google' : 'Sign in with Google'),
       signed ? h('button', { class: 'btn', onClick: () => refreshAll(true) }, '↻ Sync now') : null, signed ? h('button', { class: 'btn', onClick: backupsSheet }, '⟲ Daily backups') : null),
@@ -634,14 +634,14 @@ function renderMore() {
     h('details', { class: 'adv' }, h('summary', { class: 'small' }, 'Advanced'), h('div', { class: 'field' }, h('label', {}, 'OAuth client ID (the one Google Cloud client all your apps share)'), cid, h('div', { class: 'tiny dim' }, 'Only the client ID, never the secret. This site must be in the client’s “Authorised JavaScript origins”.')),
       h('button', { class: 'btn sm', onClick: async () => { store.update(x => ({ ...x, settings: { ...x.settings, clientId: cid.value.trim() } }), { remote: false }); try { await G.init(cid.value.trim()); toast('Saved', 'ok'); } catch (e) { toast(e.message, 'err'); } } }, 'Save ID'))));
   out.push(h('div', { class: 'card' }, h('div', { class: 'title' }, 'Your apps'),
-    h('div', { class: 'small muted' }, 'Vehicular owns the car: care, papers, the driver, fuel, trips, workshops and quotes. It writes status.json for Citrus (the car tile, the service day and the trip on Plan, renewals as dated tasks) and reads Mandarin’s shifts.json for your days off. It never writes into another app’s folder.'),
-    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, h('a', { class: 'btn sm', href: `${CITRUS_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, '🍊 Open Citrus'), h('a', { class: 'btn sm', href: `${CALAMANSI_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, '🍋 Open Calamansi'), signed ? h('button', { class: 'btn sm', onClick: () => publish().then(() => toast('Published', 'ok')).catch(e => toast(e.message, 'err')) }, 'Publish now') : null)));
+    h('div', { class: 'small muted' }, 'Vehicular owns the car: care, papers, the driver, fuel, trips, workshops and quotes. It writes status.json for Citrus (the car tile, the service day and the trip on Plan, renewals as dated tasks) and reads Opus’s shifts.json for your days off. It never writes into another app’s folder.'),
+    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, h('a', { class: 'btn sm', href: `${CITRUS_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, '🍊 Open Citrus'), h('a', { class: 'btn sm', href: `${CALAMANSI_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, '🍋 Open Broom'), signed ? h('button', { class: 'btn sm', onClick: () => publish().then(() => toast('Published', 'ok')).catch(e => toast(e.message, 'err')) }, 'Publish now') : null)));
   out.push(h('div', { class: 'card' }, h('div', { class: 'title' }, 'Backup and data'),
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn', onClick: downloadBackup }, '⬇ Backup'),
-      (() => { const inp = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onChange: async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch { return toast(`${f.name} is not a backup file`, 'err'); } if (MIG.looksLikeCalamansi(j)) { migrationOffered = false; offerMigration(j, f.name); return; } restoreSheet(j, { source: f.name }); } }); return h('span', {}, inp, h('button', { class: 'btn', title: 'An Vehicular backup, or a Calamansi backup to bring the car over', onClick: () => inp.click() }, '⬆ Restore or import')); })(),
+      (() => { const inp = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onChange: async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch { return toast(`${f.name} is not a backup file`, 'err'); } if (MIG.looksLikeCalamansi(j)) { migrationOffered = false; offerMigration(j, f.name); return; } restoreSheet(j, { source: f.name }); } }); return h('span', {}, inp, h('button', { class: 'btn', title: 'An Vehicular backup, or a Broom backup to bring the car over', onClick: () => inp.click() }, '⬆ Restore or import')); })(),
       preRestore() ? h('button', { class: 'btn', onClick: undoRestore }, '↶ Undo restore') : null,
-      h('button', { class: 'btn', onClick: migrateNow }, '🍋 Bring my car over from Calamansi'),
+      h('button', { class: 'btn', onClick: migrateNow }, '🍋 Bring my car over from Broom'),
       h('button', { class: 'btn danger', onClick: eraseSheet }, 'Erase this device…')),
     h('div', { class: 'tiny dim', style: { marginTop: '10px' } }, `Vehicular ${VERSION} · your data lives in this browser and your own Google Drive.`)));
   out.push(diagnosticsCard());

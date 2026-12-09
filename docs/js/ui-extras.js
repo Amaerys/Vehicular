@@ -152,12 +152,12 @@ export function commuteCard(c) {
   const km = CZ.custom(S()).car.commute;
   const inp = num({ max: 300, value: km || '', placeholder: 'km one way', 'aria-label': 'Km to work, one way' });
   const set = h('div', { class: 'row', style: { marginTop: '8px' } }, inp, h('button', { class: 'btn sm', onClick: () => { ctx.update(s => CZ.setCustom(s, 'car', { commute: +inp.value || 0 })); ctx.render(); toast('Commute saved', 'ok'); } }, 'Save'));
-  if (!km) return h('div', { class: 'card' }, h('div', { class: 'title' }, '🏥 Work commute'), h('div', { class: 'small muted' }, 'How far is work, one way? Your shifts come from Mandarin.'), set);
+  if (!km) return h('div', { class: 'card' }, h('div', { class: 'title' }, '🏥 Work commute'), h('div', { class: 'small muted' }, 'How far is work, one way? Your shifts come from Opus.'), set);
   const cost = CC.costs(c, new Date()), last = (c.fuel || []).filter(f => f.cost && f.litres).pop();
   const m = EX.commute(c, km, ctx.workDays, new Date(), cost.l100 || (c.model === 'camry-2016' ? 7.5 : 9), last ? last.cost / last.litres : 0);
   return h('div', { class: 'card' }, h('div', { class: 'title' }, '🏥 Work commute · next 30 days'),
     m.shifts ? h('div', { class: 'stats' }, stat(String(m.shifts), 'shifts'), stat(m.km.toLocaleString('en'), 'km'), m.sar ? stat(String(m.sar), 'SAR fuel') : null)
-      : h('div', { class: 'small muted' }, 'No shifts from Mandarin in the next 30 days (or the rota isn’t on this device yet).'),
+      : h('div', { class: 'small muted' }, 'No shifts from Opus in the next 30 days (or the rota isn’t on this device yet).'),
     h('details', { class: 'adv' }, h('summary', { class: 'small' }, `${km} km each way · change`), set));
 }
 
@@ -249,7 +249,7 @@ export function stockCard(c) {
   return h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, `📦 Spares at home${low.length ? ` · ${low.length} low` : ''}`), h('button', { class: 'btn sm primary', onClick: () => stockSheet(c) }, '+ Spare')),
     st.length ? h('div', { class: 'rows' }, st.map(sp => h('div', { class: `item ${sp.qty < sp.per ? 'st-soon' : ''}`, style: { cursor: 'default' } }, h('span', { class: 'ii' }, CC.ITEMS[sp.item]?.icon || '📦'), h('span', { class: 'im' }, h('span', { class: 'in' }, sp.name), h('span', { class: 'id' }, `${sp.qty} ${sp.unit || ''} · a service uses ${sp.per}${sp.item ? ` (${CC.ITEMS[sp.item].label})` : ''}`)),
       h('button', { class: 'btn sm ghost', 'aria-label': `One less ${sp.name}`, onClick: () => step(sp, -1) }, '−'), h('button', { class: 'btn sm ghost', 'aria-label': `One more ${sp.name}`, onClick: () => step(sp, 1) }, '+'))))
-      : h('div', { class: 'small muted' }, 'Keep oil and filters at home? Add them: a logged service uses them up, and low ones go to your shopping list in Calamansi.'),
+      : h('div', { class: 'small muted' }, 'Keep oil and filters at home? Add them: a logged service uses them up, and low ones go to your shopping list in Broom.'),
     low.length && isOn('share') ? h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `On your shopping list: ${low.map(x => x.name).join(', ')}`) : null);
 }
 function stockSheet(c) {

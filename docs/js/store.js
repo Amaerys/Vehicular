@@ -25,7 +25,7 @@ function defaults() {
     photos: {},               // id -> {car, kind: receipt|sticker|istimara|policy|licence|accident|part|other, file (Drive id), name, date, note, visit, at}
     deleted: {},              // tombstones 'car:<id>' | 'shop:<id>' | 'quote:<id>' | 'photo:<id>' -> time, so deletions survive merges
     stamps: {},               // edit times of values that have no `at` of their own: 'set:<k>'
-    migrated: null,           // {from: 'calamansi', at, counts} once the car was brought over from Calamansi
+    migrated: null,           // {from: 'calamansi', at, counts} once the car was brought over from Broom
     settings: { ...DEFAULT_SETTINGS },
     outbox: [],               // calendar writes waiting for the network (never synced between devices)
     google: { email: '', lastSync: 0 },

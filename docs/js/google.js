@@ -116,7 +116,7 @@ function setupClient() {
 // An app installed on the home screen (Android especially) often never receives the popup's answer: the window closes,
 // the token is lost, and the owner signs in again and again (18/11/2026, twice). So installed apps — and any device
 // where the popup failed once — send the whole page to Google and read the token from the address Google sends back to.
-// The return address (this page, e.g. https://autolime-car.github.io/Autolime/) must be listed under "Authorized
+// The return address (this page, e.g. https://vehicular.citrusgrove.dev/) must be listed under "Authorized
 // redirect URIs" of the shared OAuth client.
 const MODE_KEY = 'autolime.google.mode';      // 'redirect' after a popup failed on this device
 const BACK_KEY = 'autolime.google.back';      // {state, hash, at} while away at Google
@@ -504,7 +504,7 @@ const backupsDir = async (root, create = true) => { const me = await meDir(root)
 /** Whether Vehicular found its own folder by tag this session (for status.json › drive). */
 export const ownTagged = () => !!tagCache[APP];
 
-/** Folder ids Vehicular watches in the changes feed: its own folder, and the folders of the apps it reads (Mandarin, Citrus). */
+/** Folder ids Vehicular watches in the changes feed: its own folder, and the folders of the apps it reads (Opus, Citrus). */
 export async function watchedFolders(root) {
   const [me, mandarin, citrus] = await Promise.all([meDir(root), folderOf(root, 'mandarin'), folderOf(root, 'citrus')]);
   return { me, mandarin: mandarin || '', citrus: citrus || '' };
