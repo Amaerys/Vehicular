@@ -14,12 +14,17 @@ export const INSURERS = [
 // Najm handles every accident where a car is insured (stc's emergency list; Najm's unified line 199033, WhatsApp 920000560).
 export const CALLS = [
   ['Najm (accidents, insured cars)', '199033', '🚔'], ['Najm WhatsApp', '920000560', '💬'], ['Traffic police', '993', '🚓'],
-  ['Ambulance', '997', '🚑'], ['Unified emergency', '911', '🆘'], ['Road security (highways)', '996', '🛣️'],
+  ['Ambulance', '997', '🚑'], ['Emergency', '911', '🆘'], ['Highway patrol', '996', '🛣️'], ['Fire and rescue', '998', '🚒'],
 ];
+/** Who to call: with anyone hurt Najm doesn't come, the ambulance and the traffic police do. 911 answers in Riyadh, Makkah, Madinah and the Eastern Province. */
+export const CALLS_HURT = ['997', '911', '993', '998'].map(n => CALLS.find(c => c[1] === n));
+export const CALLS_CARS = ['199033', '920000560', '993', '996'].map(n => CALLS.find(c => c[1] === n));
 export const ACCIDENT_STEPS = [
-  ['Make it safe', 'Hazard lights on, triangle out, everyone away from traffic. If anyone is hurt, call 997 or 911 first.'],
+  ['Make it safe', 'Engine off, hazard lights on, triangle out, everyone behind the barrier or well off the road.'],
+  ['Anyone hurt?', 'Call 997 or 911, then the traffic police (993): Najm does not handle accidents with injuries. Leave the cars where they are unless they are a danger, and stay at the scene.'],
   ['Photograph everything', 'Both cars from all sides, the plates, the damage close up, the road and any signs — before the cars move.'],
-  ['Report it', 'Call Najm (199033) or use the Najm app if any car involved is insured. In cities where Najm doesn’t cover, call the traffic police (993).'],
+  ['Nobody hurt? Clear the road', 'Once the photos are taken, move the cars to the side if they drive. A second crash is the bigger risk.'],
+  ['Report it', 'Najm (199033, WhatsApp or the app) if at least one car is insured. The traffic police (993) if neither is, if the other driver leaves, or where Najm doesn’t cover.'],
   ['Wait for the report', 'Don’t agree who is at fault on the spot. Najm’s report decides it; you get the case number by SMS.'],
   ['Claim', 'If the other driver was at fault, their insurer pays (claim within the time your insurer gives). If it was you, your third-party policy pays the other car — your own car is only covered by a comprehensive policy.'],
 ];

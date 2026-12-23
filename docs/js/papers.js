@@ -9,7 +9,7 @@ export const RENEW = {
     ['book', 'Book a slot in the periodic-inspection (MVPI) booking site or app', 'حجز موعد الفحص الدوري'],
     ['prep', 'Before you go: all lights and indicators work, wipers and washer, no warning lights on the dash, tyres with tread', 'تأكد من الأنوار والمساحات والكفرات'],
     ['papers', 'Take the istimara and your ID; the insurance must be valid', 'الاستمارة والهوية والتأمين'],
-    ['pass', 'Pass (green sticker) — or fix what failed and go back within the retest window', 'النجاح أو الإصلاح وإعادة الفحص'],
+    ['pass', 'Pass (sticker), or fix what failed and go back within 14 working days: two retests at the retest fee, only the failed items', 'النجاح أو الإصلاح وإعادة الفحص'],
     ['date', 'Type the new fahas date in Vehicular', 'سجل التاريخ الجديد'],
   ] },
   insurance: { label: 'Insurance', icon: '🛡️', start: 30, where: 'your insurer’s app, or an aggregator to compare', steps: [

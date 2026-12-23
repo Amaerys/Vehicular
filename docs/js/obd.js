@@ -5,7 +5,7 @@
 
 /** level: 'stop' = pull over / don't drive far, 'soon' = book the workshop this week, 'watch' = drive on, fix when convenient. */
 export const LEVELS = {
-  stop: { label: 'Stop soon', ar: 'أوقف السيارة', tone: 'late', say: 'Don’t keep driving far: damage or a breakdown is likely. A flashing engine light always means this.' },
+  stop: { label: 'Stop soon', ar: 'أوقف السيارة', tone: 'late', say: 'Pull over when it is safe. Don’t carry on driving with it: have it towed. Only if it still brakes and steers normally and nothing is hot or smoking: slowly, to the nearest workshop.' },
   soon: { label: 'Book it this week', ar: 'راجع الورشة قريباً', tone: 'soon', say: 'Safe to drive gently to the workshop, but don’t leave it: it costs fuel or wears something else.' },
   watch: { label: 'Fix when convenient', ar: 'ليس عاجلاً', tone: 'ok', say: 'Not urgent. Check the simple causes first; the light may go off by itself after a few drives.' },
 };
@@ -99,7 +99,7 @@ export function search(q, n = 12) {
 export const LIGHTS = [
   { icon: '🌡️', name: 'Temperature (red)', level: 'stop', say: 'Engine overheating. AC off, heater on full, pull over when safe and switch off. Never open the radiator cap hot. Check the coolant once cold.' },
   { icon: '🛢️', name: 'Oil pressure (red oil can)', level: 'stop', say: 'Stop the engine now: no oil pressure wrecks it in minutes. Check the dipstick; don’t drive until it is found.' },
-  { icon: '🔋', name: 'Charging (red battery)', level: 'soon', say: 'The alternator isn’t charging: you are running on the battery. Turn off the AC and radio and drive straight to a workshop; the belt may be broken.' },
+  { icon: '🔋', name: 'Charging (red battery)', level: 'soon', say: 'The alternator isn’t charging: you are running on the battery. Turn off the AC and radio and drive straight to a workshop. If the temperature climbs too, the belt is gone: stop, it also drives the water pump.' },
   { icon: '🛑', name: 'Brake (red, “!” in a circle)', level: 'stop', say: 'Handbrake still on, or the brake fluid is low (worn pads or a leak). If the pedal feels soft, don’t drive.' },
   { icon: '🟠', name: 'Check engine (amber, steady)', level: 'soon', say: 'A fault is stored. Read the code (any OBD reader) and look it up here. Check the fuel cap first.' },
   { icon: '⚠️', name: 'Check engine (flashing)', level: 'stop', say: 'Misfiring badly: unburnt fuel is overheating the catalytic converter. Slow down, no hard acceleration, and get it seen today.' },
