@@ -15,7 +15,8 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 ## 3. Run, test, release
 - Look at it: `cd docs && python3 -m http.server 8080`, open http://localhost:8080/.
 - Test: `bash test/all.sh`. It must pass before every release. Browser tests need Playwright (path at the top of `test/helpers.mjs`), pin the clock and run in Asia/Riyadh. `test/taps.mjs` guards the short paths, `test/cloud.mjs` is the bar for sync, `tools/check-imports.mjs` must stay green.
-- Release: raise `VERSION` in `docs/js/app.js` and `version` in `package.json`, run `sh scripts-bump.sh` (module list and cache name in `docs/sw.js`; without it devices keep old files), commit, push to main. Cloudflare Workers Builds deploys every push to main (Worker `vehicular`, `wrangler.jsonc`; its custom domain is set in the Cloudflare dashboard, not in the file).
+- No browser on the machine: `JSDOM_DIR=<folder with jsdom> bash test/all.sh` runs the node tests, `test/sw.mjs`, `test/updates.mjs` and the whole app in jsdom (`test/walk.mjs`). To see it in a real browser before a release: push a branch and open https://vehicular.citrusgrove.dev/lab?ref=<commit>&w=390&h=800&seed=known (seeds in `test/lab/seed.js`, made-up cars, its own storage; it cannot touch real data).
+- Release: raise `VERSION` in `docs/js/app.js` and `version` in `package.json`, run `sh scripts-bump.sh` (the sum of every file and the cache name in `docs/sw.js`, the release in `docs/index.html`; run it after the last edit, or no device takes the release), commit, push to main. Cloudflare Workers Builds deploys every push to main (Worker `vehicular`, `wrangler.jsonc`; its custom domain is set in the Cloudflare dashboard, not in the file).
 - Check: on GitHub open the latest commit and look for the "Workers Builds" check; then Settings in the app shows the version.
 - Go back: Cloudflare > the Worker > Deployments > Rollback, or `git revert` and push.
 - Seminal upgrades also go in the App Building Master Log (skill: app-master-log). Project docs: `claude/autolime-handoff.md`, `claude/owner-profile.md`, `claude/cloud-model.md`, `claude/drive-layout.md`.
@@ -47,20 +48,22 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - Photos are shrunk, kept in IndexedDB first and uploaded on the next sync. Only the device that took one can upload it.
 - A mass delete from another device (any car, or at least 10 records and a fifth) leaves a copy on Drive and asks at once: bring them back, or keep them removed.
 - Cloudflare redirects /index.html to /: the worker, manifest and shortcuts use `./` only, and a redirect is never cached (`test/pages.mjs`). `docs/_headers` must not get a policy that blocks Google's popup.
-- On a weak signal each file used to wait 2.5 s in turn, about 10 s to start. `weakUntil` in `docs/sw.js` makes the first wait the only one.
+- The app starts from the device (`docs/sw.js`): a new release is fetched in the background, every file checked against its sum, and it takes over only when nothing is open or being typed (`updates.js`). So a start never waits for the network and never mixes two releases.
 - A sheet opened by a tap does not focus a field on touch screens; `fuelSheet` calls `focus()` itself, inside the tap.
 - Shared with the family, the same in every app (change it everywhere or nowhere): `docs/js/quiet.js` and the one-line script at the top of `index.html` that hands Google's answer to it. Without that line Vehicular would start a second time inside the hidden frame. `test/quiet.mjs`.
 - The one backup in Citrus: `checkBackup` takes Vehicular's part out of a file of `kind: 'family-backup'`, and `?do=restore&file=<Drive id>` opens the usual preview with it. Citrus's `test/family.mjs` runs that against this repo. A collection added to `RECORD_MAPS` in `store.js` must also be in `MAPS` in `backup-check.js`, or a restore loses it.
 
 ## 7. If X breaks, look at Y
 - Won't sync: Settings > Your data says why; then the sync loop in `app.js` and `loadRemoteState` in `google.js`. Retries after 30 s, 2, 5, 15 min; one tab at a time (lock `autolime-drive`).
-- Asks for Google again: since this release `quiet.js` fetches the next hour's key in a hidden frame, so a tap is only needed when that fails (the browser blocks Google's cookies in frames, or Google wants its yes again). tokens last an hour and renew on the next tap (`renewOnTap`); installed apps go to Google and back (`redirectMode`). While the shared Google project is in Testing mode, Google itself may end a sign-in after 7 days.
+- Asks for Google again: `quiet.js` (its first lines say how it works) renews the hour's key by itself; the button at the top says Sign in when only a tap helps. Tokens last an hour and renew on the next tap (`renewOnTap`); installed apps go to Google and back (`redirectMode`). While the shared Google project is in Testing mode, Google itself may end a sign-in after 7 days.
 - Shows an old version: was `scripts-bump.sh` run, did the Workers build pass? Then close and reopen the app.
+- A release is not taken: the sums in `docs/sw.js` (`FILES`) must match every file; run `scripts-bump.sh` last.
 - White screen: a broken screen shows a card with the error; a fully white page is a module that failed to load (`node tools/check-imports.mjs`).
 - Lost data: Settings > Daily backups (Drive), Undo restore, `autolime.state.v1.bak`, `autolime.state.corrupt.*`.
 - Nothing in Citrus or Broom: `publish()` in `app.js`, `hub.js`; is the folder tagged?
 - Photo missing: `photos.js flush`; the record without `file` is still waiting on the phone that took it.
 
 ## Changes
+- 2.4 (23/12/2026): sign in from the top button, one sign-in for the family (`quiet.js`), a release is taken whole or not at all (`sw.js`, `updates.js`), the lab page.
 - 2.3 (23/12/2026): Fuel opens ready to type, the keyboard's own key walks litres, money, odometer, saved; either number is enough; "Renewed ✓" on each renewal; sheets stay above the keyboard; faster start on a weak signal. `test/taps.mjs`.
 - 2.2 (23/12/2026): the calm return (`checkin.js`, `ui-checkin.js`), light jobs, dates for Citrus. `test/checkin.mjs`.

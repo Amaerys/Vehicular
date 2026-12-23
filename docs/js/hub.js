@@ -63,7 +63,7 @@ export function buildStatus(s, now = new Date()) {
     { id: 'service', label: 'Service', url: `${base}?do=service`, icon: '🔧', minutes: 2 },
     { id: 'papers', label: 'Papers', url: `${base}?do=papers`, icon: '📄', minutes: 2 },
     { id: 'trip', label: 'Road trip', url: `${base}?do=trip`, icon: '🛣️', minutes: 3 },
-    { id: 'fuel', label: 'Log fuel', url: `${base}?do=fuel`, icon: '⛽', minutes: 1 },
+    { id: 'fuel', label: 'Log fuel', url: `${base}?do=fill`, icon: '⛽', minutes: 1 },
     { id: 'accident', label: 'Accident card', url: `${base}?do=accident`, icon: '🚨' },
   ];
   const head = { app: 'autolime', title: 'Vehicular', icon: '🚗', color: '#f5b931', url: base, contract: CONTRACT, updatedAt: now.toISOString(), drive: { byTag: true } };

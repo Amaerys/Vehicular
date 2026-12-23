@@ -537,5 +537,5 @@ svg .pip { fill: var(--sig); stroke: var(--card); stroke-width: 1.2; }
 @media (pointer: coarse) and (max-width: 599px) and (max-height: 540px) { nav.tabs { display: none; } }
 
 /* a small "Reconnect" beside the sync dot instead of a banner over every screen */
-#btnReconnect { min-height: 44px; padding: 0 10px; font-size: 13px; color: var(--muted); } #btnReconnect[hidden] { display: none; }
-@media (max-width: 520px) { #btnReconnect { display: none; } #btnRefresh.tap { position: relative; } #btnRefresh.tap::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ff9d2e; } }   /* no room on a phone: the round arrow does the same and wears a dot */
+/* the button at the top (quiet.js, showTop): signed out, a pill with the word stands where the round arrow was. The same in every Citrus app */
+#btnReconnect { min-height: 44px; padding: 0 14px; font-size: 14px; flex: none; white-space: nowrap; } #btnReconnect[hidden], #btnRefresh[hidden] { display: none; } #btnReconnect:disabled { opacity: .75; }

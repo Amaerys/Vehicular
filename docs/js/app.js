@@ -26,10 +26,11 @@ import { renderFuel } from './ui-fuel.js';
 import { renderPapers } from './ui-papers.js';
 import { renderTrip } from './ui-trip.js';
 import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js';
+import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '2.3.1';
+export const VERSION = '2.4.0';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -43,8 +44,8 @@ async function boot() {
   await store.init().catch(e => console.warn('device store', e));   // IndexedDB's copy (two slots, other tabs) before the first screen
   applyLook();
   for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener('click', () => go(b.dataset.view));
-  $('#btnRefresh').addEventListener('click', () => googleRest() ? reconnect() : refreshAll(true));   // the button is a deliberate tap: it may go to Google
-  $('#btnReconnect').addEventListener('click', reconnect);
+  $('#btnRefresh').addEventListener('click', topPress);
+  $('#btnReconnect').addEventListener('click', topPress);
   $('#btnMore').addEventListener('click', () => show('more'));
   $('#btnSearch').addEventListener('click', () => openSearch());
   $('#btnSOS').addEventListener('click', () => SH.accidentSheet(currentCar()));
@@ -57,7 +58,7 @@ async function boot() {
     if (document.querySelector('.sheet-bg, .search')) return;
     const tabs = CZ.visibleTabs(S()), c = currentCar();
     if (/^[1-6]$/.test(e.key) && tabs[+e.key - 1]) { show(tabs[+e.key - 1]); e.preventDefault(); }
-    else if (e.key === 'r') refreshAll(true);
+    else if (e.key === 'r') topPress();
     else if (e.key === ',') show('more');
     else if (e.key === 's' && c?.model) { SH.visitSheet(c); e.preventDefault(); }
     else if (e.key === 'f' && c) { SH.fuelSheet(c); e.preventDefault(); }
@@ -76,17 +77,18 @@ async function boot() {
   store.onRemoteSync(scheduleRemoteSave);
   try { if (localStorage.getItem(DIRTY_KEY)) rt.saveDirty = true; } catch {}
   R.load(); loadHubCache(); G.loadSeen(Object.keys(S().cars || {}).length > 0 && !store.recovery);
-  const back = await G.takeRedirect();   // back from Google's sign-in page (installed app): keep the token, tidy the address
+  const coming = G.takeRedirect().catch(e => ({ ok: false, message: e.message })); renderSync();   // back from Google? Its answer leaves the address at once; the app opens meanwhile
   handleIncoming();
   if (!rt.handled) show(location.hash.replace('#', '') || CZ.custom(S()).start);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  coming.finally(() => startUpdates());   // never a restart while Google's answer is being exchanged
+  window.vehicularUp?.();   // the first screen is there: index.html stops waiting for it
   const cid = S().settings.clientId;
   G.onAuthChange(() => { renderSync(); render(); if (G.isSignedIn()) restoreFromCitrus(); });
-  G.onLateToken(() => { toast('Signed in', 'ok'); refreshAll(true, { full: true }); });   // Google answered after reporting its window closed
   G.renewOnTap(() => { render(); refreshAll(false); });
+  G.init(cid); G.stayFresh(() => { render(); refreshAll(false); });   // also when the app was opened without a connection
+  const back = await coming; renderSync();
   if (cid && rt.online) {
-    const ready = G.init(cid).catch(e => console.warn(e)); await G.renewQuietly(); await ready;   // no tap needed while this browser is signed in to Google
-    G.stayFresh(() => { render(); refreshAll(false); });
+    await G.renewQuietly();   // no tap needed while one of the Citrus apps is signed in on this device
     if (G.isSignedIn() && !back?.ok) refreshAll(false);
     else if (!G.isSignedIn() && G.wasSignedIn()) { G.auth.needsSignIn = true; renderSync(); render(); }
   }
@@ -133,15 +135,16 @@ function handleIncoming() {
     else if (target[1] === 'fill' && c) later(() => SH.fuelSheet(c));
   } catch (e) { console.warn('incoming', e); }
 }
-// Shown at the top of every screen when Google has been out of reach for a day. Before that a small "Reconnect" in the top bar is
+// Shown at the top of every screen when Google has been out of reach for a day. Before that a small "Sign in" in the top bar is
 // enough: the hourly token has nearly always run out when you open the app, and nothing on screen needs it.
-const googleRest = () => G.auth.needsSignIn && rt.online && G.wasSignedIn();
 const longAgo = () => Date.now() - (S().google.lastSync || 0) > 24 * 3600000;
-async function reconnect() { try { await G.signIn({ renew: G.wasSignedIn() }); refreshAll(true); } catch (e) { try { await G.signIn(); refreshAll(true); } catch (e2) { toast(e2.message, 'err'); } } }
+async function reconnect() { try { const going = G.signIn(); renderSync(); await going; renderSync(); toast('Signed in', 'ok'); refreshAll(true); } catch (e) { renderSync(); toast(e.message, 'err'); } }
+/** The button at the top (and the r key): signs in when you are signed out, syncs when you are signed in. */
+function topPress() { const t = renderSync(); if (t.act === 'signin') reconnect(); else if (t.act === 'sync' || !rt.online || rt.syncing) refreshAll(true); }
 function authBanner() {
   if (!G.auth.needsSignIn || !rt.online || (G.wasSignedIn() && !longAgo())) return null;
-  return h('div', { class: 'banner' }, h('span', { class: 'grow' }, 'Google needs a tap to reconnect — nothing is lost, sync resumes after.'),
-    h('button', { class: 'btn sm primary', onClick: reconnect }, 'Reconnect'));
+  return h('div', { class: 'banner' }, h('span', { class: 'grow' }, 'Tap Sign in to sync again. Nothing is lost.'),
+    h('button', { class: 'btn sm primary', onClick: reconnect }, 'Sign in'));
 }
 function backBar() {
   if (!rt.fromCitrus) return null;
@@ -199,10 +202,10 @@ function applyTheme() { const u = getUi(), r = document.documentElement; r.datas
 
 // ---------------- sync ----------------
 function renderSync() {
-  const dot = $('#syncDot'), txt = $('#syncText'), signed = G.isSignedIn();
-  dot.className = 'sync ' + (rt.syncing ? 'busy' : signed && rt.online ? 'on' : '');
-  txt.textContent = !rt.online ? 'offline' : rt.syncing ? 'syncing…' : '';
-  const tap = !rt.syncing && googleRest(), arrow = $('#btnRefresh'); $('#btnReconnect').hidden = !tap; arrow.classList.toggle('tap', !!tap); arrow.setAttribute('aria-label', tap ? 'Reconnect' : 'Refresh');
+  const dot = $('#syncDot'), txt = $('#syncText'), signed = G.isSignedIn(), top = G.showTop($('#btnReconnect'), $('#btnRefresh'), { signedIn: signed, before: G.wasSignedIn(), syncing: rt.syncing });
+  dot.className = 'sync ' + (rt.syncing || top.word === 'Syncing…' ? 'busy' : signed && rt.online ? 'on' : '');
+  txt.textContent = !rt.online ? 'offline' : rt.syncing || top.word === 'Syncing…' ? 'syncing…' : '';
+  return top;
 }
 let saveTimer = null, saving = null;
 // "Waiting to go to Drive" is kept on the device too, so a change made just before the app closed still goes up next time.
@@ -294,7 +297,7 @@ function retryLater(problems) {
 }
 async function refreshAllInner(manual, { full = false } = {}) {
   if (!rt.online) { if (manual) toast('Offline — Vehicular syncs when you are back online'); return; }
-  if (!G.isSignedIn()) { if (manual) toast(G.wasSignedIn() ? 'Google needs a tap to reconnect' : 'Sign in to Google in Settings'); render(); return; }
+  if (!G.isSignedIn()) { if (manual) toast('Tap Sign in at the top'); render(); return; }
   if (rt.syncing) { if (manual) toast('Already syncing…'); return; }
   rt.syncing = true; renderSync();
   const root = S().settings.driveFolder, problems = [];
@@ -543,7 +546,7 @@ const RESTORE = 'autolime.restore';   // a Drive file id, for this visit only: i
 /** Citrus › Backup sends you here with its dated file of every app: the usual preview, and nothing changes before you choose. */
 async function restoreFromCitrus(say = false) {
   let id = ''; try { id = sessionStorage.getItem(RESTORE) || ''; } catch {} if (!id) return;
-  if (!G.isSignedIn()) { if (say) toast('Reconnect Google, then the backup opens here'); return; }
+  if (!G.isSignedIn()) { if (say) toast('Sign in to Google first, then the backup opens here'); return; }
   try { sessionStorage.removeItem(RESTORE); } catch {}
   try { restoreSheet(await G.readBackup(id), { source: 'Your one backup from Citrus' }); } catch (e) { toast(e.message, 'err'); }
 }
@@ -576,7 +579,7 @@ const ago = (t) => { if (!t) return 'never'; const m = Math.round((Date.now() - 
 function cloudState() {
   const s = S(), signed = G.isSignedIn(), waiting = rt.saveDirty, probs = rt.lastProblems || [];
   if (!s.settings.clientId || (!signed && !G.wasSignedIn())) return { tone: 'off', head: 'Only on this device', sub: 'Sign in with Google to keep a copy on your Drive and use Vehicular on your other devices.' };
-  if (!signed) return { tone: 'warn', head: 'Google needs a tap', sub: 'Everything is safe on this device. Tap Reconnect and Vehicular saves to Drive again.' };
+  if (!signed) return { tone: 'warn', head: 'Google needs a tap', sub: 'Everything is safe on this device. Tap Sign in and Vehicular saves to Drive again.' };
   if (!rt.online) return { tone: 'warn', head: waiting ? 'Saved on this device, waiting for a connection' : 'Offline', sub: 'Vehicular saves to Drive by itself when you are back online.' };
   if (rt.syncing) return { tone: 'busy', head: 'Saving to Drive…', sub: '' };
   if (probs.length) return { tone: 'bad', head: 'Not saved to Drive yet', sub: `${probs[0].replace(/^\w+: /, '')}${rt.nextRetry ? ` Trying again ${Math.max(1, Math.round((rt.nextRetry - Date.now()) / 60000))} min from now.` : ''} Nothing is lost: it is all on this device.` };
@@ -619,13 +622,13 @@ function uiPicker() {
 function diagnosticsCard() {
   const s = S(), n = (k) => Object.keys(s[k] || {}).length, pend = Object.values(s.photos || {}).filter(p => !p.file).length;
   const rows = [
-    ['Google', G.isSignedIn() ? `signed in as ${G.accountEmail() || s.google.email || '?'}` : G.wasSignedIn() ? 'session expired — tap Reconnect' : 'not signed in'],
+    ['Google', G.isSignedIn() ? `signed in as ${G.accountEmail() || s.google.email || '?'}` : G.wasSignedIn() ? 'session expired — tap Sign in' : 'not signed in'],
     ['Last sync', s.google.lastSync ? `${new Date(s.google.lastSync).toLocaleString('en-GB')}${rt.syncMode ? ` · ${rt.syncMode}` : ''}${rt.lastSyncMs ? ` · ${(rt.lastSyncMs / 1000).toFixed(1)} s` : ''}` : 'never'],
     ['Drive requests', `${G.stats.requests} sent · ${G.stats.retries} retried · ${G.stats.timeouts || 0} timed out · ${G.stats.errors} failed · ${G.stats.skippedWrites} unchanged writes skipped`],
     ['Last sign-in event', `${G.auth.lastEvent || 'none'}${G.auth.lastError ? ` · ${G.auth.lastError}` : ''}`],
     ['Device store', `${store.device.idb ? `IndexedDB, slot ${store.device.slot || '–'}, saved ${ago(store.device.lastIdbSave)}` : `localStorage only${store.device.idbError ? ` (${store.device.idbError})` : ''}`}`],
     ['Retry', rt.nextRetry ? `next try at ${new Date(rt.nextRetry).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} (${rt.fails} in a row)` : 'none waiting'],
-    ['Sign-in', G.redirectMode() ? 'same window (goes to Google and back)' : 'Google window (popup)'],
+    ['Sign-in', 'same window (goes to Google and back)'],
     ['Last Google error', G.stats.lastError || 'none'],
     ['Unsaved to Drive', rt.saveDirty ? 'yes — saves on the next sync' : 'no'],
     ['This device', `${store.persistence.ok ? 'saved' : '⚠ ' + store.persistence.lastError} · ${Math.round(store.persistence.bytes / 1024)} KB${rt.storagePersisted ? ' · protected from clean-up' : ''}`],
@@ -638,7 +641,7 @@ function diagnosticsCard() {
     ['Version', VERSION], ['Installed', window.matchMedia('(display-mode: standalone)').matches ? 'yes (home screen)' : 'browser tab'],
   ];
   return h('details', { class: 'card adv' }, h('summary', {}, 'Diagnostics'), h('div', { class: 'kv' }, ...rows.flatMap(([a, b]) => [h('b', {}, a), h('span', {}, b)])),
-    h('div', { class: 'row wrap', style: { marginTop: '10px' } }, h('button', { class: 'btn sm', onClick: () => refreshAll(true, { full: true }) }, 'Full sync'), h('button', { class: 'btn sm', onClick: async () => { const regs = await navigator.serviceWorker?.getRegistrations?.() || []; for (const r of regs) await r.unregister(); const ks = await caches.keys(); for (const k of ks) await caches.delete(k); location.reload(); } }, 'Reinstall app files'), h('button', { class: 'btn sm ghost', onClick: shortcutsSheet }, 'Keyboard shortcuts')));
+    h('div', { class: 'row wrap', style: { marginTop: '10px' } }, h('button', { class: 'btn sm', onClick: () => refreshAll(true, { full: true }) }, 'Full sync'), h('button', { class: 'btn sm', onClick: async () => { const r = await checkNow(); toast(r === 'new' ? 'A new version is on its way' : r === 'same' ? `This is the newest version (${VERSION})` : 'No connection right now', r === 'offline' ? '' : 'ok'); } }, 'Look for a new version'), h('button', { class: 'btn sm', onClick: async () => { const regs = await navigator.serviceWorker?.getRegistrations?.() || []; for (const r of regs) await r.unregister(); const ks = await caches.keys(); for (const k of ks) await caches.delete(k); location.reload(); } }, 'Reinstall app files'), h('button', { class: 'btn sm ghost', onClick: shortcutsSheet }, 'Keyboard shortcuts')));
 }
 function renderMore() {
   const s = S(), signed = G.isSignedIn();
@@ -647,7 +650,7 @@ function renderMore() {
   out.push(h('div', { class: 'card' }, h('div', { class: 'title' }, 'Google'),
     h('div', { class: 'small muted' }, 'Drive keeps Vehicular in step on all your devices (Citrus › Life › Car - Vehicular), holds your photos, tells Citrus how the car is doing and reads your days off from Opus. Calendar holds the service day.'),
     h('div', { class: 'row wrap', style: { marginTop: '8px' } },
-      signed ? h('button', { class: 'btn', onClick: () => { G.signOut(); saveWatch(null); render(); } }, 'Sign out') : h('button', { class: 'btn primary', onClick: async () => { try { const id = cid.value.trim() || s.settings.clientId; if (id !== s.settings.clientId) store.update(x => ({ ...x, settings: { ...x.settings, clientId: id } }), { remote: false }); if (!G.ready() || id !== s.settings.clientId) await G.init(id); await G.signIn({ renew: G.wasSignedIn() }); toast('Signed in', 'ok'); refreshAll(true, { full: true }); } catch (e) { toast(e.message, 'err'); } } }, G.wasSignedIn() ? 'Reconnect Google' : 'Sign in with Google'),
+      signed ? h('button', { class: 'btn', onClick: () => { const all = G.signOut(); saveWatch(null); render(); toast(all ? 'Signed out of Google in all your Citrus apps' : 'Signed out of Google', 'ok'); } }, 'Sign out') : h('button', { class: 'btn primary', onClick: async () => { try { const id = cid.value.trim() || s.settings.clientId; if (id !== s.settings.clientId) store.update(x => ({ ...x, settings: { ...x.settings, clientId: id } }), { remote: false }); if (!G.ready() || id !== s.settings.clientId) await G.init(id); const going = G.signIn(); renderSync(); await going; toast('Signed in', 'ok'); refreshAll(true, { full: true }); } catch (e) { toast(e.message, 'err'); } } }, 'Sign in with Google'),
       signed ? h('button', { class: 'btn', onClick: () => refreshAll(true) }, '↻ Sync now') : null, signed ? h('button', { class: 'btn', onClick: backupsSheet }, '⟲ Daily backups') : null),
     signed ? h('div', { class: 'tiny muted', style: { marginTop: '8px' } }, `${s.google.email || 'signed in'}${s.google.lastSync ? ` · last sync ${new Date(s.google.lastSync).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}`) : null,
     signed ? h('div', { class: 'field', style: { marginTop: '10px' } }, h('label', {}, 'Service days go on'), (() => { const sel = h('select', { onChange: (e) => store.update(x => ({ ...x, settings: { ...x.settings, planCalendarId: e.target.value } })) }, h('option', { value: 'primary' }, 'My main calendar')); G.listCalendars().then(cals => { for (const c of cals.filter(c => /owner|writer/.test(c.accessRole || 'owner') && !c.primary)) sel.append(h('option', { value: c.id, selected: s.settings.planCalendarId === c.id }, c.name)); }).catch(() => {}); return sel; })()) : null,
