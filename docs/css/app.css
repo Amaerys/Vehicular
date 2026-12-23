@@ -160,7 +160,7 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-weight: 700; color
 :root[data-ui="paper"] .cluster { background: #fffdf6; border: 1.5px solid var(--ink); color: var(--text); box-shadow: 6px 6px 0 rgba(90, 50, 8, .12); }
 :root[data-ui="arcade"] .cluster { background: #0d0f1a; border: 2px solid var(--line2); border-radius: 4px; box-shadow: 4px 4px 0 #07080f; }
 .stage { position: relative; aspect-ratio: 400 / 260; overflow: hidden; background: #171d41; user-select: none; -webkit-user-select: none; }
-.hello .stage-pic { cursor: default; } .hello-b { padding: 14px 16px 16px; } @media (min-width: 900px) { .cluster.hello { display: grid; grid-template-columns: minmax(0, 520px) 1fr; align-items: center; } }
+.hello .stage-pic { cursor: default; } .hello-b { padding: 14px 16px 16px; } 
 .stage-pic { position: absolute; inset: 0; cursor: pointer; } .stage-svg { display: block; width: 100%; height: 100%; }
 .stage-top { position: absolute; left: 14px; right: 8px; top: 12px; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; } .stage-top > button { pointer-events: auto; }
 .stage.day .stage-top { color: #26160e; } .stage.night .stage-top { color: #fff8ea; } .cluster.inside .stage-top { color: #fff8ea; }
@@ -230,7 +230,8 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-weight: 700; color
   .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto; } .hero > .stage { grid-row: 1 / 3; aspect-ratio: auto; min-height: 400px; } .hero > .cl-low { align-self: end; padding: 10px 22px 0; } .hero > .cl-side2 { padding: 0 22px 18px; }
   .cl-name { font-size: 2.2rem; } .stage-top { left: 20px; top: 18px; } .stage-top .ksa-plate { zoom: 1; } .stage-foot { left: 16px; right: 16px; bottom: 14px; }
 }
-@media (min-width: 1700px) { .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } .hero > .stage { min-height: 470px; } .hero .cl-low .bin { max-width: 640px; margin-inline: auto; } }
+.cluster.hello > .stage { min-height: 0; aspect-ratio: 400 / 260; } @media (min-width: 900px) { .cluster.hello { grid-template-columns: minmax(0, 520px) 1fr; align-items: center; } }
+@media (min-width: 1700px) { .cluster.hello { grid-template-columns: minmax(0, 520px) 1fr; } .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } .hero:not(.hello) > .stage { min-height: 470px; } .hero .cl-low .bin { max-width: 640px; margin-inline: auto; } }
 @media (max-width: 380px) { .cl-act { font-size: .7rem; } .tt { font-size: .66rem; } }
 
 /* ───── the Saudi plate */
@@ -462,7 +463,9 @@ ol.how { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 8px; } ol.h
 @keyframes sig-spin { to { transform: rotate(360deg); } }
 :root[data-ui="arcade"] .topbar .brand .mark .flesh { fill: var(--sig); } :root[data-ui="arcade"] .topbar .brand .mark .pith path { stroke: #07080f; }
 .view > .card, .view .dash-grid > .card, .view .dash-grid > div > .card { position: relative; }
-.view > .card::after, .view .dash-grid > .card::after, .view .dash-grid > div > .card::after { content: ""; position: absolute; top: -1px; right: -1px; width: 16px; height: 16px; pointer-events: none; background: linear-gradient(225deg, var(--bg) 0 50%, var(--sig) 50% 100%); border-bottom-left-radius: 5px; border-top-right-radius: var(--r); box-shadow: -1px 1px 2px rgba(0, 0, 0, .25); }
+.view .card.can-fold { position: relative; } .fold-x { position: absolute; z-index: 2; top: -9px; right: -9px; width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; } .fold-x:focus-visible { outline: 2px solid var(--acc); }
+.card.folded { cursor: pointer; padding-block: 11px; } .card.folded > :not(.card-h):not(.title):not(.fold-x), .card.folded > .card-h > :not(.title) { display: none; } .card.folded .title, .card.folded > .card-h { margin: 0; } .card.folded .title { opacity: .82; } .card.folded::after { transform: scale(1.35); transform-origin: 100% 0; } .can-fold:has(> .fold-x:hover)::after { transform: scale(1.35); transform-origin: 100% 0; }
+.view .card.can-fold::after { content: ""; position: absolute; top: -1px; right: -1px; width: 16px; height: 16px; pointer-events: none; background: linear-gradient(225deg, var(--bg) 0 50%, var(--sig) 50% 100%); border-bottom-left-radius: 5px; border-top-right-radius: var(--r); box-shadow: -1px 1px 2px rgba(0, 0, 0, .25); }
 :root[data-ui="arcade"] .view .card::after { border-radius: 0; box-shadow: none; }
 .view h1:not(.sr-only) { display: inline-block; position: relative; padding-bottom: 12px; margin-bottom: 4px; }
 .view h1:not(.sr-only)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(7px, .24em, 12px); background: no-repeat 0 0 / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23b8730a'/%3E%3Cstop offset='.5' stop-color='%23ffd36b'/%3E%3Cstop offset='1' stop-color='%23b8730a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 5C25 1.2 75 1.2 100 5C75 8.8 25 8.8 0 5Z' fill='url(%23g)'/%3E%3C/svg%3E"); }

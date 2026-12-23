@@ -73,6 +73,12 @@ await press($$('#view-service .life details button').find(x => text(x) === 'Fix 
 ok('a weak point can be marked', Object.values(car().x?.once || {}).some(x => x.s === 'fix'), JSON.stringify(car().x));
 await closeAll();
 
+// the fold on a card's corner
+await go('service');
+const foldBtn = () => $$('#view-service .fold-x').find(b => /Never/.test(b.getAttribute('aria-label'))), cardOf = () => foldBtn().parentNode;
+ok('a card can be folded', !!foldBtn() && !cardOf().classList.contains('folded')); await press(foldBtn(), 20); ok('to its title', cardOf().classList.contains('folded') && foldBtn().getAttribute('aria-expanded') === 'false');
+await go('fuel'); await go('service'); ok('and stays folded', cardOf().classList.contains('folded')); await press(cardOf(), 20); ok('a press opens it again', !cardOf().classList.contains('folded'));
+
 // new fields survive a save, junk does not
 const mine = { ...car(), id: 'car9', x: { sticker: 35, once: { waterpump: { s: 'ok', at: '2026-12-24' }, bad: { s: 'maybe' } } } };
 const c = L.saveCar({ cars: {}, settings: {} }, mine).cars.car9;

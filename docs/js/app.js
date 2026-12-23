@@ -35,7 +35,7 @@ import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '3.2.0';
+export const VERSION = '3.3.0';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -204,9 +204,22 @@ function render() {
   let body; try { body = fn(); } catch (e) { console.error(e); body = crashCard(e); }
   el.replaceChildren(...[backBar(), authBanner(), body].flat(Infinity).filter(Boolean));
   if (!el.querySelector('h1')) el.prepend(h('h1', { class: 'sr-only' }, VIEW_NAMES[rt.view] || 'Vehicular'));
+  foldable(el);
   if (focusCode) el.querySelector('.code-in')?.focus();
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   const pt = document.getElementById('pageTitle'), d = new Date(); if (pt) pt.textContent = `${DAY_NAMES[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+}
+// The paper fold on a card's corner shrinks it to its title (as in Opus); a press on the title opens it again. Remembered on this device.
+const FOLD_KEY = 'autolime.folded';
+let folded = new Set(); try { folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]').filter(x => typeof x === 'string').slice(0, 200)); } catch {}
+function foldable(el) {
+  for (const card of el.querySelectorAll(':scope > .card, :scope .dash-grid > .card, :scope .dash-grid > div > .card, :scope > .wide > .card, :scope > .life > .card')) {
+    const t = card.querySelector(':scope > .title, :scope > .card-h > .title'), name = t?.textContent.replace(/[\d.,/·]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!name || card.tagName === 'BUTTON' || card.classList.contains('checkin')) continue;
+    const key = `${rt.view}|${name}`.slice(0, 80), btn = h('button', { class: 'fold-x', type: 'button' });
+    const show = () => { const on = folded.has(key); card.classList.toggle('folded', on); btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', `${on ? 'Open' : 'Fold'} ${name}`); btn.title = on ? 'Open' : 'Fold to its title'; };
+    const flip = (e) => { e.stopPropagation(); folded.has(key) ? folded.delete(key) : folded.add(key); try { localStorage.setItem(FOLD_KEY, JSON.stringify([...folded])); } catch {} show(); };
+    btn.addEventListener('click', flip); card.addEventListener('click', (e) => { if (folded.has(key)) flip(e); }); card.classList.add('can-fold'); card.append(btn); show();
+  }
 }
 function crashCard(e) {
   return h('div', { class: 'card warn' }, h('div', { class: 'title' }, 'This screen hit a problem'), h('div', { class: 'small' }, 'Your data is safe. Try another tab, sync, or download a backup and tell Claude what you tapped.'),
