@@ -21,7 +21,7 @@ import { join as joinParts, isPart } from './cloudparts.js';
 import { initKit, currentCar } from './ui-kit.js';
 import * as SH from './ui-sheets.js';
 import { renderDash } from './ui-dash.js';
-import { renderService } from './ui-service.js';
+import { renderService, serviceFilter } from './ui-service.js';
 import { renderFuel } from './ui-fuel.js';
 import { renderPapers } from './ui-papers.js';
 import { renderTrip } from './ui-trip.js';
@@ -70,7 +70,7 @@ async function boot() {
   window.addEventListener('offline', () => { rt.online = false; renderSync(); });
   initKit({ S, update: (fn) => store.update(fn), sheet, render: () => render(), go, undoTo, cheer, checkSetup: () => checkSetup(true), migrateNow,
     itemSheet: SH.itemSheet, partSheet, quoteSheet, takePhoto, photoUrl, binPhoto, calendarForPlan, calendarForPapers, signedIn: () => G.isSignedIn(),
-    daysOff: (a, b) => HUB.daysOff(a, b), workDays: (a, b) => HUB.workDays(a, b), tank: () => CZ.custom(S()).car.tank });
+    daysOff: (a, b) => HUB.daysOff(a, b), workDays: (a, b) => HUB.workDays(a, b), rotaEnd: () => R.coverEnd(), tank: () => CZ.custom(S()).car.tank });
   store.subscribe(() => { applyLook(); render(); publishSoon(); });
   store.onRemoteSync(scheduleRemoteSave);
   try { if (localStorage.getItem(DIRTY_KEY)) rt.saveDirty = true; } catch {}
@@ -148,11 +148,12 @@ function applyTabs(c) {
   nav.style.setProperty('--tabs', String(CZ.TABS.length - c.tabs.hidden.length));
   // a dot on Service and Papers when something there is overdue or due
   const s = S(), car = currentCar(s), now = new Date(), al = car ? L.carAlerts(s, now).filter(a => a.car.id === car.id || a.driver) : [];
-  const dot = (view, list) => { const b = nav.querySelector(`button[data-view="${view}"]`); if (!b) return; b.querySelector('.tab-dot')?.remove(); if (list.length) b.append(h('span', { class: `tab-dot ${list.some(a => a.days < 0 || (a.kmLeft != null && a.kmLeft < 0)) ? 'late' : ''}`, 'aria-hidden': 'true' })); };
-  dot('service', al.filter(a => a.care)); dot('papers', al.filter(a => !a.care));
+  const dot = (view, list) => { const b = nav.querySelector(`button[data-view="${view}"]`); if (!b) return; b.querySelector('.tab-dot')?.remove(); if (list.length) b.append(h('span', { class: `tab-dot ${list.some(a => !a.light && (a.days < 0 || (a.kmLeft != null && a.kmLeft < 0))) ? 'late' : ''}`, 'aria-hidden': 'true' })); };
+  dot('service', al.filter(a => a.care && !a.light)); dot('papers', al.filter(a => !a.care));
 }
 function go(view, part) {
   if (view === 'garage' && part) garagePart(part);
+  if (view === 'service' && part) serviceFilter(part);
   show(view);
 }
 function show(view) {
@@ -413,7 +414,7 @@ async function calendarForPapers(carId) {
 /** Take or pick a photo, shrink it, keep it on this device, and (by default) save its record; it uploads on the next sync. */
 function takePhoto({ kind, car = '', note = '', item = '', save = true } = {}) {
   return new Promise((resolve) => {
-    const inp = h('input', { type: 'file', accept: 'image/*', capture: kind === 'accident' || kind === 'sticker' || kind === 'part' ? 'environment' : null, style: { display: 'none' } });
+    const inp = h('input', { type: 'file', accept: 'image/*', capture: kind === 'odometer' || kind === 'accident' || kind === 'sticker' || kind === 'part' ? 'environment' : null, style: { display: 'none' } });
     inp.addEventListener('change', async () => {
       const f = inp.files?.[0]; inp.remove(); if (!f) return resolve(null);
       try {

@@ -175,11 +175,13 @@ export function shareList(c, ids = c.plan?.items || []) {
 }
 
 // ───────────────────────── the accident card (one tap from the top bar, ?do=accident and the home-screen shortcut)
+const callBtn = ([l, n, ic]) => h('a', { class: `btn ${n === '997' || n === '911' ? 'sos' : ''}`, href: n === '920000560' ? 'https://wa.me/966920000560' : tel(n), target: n === '920000560' ? '_blank' : null, rel: 'noopener' }, `${ic} ${l.replace(/ \(.*\)/, '')}`, h('br'), h('b', { class: 'n' }, n));
 export function accidentSheet(c) {
   const s = S(), dr = L.driverOf(s), i = c?.ins, pp = c ? plateParts(c) : null;
   const shots = PH.photoList(s, { car: c?.id, kind: 'accident' }).filter(p => p.date === keyOf(new Date()));
   const box = sheet([h('h2', {}, '🚨 After an accident'),
-    h('div', { class: 'calls' }, PO.CALLS.slice(0, 4).map(([l, n, ic]) => h('a', { class: `btn ${n === '199033' ? 'sos' : ''}`, href: n === '920000560' ? 'https://wa.me/966920000560' : tel(n), target: n === '920000560' ? '_blank' : null, rel: 'noopener' }, `${ic} ${l.replace(/ \(.*\)/, '')}`, h('br'), h('b', { class: 'n' }, n))),
+    h('div', { class: 'ck-kick hurt' }, 'Someone is hurt'), h('div', { class: 'calls' }, PO.CALLS_HURT.slice(0, 3).map(callBtn)),
+    h('div', { class: 'ck-kick' }, 'Only the cars'), h('div', { class: 'calls' }, PO.CALLS_CARS.map(callBtn),
       i?.phone ? h('a', { class: 'btn', href: tel(i.phone), style: { gridColumn: '1 / -1' } }, `🛡️ ${i.company || 'Insurer'} · ${i.phone}`) : null),
     h('button', { class: 'btn primary', style: { width: '100%', minHeight: '56px', fontSize: '1.05rem' }, onClick: async () => { const p = await ctx.takePhoto({ kind: 'accident', car: c?.id || '', note: 'Accident' }); if (p) { box.close(); accidentSheet(c); } } }, `📷 Take photos${shots.length ? ` (${shots.length} today)` : ''}`),
     h('div', { class: 'tiny dim', style: { margin: '4px 0 10px' } }, 'Saved on this phone at once, then to your Drive (Car - Vehicular › photos › accident). Both cars from all sides, the plates, the damage, the road.'),

@@ -46,7 +46,8 @@ function cleanPlan(p) {
   if (!p || typeof p !== 'object') return null;
   const items = [...new Set((Array.isArray(p.items) ? p.items : []).filter(i => CC.ITEMS[i]))].slice(0, 30);
   const added = (Array.isArray(p.added) ? p.added : []).filter(i => items.includes(i));
-  return items.length ? { date: isKey(p.date) ? p.date : '', items, added, note: txt(p.note, 140), shop: txt(p.shop, 30), ...(p.eventId ? { eventId: txt(p.eventId, 200), calendarId: txt(p.calendarId, 200) } : {}) } : null;
+  const later = [...new Set((Array.isArray(p.later) ? p.later : []).filter(i => CC.ITEMS[i] && !items.includes(i)))].slice(0, 30);   // the second visit, when the list was split
+  return items.length ? { date: isKey(p.date) ? p.date : '', items, added, note: txt(p.note, 140), shop: txt(p.shop, 30), ...(later.length ? { later } : {}), ...(p.eventId ? { eventId: txt(p.eventId, 200), calendarId: txt(p.calendarId, 200) } : {}) } : null;
 }
 /** A road trip: when, how far, the legs, the checklist ticked so far, the daily checks on the way, and what it cost. */
 function cleanTrip(t) {
@@ -54,7 +55,7 @@ function cleanTrip(t) {
   const legs = (Array.isArray(t.legs) ? t.legs : []).filter(l => l && typeof l === 'object').map(l => ({ from: txt(l.from, 30), to: txt(l.to, 30), km: Math.round(num(l.km, 0, 5000, 0)), hrs: Math.round(num(l.hrs, 0, 48, 0) * 10) / 10, day: isKey(l.day) ? l.day : '', done: !!l.done })).filter(l => l.from || l.to).slice(0, 20);
   const log = (Array.isArray(t.log) ? t.log : []).filter(x => x && isKey(x.date)).map(x => ({ date: x.date, kind: TRIP_COSTS.some(k => k[0] === x.kind) ? x.kind : 'other', sar: Math.round(num(x.sar, 0, 1e5, 0) * 100) / 100, litres: Math.round(num(x.litres, 0, 200, 0) * 100) / 100, note: txt(x.note, 60), at: +x.at || 0 })).slice(-200);
   const daily = {}; for (const [k, v] of Object.entries(t.daily && typeof t.daily === 'object' ? t.daily : {})) if (isKey(k) && Array.isArray(v)) daily[k] = v.map(x => txt(x, 20)).filter(x => DAILY_CHECKS.some(d => d[0] === x));
-  const o = { date: isKey(t.date) ? t.date : '', end: isKey(t.end) ? t.end : '', km: Math.round(num(t.km, 0, 20000, 0)), price: num(t.price, 0, 20, 0), name: txt(t.name, 60), checks: (Array.isArray(t.checks) ? t.checks : []).map(x => txt(x, 20)).filter(Boolean).slice(0, 40), legs, log, daily, ...(t.closed ? { closed: true } : {}) };
+  const o = { date: isKey(t.date) ? t.date : '', end: isKey(t.end) ? t.end : '', km: Math.round(num(t.km, 0, 20000, 0)), price: num(t.price, 0, 20, 0), name: txt(t.name, 60), checks: (Array.isArray(t.checks) ? t.checks : []).map(x => txt(x, 20)).filter(Boolean).slice(0, 40), legs, log, daily, ...(txt(t.note, 140) ? { note: txt(t.note, 140) } : {}), ...(t.closed ? { closed: true } : {}) };
   return o.date || o.km || o.name || legs.length ? o : null;
 }
 /** Renewal checklists: ticks per paper and per expiry date ("fahas:2027-04-15" → ["book", …]), so they start fresh after a renewal. */
@@ -86,8 +87,10 @@ export function dueByTrip(c, trip, now = new Date()) {
   if (!trip) return [];
   return CC.plan(c, now).filter(st => !st.def.days && st.state !== 'unknown' && (st.state === 'late' || (trip.km && st.kmLeft != null && st.kmLeft <= trip.km) || (trip.date && st.date && st.date <= trip.date)));
 }
-/** Logging a service takes its items off the plan; an empty plan is gone. */
-export function afterVisit(c, items) { if (!c.plan) return c; const left = c.plan.items.filter(i => !items.includes(i)); return { ...c, plan: left.length ? { ...c.plan, items: left, added: (c.plan.added || []).filter(i => left.includes(i)) } : null }; }
+/** Logging a service takes its items off the plan; when the first visit is done, the jobs kept for later become the plan. */
+export function afterVisit(c, items) { if (!c.plan) return c; let left = c.plan.items.filter(i => !items.includes(i)); const later = (c.plan.later || []).filter(i => !items.includes(i));
+  if (!left.length && later.length) return { ...c, plan: { date: '', items: CC.ITEM_ORDER.filter(i => later.includes(i)), added: [], note: c.plan.note || '', shop: c.plan.shop || '' } };
+  return { ...c, plan: left.length ? { ...c.plan, items: left, later, added: (c.plan.added || []).filter(i => left.includes(i)) } : null }; }
 export const TRIP_CHECKS = [
   ['oil', 'Oil level on the dipstick', 'مستوى الزيت'], ['coolant', 'Coolant between MIN and MAX (engine cold)', 'مستوى موية الرديتر'], ['tyres', 'Tyre pressure, cold — spare too', 'ضغط الكفرات والاحتياطي'],
   ['spare', 'Spare wheel, jack and wheel brace in the boot', 'الاستبنة والعفريتة والمفتاح'], ['lights', 'All lights, indicators and brake lights', 'الأنوار والإشارات'], ['wipers', 'Wipers and washer fluid', 'المساحات وماء الغسيل'],
@@ -147,7 +150,7 @@ export function carAlerts(s, now = new Date()) {
   const out = [];
   for (const c of carList(s)) {
     for (const [k, label, icon, warn] of CAR_PAPERS) { const d = daysUntil(c[k], now); if (d !== null && d <= warn) out.push({ car: c, kind: k, label, icon, date: c[k], days: d }); }
-    if (c.model) { for (const st of CC.careAlerts(c, now)) if (!CC.ITEMS[st.id].days) out.push({ car: c, kind: st.id, label: CC.ITEMS[st.id].label, icon: CC.ITEMS[st.id].icon, date: st.date || keyOf(now), days: st.days ?? 0, kmLeft: st.kmLeft, care: true }); continue; }
+    if (c.model) { for (const st of CC.careAlerts(c, now)) if (!CC.ITEMS[st.id].days) out.push({ car: c, kind: st.id, label: CC.ITEMS[st.id].label, icon: CC.ITEMS[st.id].icon, date: st.date || keyOf(now), days: st.days ?? 0, kmLeft: st.kmLeft, care: true, ...(CC.ITEMS[st.id].light ? { light: true } : {}) }); continue; }
     const sv = serviceDue(c, now); if (sv.due && sv.days <= 14) out.push({ car: c, kind: 'service', label: 'Service', icon: '🛠️', date: sv.due, days: sv.days, kmLeft: sv.kmLeft });
   }
   const dr = driverOf(s), dl = daysUntil(dr.licence, now);

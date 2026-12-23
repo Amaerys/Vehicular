@@ -15,34 +15,34 @@ const txt = (v, n = 80) => String(v ?? '').trim().slice(0, n);
 
 /**
  * Care items. km / months = the severe (hot, dusty, stop-and-go) plan; nKm / nMonths = the normal plan; days = short checks.
- * what = what is done, why = one line of reason, shown on the item.
+ * what = what is done, why = one line of reason, shown on the item. light = nothing breaks if it waits (never red).
  */
 export const ITEMS = {
   oil: { ar: 'زيت المكينة وفلتر الزيت', label: 'Oil + oil filter', icon: '🛢️', km: 8000, months: 6, nKm: 16000, nMonths: 12, what: 'Drain, new filter, fresh oil.', why: 'Heat and dust age oil faster; the engine’s main wear item.' },
   rotate: { ar: 'تدوير الكفرات', label: 'Tyre rotation', icon: '🔄', km: 8000, months: 6, nKm: 8000, nMonths: 6, what: 'Swap front and rear tyres; check tread and brakes while the wheels are off.', why: 'Even wear makes a set last much longer.' },
   brakes: { ar: 'الفحمات (تيل الفرامل)', label: 'Brake pads', icon: '🛑', km: 8000, months: 6, nKm: 16000, nMonths: 12, what: 'Check pad thickness at every oil change; replace when about 3 mm is left (front pads go first).', why: 'City driving and long downhill runs wear the fronts first; squealing is the wear indicator.' },
   airFilter: { ar: 'فلتر الهواء', label: 'Engine air filter', icon: '🌬️', km: 24000, months: 24, nKm: 48000, nMonths: 36, what: 'Replace (inspect at every oil change in dusty months).', why: 'Dust clogs it; a blocked filter costs power and fuel.' },
-  cabinFilter: { ar: 'فلتر المكيف', label: 'Cabin (AC) filter', icon: '❄️', km: 16000, months: 12, nKm: 16000, nMonths: 12, what: 'Replace the filter behind the glovebox.', why: 'Keeps dust out of the cabin and the AC blowing strong.' },
+  cabinFilter: { light: true, ar: 'فلتر المكيف', label: 'Cabin (AC) filter', icon: '❄️', km: 16000, months: 12, nKm: 16000, nMonths: 12, what: 'Replace the filter behind the glovebox.', why: 'Keeps dust out of the cabin and the AC blowing strong.' },
   brakeFluid: { ar: 'زيت الفرامل', label: 'Brake fluid', icon: '💧', km: 0, months: 24, nKm: 0, nMonths: 36, what: 'Flush and refill.', why: 'Brake fluid takes up water over time and boils sooner when hot.' },
   coolant: { ar: 'موية الرديتر', label: 'Coolant', icon: '🌡️', km: 160000, months: 120, nKm: 160000, nMonths: 120, then: { km: 80000, months: 60 }, what: 'Drain and refill with Toyota Super Long Life Coolant (pink).', why: 'First change at 10 years / 160,000 km, then every 5 years / 80,000 km.' },
-  atf: { ar: 'زيت القير', label: 'Transmission fluid (ATF WS)', icon: '⚙️', km: 48000, months: 48, nKm: 96000, nMonths: 72, what: 'Drain and fill with Toyota ATF WS — never a pressure “flush”.', why: 'Toyota calls it lifetime fluid; owners and Toyota techs drain-and-fill anyway, and the 6-speed’s torque-converter shudder often eases with fresh fluid.' },
+  atf: { ar: 'زيت القير', label: 'Transmission fluid (ATF WS)', icon: '⚙️', km: 48000, months: 48, nKm: 96000, nMonths: 72, what: 'Drain and fill with Toyota ATF WS — never a pressure “flush”.', why: 'Toyota calls it lifetime fluid; owners and Toyota techs drain-and-fill anyway, and the 6-speed’s torque-converter shudder often eases with fresh fluid. Past 200,000 km with no record: if it already slips, have the gearbox checked before changing the fluid.' },
   plugs: { ar: 'البواجي', label: 'Spark plugs (iridium)', icon: '⚡', km: 190000, months: 0, nKm: 190000, nMonths: 0, what: 'Replace all four.', why: 'Long-life iridium plugs; a misfire or rough idle means sooner.' },
   battery: { ar: 'فحص البطارية', label: 'Battery test', icon: '🔋', km: 0, months: 6, nKm: 0, nMonths: 12, what: 'Free load test at most battery shops; clean the terminals.', why: 'Saudi heat often ends a battery in 2–3 years, usually without warning.' },
   batteryNew: { ar: 'بطارية جديدة', label: 'New battery', icon: '🪫', km: 0, months: 36, nKm: 0, nMonths: 48, what: 'Replace before it strands you; the date code is on the case.', why: 'Saudi service sources put hot-climate battery life at 2–3 years.' },
   belt: { ar: 'السيور الخارجية', label: 'Drive belt', icon: '➰', km: 96000, months: 72, nKm: 96000, nMonths: 72, what: 'Look for cracks and glazing; listen for squeal on cold starts.', why: 'One belt runs the alternator, AC and water pump.' },
-  ac: { ar: 'فحص المكيف وتعبئة الفريون', label: 'AC check before summer', icon: '🧊', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Gas pressure, compressor, condenser clean — best in March or April.', why: 'Fixing it before the heat beats a 45 °C wait at the workshop.' },
-  wipers: { ar: 'المساحات', label: 'Wiper blades', icon: '🌧️', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Replace both blades.', why: 'Sun cracks the rubber; you find out on the first rain.' },
+  ac: { light: true, ar: 'فحص المكيف وتعبئة الفريون', label: 'AC check before summer', icon: '🧊', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Gas pressure, compressor, condenser clean — best in March or April.', why: 'Fixing it before the heat beats a 45 °C wait at the workshop.' },
+  wipers: { light: true, ar: 'المساحات', label: 'Wiper blades', icon: '🌧️', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Replace both blades.', why: 'Sun cracks the rubber; you find out on the first rain.' },
   rotors: { ar: 'الهوبات (الديسكات)', label: 'Brake discs (rotors)', icon: '💿', km: 60000, months: 48, nKm: 80000, nMonths: 60, what: 'Replace (or skim if thick enough) — usually every second set of pads, and always if they shake under braking.', why: 'Worn or warped discs shake the steering under braking and wear new pads fast.' },
   shocks: { ar: 'المساعدات', label: 'Shock absorbers', icon: '🦘', km: 80000, months: 72, nKm: 100000, nMonths: 96, what: 'Replace in pairs (both fronts or both rears), with new top mounts and dust boots; then a wheel alignment.', why: 'Tired shocks lengthen braking, float at highway speed and cup the tyres — worst on long trips.' },
   arms: { ar: 'المقصات وجلود المقصات', label: 'Control arms + bushings', icon: '🦾', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Lower control arms with their rubber bushings and ball joints; replace if the rubber is cracked or it clunks over bumps. Wheel alignment after.', why: 'Heat cracks the rubber; worn bushings cause clunks, pulling and uneven tyre wear.' },
-  alignment: { ar: 'وزن الأذرعة (ميزان الأذرعة)', label: 'Wheel alignment', icon: '📐', km: 20000, months: 12, nKm: 20000, nMonths: 12, what: 'Set toe and camber. Always after new tyres, shocks, arms or a hard pothole.', why: 'A car that pulls or a crooked steering wheel eats new tyres in months.' },
-  balancing: { ar: 'ترصيص الكفرات', label: 'Wheel balancing', icon: '⚖️', km: 10000, months: 12, nKm: 10000, nMonths: 12, what: 'Balance all four (with the rotation is easiest).', why: 'Vibration through the wheel at 100–120 km/h is usually balance.' },
+  alignment: { light: true, ar: 'وزن الأذرعة (ميزان الأذرعة)', label: 'Wheel alignment', icon: '📐', km: 20000, months: 12, nKm: 20000, nMonths: 12, what: 'Set toe and camber. Always after new tyres, shocks, arms or a hard pothole.', why: 'A car that pulls or a crooked steering wheel eats new tyres in months.' },
+  balancing: { light: true, ar: 'ترصيص الكفرات', label: 'Wheel balancing', icon: '⚖️', km: 10000, months: 12, nKm: 10000, nMonths: 12, what: 'Balance all four (with the rotation is easiest).', why: 'Vibration through the wheel at 100–120 km/h is usually balance.' },
   cvBoots: { ar: 'جلود العكوس', label: 'CV joint boots (check)', icon: '🧤', km: 40000, months: 24, nKm: 40000, nMonths: 24, what: 'Look for torn rubber and grease thrown around the inside of the wheel.', why: 'A torn boot lets sand in and the joint clicks on full turns — cheap boot, expensive axle.' },
   mounts: { ar: 'كراسي المكينة', label: 'Engine mounts (check)', icon: '🧱', km: 100000, months: 96, nKm: 120000, nMonths: 120, what: 'Check for cracked rubber and a thump when shifting into drive or reverse.', why: 'Heat hardens the rubber; worn mounts shake the cabin at idle with the AC on.' },
   bearings: { ar: 'رمان بلي العجلات', label: 'Wheel bearings (check)', icon: '🛞', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Listen for a hum that changes with speed and on bends; check for play with the wheel off the ground.', why: 'A failing bearing grows louder over weeks; better found before a long highway trip.' },
   waterPump: { ar: 'طرمبة الماء وليات الرديتر', label: 'Water pump + radiator hoses (check)', icon: '🚿', km: 80000, months: 48, nKm: 100000, nMonths: 60, what: 'Look for pink crust at the pump, soft or swollen hoses, and keep the coolant level between the lines.', why: 'Overheating in the desert ends trips; this pump is a known seep point on the 2.5 L.' },
   tyrePressure: { ar: 'ضغط هواء الكفرات', label: 'Tyre pressure', icon: '🎯', days: 30, what: 'Check cold, to the pressure on the driver’s door sticker; spare too.', why: 'Heat and low pressure together cause blow-outs.' },
-  wash: { ar: 'غسيل السيارة', label: 'Wash', icon: '🫧', days: 14, what: 'Wash, and wipe the windscreen and lights.', why: 'Dust and sun dull the paint and the headlights.' },
+  wash: { light: true, ar: 'غسيل السيارة', label: 'Wash', icon: '🫧', days: 14, what: 'Wash, and wipe the windscreen and lights.', why: 'Dust and sun dull the paint and the headlights.' },
   tyres: { ar: 'الكفرات', label: 'New tyres (by age)', icon: '🛞', km: 0, months: 60, nKm: 0, nMonths: 72, what: 'Replace the set; check the 4-digit date on the sidewall (week + year).', why: 'Rubber ages in the heat even with tread left.' },
 };
 /** The car by system, for the Service list. */
@@ -60,7 +60,7 @@ export const PARTS = {
   oil: '0W-20 full synthetic, about 4.4 L, + a Toyota or Denso oil filter. At this mileage 5W-30 is a common choice if it burns oil.',
   airFilter: 'Denso, Sakura or Toyota.', cabinFilter: 'Denso (charcoal type keeps dust smell out) or Toyota.',
   brakes: 'Advics (Toyota’s own supplier) or Akebono ceramic pads — front set, rear if under 3 mm.', rotors: 'Advics, Brembo or Toyota — replace in pairs with the pads.',
-  brakeFluid: 'DOT 3 (Toyota brake fluid), about 1 L for a flush.', atf: 'Toyota ATF WS only — about 3.5–4 L per drain-and-fill.',
+  brakeFluid: 'DOT 3 (Toyota brake fluid), about 1 L for a flush.', atf: 'Toyota ATF WS only — about 3 L per drain-and-fill (buy 4 L).',
   coolant: 'Toyota Super Long Life Coolant (pink, pre-mixed) — genuine is cheap; don’t mix with green.', plugs: 'Denso or NGK iridium (4) — the shop matches the part number to the VIN.',
   belt: 'Bando, Gates or Mitsuboshi; replace the tensioner too if it rattles.', waterPump: 'Aisin (makes Toyota’s pump) — with a new gasket and coolant.',
   shocks: 'KYB (Excel-G) or Monroe, with new top mounts and dust boots; front pair at least.', arms: '555 or CTR lower control arms (come with bushings and ball joint), in pairs.',
@@ -131,7 +131,7 @@ export function interval(car, id) {
   if (!def) return { km: 0, months: 0, days: 0 };
   if (def.days) return { km: 0, months: 0, days: own.days ? +own.days : def.days };
   let km = severe ? def.km : def.nKm, months = severe ? def.months : def.nMonths;
-  if (def.then && own.last && (own.count || 0) >= 1) { km = def.then.km; months = def.then.months; }   // coolant after its first change
+  if (def.then && own.last) { km = def.then.km; months = def.then.months; }   // the long first interval is only for the factory fill: any date you give is already a change
   return { km: own.km != null && own.km !== '' ? +own.km : km, months: own.months != null && own.months !== '' ? +own.months : months, days: 0 };
 }
 
@@ -175,12 +175,13 @@ export function itemState(car, id, now = new Date()) {
 /** A car's plan, most urgent first (late, soon, then by date; never-logged at the end). */
 export function plan(car, now = new Date()) {
   const ids = (car.items || MODELS[car.model]?.items || ITEM_ORDER).filter(id => ITEMS[id] && !(car.care?.[id]?.off));
-  const rank = { late: 0, soon: 1, ok: 2, unknown: 3 };
-  return ids.map(id => itemState(car, id, now)).sort((a, b) => rank[a.state] - rank[b.state] || (a.date || '9').localeCompare(b.date || '9'));
+  const rank = { late: 0, soon: 1, ok: 2, unknown: 3 }, r = (x) => x.state === 'late' && x.def.light ? 1 : rank[x.state];   // a late balancing never comes before the oil
+  return ids.map(id => itemState(car, id, now)).sort((a, b) => r(a) - r(b) || (a.date || '9').localeCompare(b.date || '9'));
 }
 /** "in 1,240 km or 23/01/2027" / "1,200 km overdue" — the plain line under an item. */
 export function dueText(st, fmt = (k) => k) {
   if (st.state === 'unknown') return 'When was it last done? Tap to set';
+  if (st.def.light && st.state === 'late') return 'Not urgent';
   const parts = [];
   if (st.kmLeft !== null) parts.push(st.kmLeft < 0 ? `${(-st.kmLeft).toLocaleString('en')} km overdue` : `in ${st.kmLeft.toLocaleString('en')} km`);
   if (st.nextDate) { const d = daysUntil(st.nextDate); parts.push(d < 0 ? `${-d} day${d === -1 ? '' : 's'} overdue` : d === 0 ? 'today' : d <= 45 ? `in ${d} day${d === 1 ? '' : 's'}` : `by ${fmt(st.nextDate)}`); }
@@ -248,6 +249,8 @@ export function costs(car, now = new Date()) {
 }
 
 /** Care items that need you: late, or soon. For the hub and Today. */
+/** Something that matters is overdue (not a wash or a balancing). */
+export const isLate = (st) => st.state === 'late' && !st.def.light;
 export function careAlerts(car, now = new Date()) { return plan(car, now).filter(st => st.state === 'late' || st.state === 'soon'); }
 /** Clean a car's care fields (from storage or another device). */
 export function cleanCare(c) {
@@ -261,7 +264,7 @@ export function cleanCare(c) {
 /** One number for how the car is doing: tracked items on time, "soon" counts half. null until a third of the parts are known
  *  (a score from 3 known parts out of 26 would flatter). → { pct, tracked, total, late, soon } */
 export function health(items) {
-  const tracked = items.filter(x => x.state !== 'unknown'), late = tracked.filter(x => x.state === 'late').length, soon = tracked.filter(x => x.state === 'soon').length;
+  const tracked = items.filter(x => x.state !== 'unknown'), late = tracked.filter(isLate).length, soon = tracked.filter(x => x.state === 'soon' || (x.state === 'late' && x.def.light)).length;
   const enough = tracked.length >= Math.min(8, Math.ceil(items.length / 3));
   return { pct: enough ? Math.round(100 * (tracked.length - late - soon / 2) / tracked.length) : null, tracked: tracked.length, total: items.length, late, soon };
 }
@@ -269,6 +272,7 @@ export function health(items) {
 export function shortDue(st) {
   if (!st || st.state === 'unknown') return '';
   const label = st.def.label.replace(/ \(.*\)$/, '');
+  if (st.def.light && st.state === 'late') return `${label} when it suits`;
   if (st.kmLeft !== null && st.kmLeft < 0) return `${label} ${(-st.kmLeft).toLocaleString('en')} km over`;
   if (st.days !== null && st.days < 0) return `${label} ${-st.days} d overdue`;
   if (st.by === 'km' && st.kmLeft !== null) return `${label} in ${st.kmLeft.toLocaleString('en')} km`;

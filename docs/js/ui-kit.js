@@ -32,10 +32,11 @@ export const tag = (cls, text) => h('span', { class: `tag ${cls}` }, text);
 export const copyBtn = (text, label) => h('button', { class: 'btn sm ghost', 'aria-label': `Copy ${label}`, title: `Copy ${label}`, onClick: async () => { try { await navigator.clipboard.writeText(text); toast(`${label} copied`, 'ok'); } catch { toast(text); } } }, '⧉');
 export function careRow(c, st, { onClick } = {}) {
   const w = Math.round(Math.min(1, st.used) * 100), planned = c.plan?.items?.includes(st.id);
-  return h('button', { class: `item st-${st.state}`, onClick: onClick || (() => ctx.itemSheet(c, st.id)) },
+  const calm = st.state === 'late' && st.def.light;   // overdue, but nothing breaks if it waits
+  return h('button', { class: `item st-${calm ? 'soon' : st.state}`, onClick: onClick || (() => ctx.itemSheet(c, st.id)) },
     h('span', { class: 'ii' }, st.def.icon),
     h('span', { class: 'im' }, h('span', { class: 'in' }, st.def.label, st.def.ar ? h('span', { class: 'ia', lang: 'ar' }, st.def.ar) : null), h('span', { class: 'id' }, CC.dueText(st, dmy)), st.state !== 'unknown' ? h('span', { class: 'bar' }, h('i', { style: { width: `${w}%` } })) : null),
-    planned ? tag('plan', `🗓 ${c.plan.date ? dmy(c.plan.date).slice(0, 5) : 'planned'}`) : st.state === 'late' ? tag('late', 'Overdue') : st.state === 'soon' ? tag('soon', 'Soon') : null);
+    planned ? tag('plan', `🗓 ${c.plan.date ? dmy(c.plan.date).slice(0, 5) : 'planned'}`) : calm ? null : st.state === 'late' ? tag('late', 'Overdue') : st.state === 'soon' ? tag('soon', 'Soon') : null);
 }
 
 // ── the plate
@@ -67,13 +68,13 @@ const arc = (a0, a1, r) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); r
  * A dial like the tachometer: value 0–1 sweeps 240° (lower-left round the top to lower-right). opts: { label, read, sub,
  * ticks: [labels], red: [from, to] fractions shaded red, tone: 'good'|'mid'|'bad', small }.
  */
-export function gauge(frac, { read = '', sub = '', ticks = [], red = null, tone = 'good', small = false, label = '' } = {}) {
+export function gauge(frac, { read = '', sub = '', ticks = [], red = null, tone = 'good', small = false, label = '', off = false } = {}) {
   const A0 = 150, A1 = 390, f = Math.max(0, Math.min(1, frac ?? 0)), ang = A0 + (A1 - A0) * f;
   const n = Math.max(2, ticks.length), parts = [];
   for (let i = 0; i <= (n - 1) * 5; i++) { const fr = i / ((n - 1) * 5), a = A0 + (A1 - A0) * fr, big = i % 5 === 0, isRed = red && fr >= red[0] - 1e-6 && fr <= red[1] + 1e-6; const [x0, y0] = pt(a, big ? 70 : 74), [x1, y1] = pt(a, 80); parts.push(`<line class="g-tick ${big ? 'big' : ''} ${isRed ? 'red' : ''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`); if (big && ticks[i / 5] !== undefined && !small) { const [lx, ly] = pt(a, 59); parts.push(`<text class="g-lab" x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle">${ticks[i / 5]}</text>`); } }
   const [nx, ny] = pt(ang, small ? 56 : 62);
   const svg = `<svg viewBox="0 0 200 172" aria-hidden="true"><path class="g-track" d="${arc(A0, A1, 88)}" stroke-width="8"/><path class="g-val" d="${arc(A0, A1, 88)}" stroke-width="8" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${(100 - f * 100).toFixed(1)}"/>${parts.join('')}<line class="g-needle" x1="100" y1="100" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/><circle class="g-hub" cx="100" cy="100" r="7"/><ellipse class="pip" cx="${pt(ang, 96)[0].toFixed(1)}" cy="${pt(ang, 96)[1].toFixed(1)}" rx="3.2" ry="4.4" transform="rotate(${(ang + 90).toFixed(0)} ${pt(ang, 96)[0].toFixed(1)} ${pt(ang, 96)[1].toFixed(1)})"/></svg>`;
-  const el = h('div', { class: `gauge ${tone} ${small ? 'small' : ''}`, role: 'img', 'aria-label': `${label}: ${read} ${sub}`.trim() });
+  const el = h('div', { class: `gauge ${tone} ${small ? 'small' : ''} ${off ? 'off' : ''}`, role: 'img', 'aria-label': `${label}: ${read} ${sub}`.trim() });
   el.innerHTML = svg; el.append(h('div', { class: 'g-read' }, h('b', {}, read), h('small', {}, sub)));
   return el;
 }
@@ -81,6 +82,7 @@ export function gauge(frac, { read = '', sub = '', ticks = [], red = null, tone 
 export function odometer(km, { guessed = false } = {}) {
   const digits = String(Math.max(0, Math.round(km || 0))).padStart(6, '0').split('');
   const el = h('div', { class: 'odo', role: 'img', 'aria-label': `${guessed ? 'About ' : ''}${Math.round(km || 0).toLocaleString('en')} km` });
+  if (!km) { el.setAttribute('aria-label', 'No odometer reading yet'); el.classList.add('blank'); el.append(...digits.map(() => h('span', { class: 'dg' }, h('span', {}, h('i', {}, '–')))), h('span', { class: 'unit' }, 'KM')); return el; }
   for (const d of digits) { const col = h('span', {}, ...Array.from({ length: 10 }, (_, i) => h('i', {}, String(i)))); el.append(h('span', { class: 'dg' }, col)); col.dataset.to = d; }
   el.append(h('span', { class: 'unit' }, 'KM'));
   requestAnimationFrame(() => requestAnimationFrame(() => { for (const col of el.querySelectorAll('.dg > span')) col.style.transform = `translateY(-${+col.dataset.to * 1.45}em)`; }));
@@ -106,7 +108,7 @@ export const TELLTALES = [
 export function telltales(c, items, paperState) {
   const by = Object.fromEntries(items.map(x => [x.id, x]));
   const rank = { late: 3, soon: 2, ok: 1, unknown: 0 };
-  const out = TELLTALES.map(([id, label, ids]) => { const sts = ids.map(i => by[i]).filter(Boolean); const worst = sts.sort((a, b) => rank[b.state] - rank[a.state])[0]; return { id, label, state: worst ? (worst.state === 'unknown' ? 'off' : worst.state) : 'off', worst, count: sts.filter(x => x.state === 'late' || x.state === 'soon').length }; });
+  const out = TELLTALES.map(([id, label, ids]) => { const sts = ids.map(i => by[i]).filter(Boolean); const r = (x) => rank[x.state] - (x.state === 'late' && x.def.light ? 1.5 : 0); const worst = sts.sort((a, b) => r(b) - r(a))[0]; return { id, label, state: worst ? (worst.state === 'unknown' ? 'off' : worst.state === 'late' && worst.def.light ? 'soon' : worst.state) : 'off', worst, count: sts.filter(x => x.state === 'late' || x.state === 'soon').length }; });
   out.push({ id: 'doc', label: 'Papers', state: paperState, papers: true });
   return out;
 }

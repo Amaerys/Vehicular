@@ -10,12 +10,13 @@ import { visitSheet, planSheet, workshopSheet, tyreSheet, thumb } from './ui-she
 import { planCard } from './ui-dash.js';
 
 let filter = 'all';
+export const serviceFilter = (f) => { filter = f; };
 export function renderService() {
   const s = S(), now = new Date(), c = currentCar(s);
   if (!c) return [viewHead('Service'), h('div', { class: 'card empty' }, 'Add your car on the Dash first.')];
   if (!c.model) return [viewHead('Service'), carChips(s), h('div', { class: 'card' }, 'Give this car a care plan on the Dash.')];
   const items = CC.plan(c, now), by = Object.fromEntries(items.map(x => [x.id, x])), hp = CC.health(items);
-  const counts = { late: items.filter(x => x.state === 'late').length, soon: items.filter(x => x.state === 'soon').length, unknown: items.filter(x => x.state === 'unknown').length };
+  const counts = { late: items.filter(CC.isLate).length, soon: items.filter(x => x.state === 'soon' || (x.state === 'late' && x.def.light)).length, unknown: items.filter(x => x.state === 'unknown').length };
   const show = (st) => filter === 'all' || (filter === 'due' ? st.state === 'late' || st.state === 'soon' : filter === 'unknown' ? st.state === 'unknown' : true);
   const sticker = PH.photoList(s, { car: c.id, kind: 'sticker' })[0];
   return [viewHead('Service', h('button', { class: 'btn primary', onClick: () => visitSheet(c) }, '🔧 Log a service')), carChips(s),
@@ -26,7 +27,7 @@ export function renderService() {
     c.plan ? planCard(c, now) : null),
     h('div', { class: 'seg', role: 'tablist', style: { marginBottom: '10px' } }, [['all', 'All parts'], ['due', `Due (${counts.late + counts.soon})`], ['unknown', `Not set up (${counts.unknown})`]].map(([id, l]) => h('button', { class: filter === id ? 'active' : '', role: 'tab', 'aria-selected': String(filter === id), onClick: () => { filter = id; ctx.render(); } }, l))),
     ...CC.GROUPS.map(([name, icon, ids]) => { const rows = ids.filter(id => by[id] && show(by[id])).map(id => by[id]); if (!rows.length) return null;
-      const late = rows.filter(x => x.state === 'late').length;
+      const late = rows.filter(CC.isLate).length;
       return h('div', { class: 'card' }, h('div', { class: 'group-h' }, h('span', { class: 'ic' }, icon), h('div', { class: 'title' }, name), late ? tag('late', `${late} overdue`) : null), h('div', { class: 'rows' }, rows.map(st => careRow(c, st)))); }),
     c.tyre ? tyreCard(c, now) : h('button', { class: 'card cta', onClick: () => tyreSheet(c) }, h('span', { class: 'ic' }, '🛞'), h('span', { class: 'grow' }, h('b', {}, 'Your tyres'), h('span', { class: 'tiny dim' }, ' · brand, size, DOT year, warranty')), h('span', { class: 'arrow' }, '+')),
     historyCard(c, s),

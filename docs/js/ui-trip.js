@@ -6,6 +6,8 @@ import { h, keyOf, fromKey, addDays } from './util.js';
 import * as L from './car.js';
 import * as CC from './carcare.js';
 import * as TR from './trip.js';
+import * as CI from './checkin.js';
+import { checkinCard } from './ui-checkin.js';
 import { ctx, S, field, dmy, kmT, sar, putCar, currentCar, carChips, viewHead, stat, tag, careRow, undoToast } from './ui-kit.js';
 import { fuelSheet } from './ui-sheets.js';
 
@@ -14,6 +16,7 @@ export function renderTrip() {
   if (!c) return [viewHead('Road trip'), h('div', { class: 'card empty' }, 'Add your car on the Dash first.')];
   const t = c.trip && !c.trip.closed ? c.trip : null;
   if (!t) return [viewHead('Road trip'), carChips(s), startCard(c), pastTrips(c), EXU.toolsHint('trip')];
+  if (CI.tripOver(t, now)) return [viewHead('Road trip', h('button', { class: 'btn', onClick: () => tripSheet(c, t) }, 'Edit')), carChips(s), checkinCard(c, now, 'trip'), logCard(c, t, L.tripSpend(t)), pastTrips(c), EXU.toolsHint('trip')];   // over: only how it went, not the checks for leaving
   const legsKm = L.legsTotal(t), km = t.km || legsKm.km, fu = km ? L.tripFuel(c, km, t.price) : null, due = L.dueByTrip(c, { ...t, km }, now), checks = new Set(t.checks || []);
   const end = t.end || (t.date ? keyOf(addDays(fromKey(t.date), 7)) : ''), today = keyOf(now), onRoad = t.date && today >= t.date && (!end || today <= end);
   const save = (patch) => { putCar({ ...c, trip: { ...t, ...patch } }); ctx.render(); };
@@ -47,7 +50,7 @@ function startCard(c) {
 }
 function pastTrips(c) {
   const list = [...(c.trips || [])].reverse(); if (!list.length) return null;
-  return h('details', { class: 'card adv' }, h('summary', {}, `Past trips · ${list.length}`), h('div', { class: 'rows' }, list.map(t => { const sp = L.tripSpend(t), km = t.km || L.legsTotal(t).km; return h('div', { class: 'item', style: { cursor: 'default' } }, h('span', { class: 'ii' }, '🏁'), h('span', { class: 'im' }, h('span', { class: 'in' }, t.name || 'Road trip'), h('span', { class: 'id' }, [t.date ? dmy(t.date) : '', km ? kmT(km) : '', sp.total ? sar(sp.total) : '', sp.total && km ? `${(sp.total / km).toFixed(2)} SAR/km all in` : ''].filter(Boolean).join(' · ')))); })));
+  return h('details', { class: 'card adv' }, h('summary', {}, `Past trips · ${list.length}`), h('div', { class: 'rows' }, list.map(t => { const sp = L.tripSpend(t), km = t.km || L.legsTotal(t).km; return h('div', { class: 'item', style: { cursor: 'default' } }, h('span', { class: 'ii' }, '🏁'), h('span', { class: 'im' }, h('span', { class: 'in' }, t.name || 'Road trip'), h('span', { class: 'id' }, [t.date ? dmy(t.date) : '', km ? kmT(km) : '', sp.total ? sar(sp.total) : '', sp.total && km ? `${(sp.total / km).toFixed(2)} SAR/km all in` : '', t.note || ''].filter(Boolean).join(' · ')))); })));
 }
 function legsCard(c, t, fu) {
   const l100 = fu?.l100 || 7.5, tank = ctx.tank?.() || 70;
