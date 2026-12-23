@@ -17,7 +17,7 @@ function dial({ cx, cy, r, frac = 0, labels = [], small = 4, red = null, read = 
   return `<g class="dl ${off ? 'off' : ''} ${tone}"><circle class="dl-rim" cx="${cx}" cy="${cy}" r="${r + 2.4}"/><circle class="dl-face" cx="${cx}" cy="${cy}" r="${r}"/><path class="dl-slick" d="${arc(cx, cy, r - 1.6, -SWEEP, SWEEP)}"/>${off ? '' : `<path class="dl-val" d="${arc(cx, cy, r - 1.6, -SWEEP, SWEEP)}" pathLength="100" stroke-dasharray="${f1(Math.max(0, Math.min(1, frac)) * 100)} 200"/>`}
 <path class="dl-t" d="${thin}"/><path class="dl-T" d="${thick}"/><path class="dl-w" d="${warn}"/>${out.join('')}
 ${off ? '' : `<g class="dl-needle" style="--a:${f1(angle(frac))}deg;transform-origin:${cx}px ${cy}px"><path class="dl-glow" d="M${cx - 4} ${cy}L${cx - 1.4} ${cy - nl}H${cx + 1.4}L${cx + 4} ${cy}Z"/><path class="dl-hand" d="M${cx - 2.2} ${cy}L${cx - .7} ${cy - nl}H${cx + .7}L${cx + 2.2} ${cy}Z"/></g>`}
-<circle class="dl-hub" cx="${cx}" cy="${cy}" r="${big ? 27 : 18.5}"/><text class="dl-read" x="${cx}" y="${cy + (big ? 5 : 3.6)}" font-size="${String(read).length > 4 ? (big ? 17 : 12) : big ? 25 : 16.5}" text-anchor="middle">${read}</text><text class="dl-unit" x="${cx}" y="${cy + (big ? 15.6 : 10.6)}" font-size="${big ? 7.4 : 5.6}" text-anchor="middle">${unit}</text></g>`;
+<circle class="dl-hub" cx="${cx}" cy="${cy}" r="${big ? 27 : 20}"/><text class="dl-read" x="${cx}" y="${cy + (big ? 5 : 4)}" font-size="${String(read).length > 4 ? (big ? 17 : 12) : big ? 25 : 18}" text-anchor="middle">${read}</text><text class="dl-unit" x="${cx}" y="${cy + (big ? 15.6 : 11.8)}" font-size="${big ? 7.4 : 6.6}" text-anchor="middle">${unit}</text></g>`;
 }
 
 // seven segments: a b c d e f g

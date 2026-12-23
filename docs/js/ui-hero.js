@@ -3,7 +3,7 @@
 // X-ray: every part in the colour of its state; tap one to know it.
 import * as CZ from './custom.js';
 import * as W from './weather.js';
-import { h, keyOf } from './util.js';
+import { h, keyOf, DAY_SHORT } from './util.js';
 import * as L from './car.js';
 import * as CC from './carcare.js';
 import { stage, sceneOf, sceneName, phase, SCENE_IDS } from './stage.js';
@@ -33,7 +33,7 @@ function dials(c, items, now, odo, a) {
   const main = hp.pct === null ? { frac: hp.tracked / Math.max(1, hp.total), labels: ['0', '20', '40', '60', '80', '100'], read: `${hp.tracked}/${hp.total}`, unit: 'PARTS KNOWN' } : { frac: hp.pct / 100, labels: ['0', '20', '40', '60', '80', '100'], red: [0, .4], read: hp.pct, unit: 'HEALTH', tone: hp.pct >= 85 ? 'good' : hp.pct >= 60 ? 'mid' : 'bad' };
   const right = { off: !l100, frac: l100 ? (l100 - 5) / 10 : 0, labels: ['5', '7', '9', '11', '13', '15'], red: [.6, 1], read: l100 || '—', unit: 'L / 100 KM', tone: !l100 ? '' : l100 <= 8.5 ? 'good' : l100 <= 10.5 ? 'mid' : 'bad' };
   const say = { left: !nx ? 'Next service: nothing known yet' : nx.late ? `${nx.late} overdue, first ${nx.label}` : `Next: ${nx.label} in ${nx.days} days`, main: hp.pct === null ? `${hp.tracked} of ${hp.total} parts have a date; the health score starts at a third` : `Car health ${hp.pct}: ${hp.tracked - hp.late - hp.soon} on time, ${hp.soon} soon, ${hp.late} overdue`, right: l100 ? `Fuel use ${l100} litres per 100 km` : 'Fuel use: two full tanks give it', km: odo.km ? `Odometer ${odo.guessed ? 'about ' : ''}${kmT(odo.km)}. Change it` : 'No odometer reading yet. Type it' };
-  const box = h('div', { class: 'bin' }), svg = h('div', { class: 'bin-svg' }); svg.innerHTML = panel({ left, main, right, display: { gear: 'P', temp: a.t, km: odo.km, guessed: odo.guessed, note: a.real ? 'OUTSIDE' : '' } });
+  const box = h('div', { class: 'bin' }), svg = h('div', { class: 'bin-svg' }); svg.innerHTML = panel({ left, main, right, display: { gear: 'P', temp: a.t, km: odo.km, guessed: odo.guessed, note: `${DAY_SHORT[now.getDay()]} ${now.getDate()}`.toUpperCase() } });
   box.append(svg, h('button', { class: 'bin-b l', 'aria-label': say.left, title: say.left, onClick: () => !nx ? ctx.go('service') : nx.plan ? planSheet(c) : itemSheet(c, nx.id) }), h('button', { class: 'bin-b r', 'aria-label': say.right, title: say.right, onClick: () => ctx.go('fuel') }), h('button', { class: 'bin-b m', 'aria-label': say.main, title: say.main, onClick: () => ctx.go('service') }), h('button', { class: 'bin-b k', 'aria-label': say.km, title: say.km, onClick: () => kmSheet(c) }));
   return { box, nx };
 }
@@ -83,7 +83,7 @@ export function hero(c, items, now) {
   const tipBox = h('div', { class: 'cl-tip' }, t ? [art(t.key), h('span', {}, t.text)] : null); if (t) tipBox.dataset.has = '1';
   const tt = (x) => h('button', { class: `tt ${x.state}`, title: x.papers ? 'Papers' : x.worst ? `${x.label}: ${CC.dueText(x.worst, dmy)}` : x.label, 'aria-label': `${x.label}: ${x.state === 'late' ? 'overdue' : x.state === 'soon' ? 'due soon' : x.state === 'ok' ? 'on time' : 'not tracked'}`, onClick: () => x.papers ? ctx.go('papers') : x.worst ? itemSheet(c, x.worst.id) : ctx.go('service') }, icon(x.id), h('span', {}, x.label), x.count > 1 ? h('sup', {}, x.count) : null);
   const act = (key, text, run, cls = '') => h('button', { class: `cl-act ${cls}`, onClick: run }, art(key, { size: 30 }), text);
-  const sub = [c.year || '', colourName(c.colour), m?.name && !c.year ? m.name : (c.model === 'camry-2016' ? '2.5 L, 6-speed' : '')].filter(Boolean).join(' · ');
+  const sub = [c.year || '', c.model === 'camry-2016' ? '2.5 L' : '', c.plate ? '' : colourName(c.colour), m?.name && !c.year ? m.name : ''].filter(Boolean).join(' · ');
   const box = h('div', { class: `cluster hero ${fresh ? 'arrive' : ''}` },
     h('div', { class: `stage ph-${p} ${DARK.has(p) && !['dust', 'rain', 'storm'].includes(a.sky) ? 'day' : 'night'}` }, pic, h('div', { class: 'stage-top' }, h('div', { class: 'grow' }, h('div', { class: 'cl-name' }, c.name), h('div', { class: 'cl-sub' }, sub)), c.plate ? plateBadge(c) : null, h('button', { class: 'st-b dots', 'aria-label': `Edit ${c.name}`, onClick: () => carSheet(c) }, '⋯')), foot),
     h('div', { class: 'cl-low' }, label, tipBox, bin,
