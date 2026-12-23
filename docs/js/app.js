@@ -33,9 +33,10 @@ import { knowTab } from './ui-know.js';
 import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js';
 import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
+import { startLogoPlay } from './logoplay.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '3.3.1';
+export const VERSION = '3.4.0';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -727,4 +728,5 @@ function eraseSheet() {
 }
 
 window.__autolime = { refreshAll, checkSetup, publish, saveStateNow, pullState, store, G, R, rt, VERSION, HUB, L, CC, GA, PH };   // for the console and the tests
+startLogoPlay({ home: () => go('dash'), atHome: () => rt.view === 'dash' });   // the logo plays, the name goes home
 boot();

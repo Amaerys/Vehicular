@@ -65,6 +65,7 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - Photo missing: `photos.js flush`; the record without `file` is still waiting on the phone that took it.
 
 ## Changes
+- 3.4 (23/12/2026): the logo plays (`logoplay.js`, made together with the other apps' logos: do not edit it here), the name goes to the Dash, or to its top when it is open. Two buttons, `data-lp`, in the top bar and in `.rail-brand` on a wide screen. Less motion (Settings > Look, or the phone's own) only dims the logo. The act copies the logo's svg from the page: keep it inline, with its classes. `test/logo.mjs`.
 - 3.3 (23/12/2026): the paper fold on a card's corner shrinks it to its title (`foldable` in `app.js`, as in Opus), remembered per device in `autolime.folded`; the fold shows only where it works.
 - 3.2 (23/12/2026): takes fuel, services and the odometer typed in Citrus (`citrus-in.js`: contract 1 of `outbox.json`, read only). Each item once: record id `cx-<id>`, ledger `car.x.cx` (also for undone ones, so Undo never lets it come back). What does not fit asks on the Dash; by link (`?do=take`) it is shown filled in and waits for a tap. `?do=open&id=` opens a part, a paper, a fill-up or a visit. The usual amounts save a fill-up in one tap. A fill-up without the odometer now counts in L/100 km (`economy`). New: `test/citrus-in.mjs`.
 - 3.1 also takes points 9 and 10 of the family's update rules: opened by a link it never restarts by itself, and a waiting release is let in only when the page is still hidden after 1.2 s.
