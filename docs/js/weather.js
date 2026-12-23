@@ -31,8 +31,8 @@ export function refresh(now = new Date()) {
 /** One line for today: what this weather does to the car and what helps. { key, text } or null when there is nothing worth saying. */
 export function tip(a, now = new Date(), { unwashed = false } = {}) {
   const t = a.t, hot = a.real ? Math.max(a.max ?? -99, t ?? -99) : null, m = now.getMonth(), hr = now.getHours();
-  if (a.sky === 'rain' || a.sky === 'storm') return { key: 'rain', text: 'Rain on dusty roads is slippery: longer gaps, softer braking.' };
-  if (a.sky === 'dust') return { key: 'wind', text: 'Dusty air: set the AC to recirculate, and look at the air filter soon.' };
+  if (a.sky === 'rain' || a.sky === 'storm') return { key: 'rain', text: 'Rain on dusty roads is slippery: longer gaps, softer braking. Never drive into moving or deep water.' };
+  if (a.sky === 'dust') return { key: 'wind', text: 'Dusty air: slow down, low beams on, AC on recirculate. Cannot see the road: pull well off it, stop, stay buckled.' };
   if (a.sky === 'fog') return { key: 'headlight', text: 'Fog: low beams on, never high beams, and leave more room.' };
   if (hot !== null && hot >= 43) return { key: 'thermometer', text: `${Math.round(hot)}° today: watch the temperature gauge, and park in shade for the battery.` };
   if (hot !== null && hot >= 38) return { key: 'sun', text: 'Heat ages the battery fastest. Shade helps more than anything.' };

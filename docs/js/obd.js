@@ -5,17 +5,22 @@
 
 /** level: 'stop' = pull over / don't drive far, 'soon' = book the workshop this week, 'watch' = drive on, fix when convenient. */
 export const LEVELS = {
-  stop: { label: 'Stop soon', ar: 'أوقف السيارة', tone: 'late', say: 'Pull over when it is safe. Don’t carry on driving with it: have it towed. Only if it still brakes and steers normally and nothing is hot or smoking: slowly, to the nearest workshop.' },
-  soon: { label: 'Book it this week', ar: 'راجع الورشة قريباً', tone: 'soon', say: 'Safe to drive gently to the workshop, but don’t leave it: it costs fuel or wears something else.' },
+  stop: { label: 'Stop', ar: 'أوقف السيارة', tone: 'late', say: 'Pull over away from traffic, hazard lights on, engine off once stopped. Do not drive on. Have it towed.' },
+  soon: { label: 'Book it this week', ar: 'راجع الورشة قريباً', tone: 'soon', say: 'Drive gently, and only if it runs, brakes and steers as always. Do not leave it: it costs fuel or wears something else.' },
   watch: { label: 'Fix when convenient', ar: 'ليس عاجلاً', tone: 'ok', say: 'Not urgent. Check the simple causes first; the light may go off by itself after a few drives.' },
 };
 
-/** [code, title, level, causes (most likely first), care items, Arabic name for the workshop] */
+/** [code, title, level, causes (most likely first), care items, Arabic name for the workshop, what to do when the level's own line does not fit] */
 const T = [
+  ['P0217', 'Engine too hot', 'stop', ['Coolant low or leaking: the water pump first on this engine', 'A radiator fan that does not run', 'Thermostat stuck closed'], ['coolant', 'waterPump'], 'ارتفاع حرارة المكينة', 'Stop and switch the engine off. Do not open the cap hot. Have it towed.'],
+  ...[['P0520', 'Oil pressure sensor circuit'], ['P0521', 'Oil pressure out of range'], ['P0522', 'Oil pressure sensor reads low'], ['P0523', 'Oil pressure sensor reads high'], ['P0524', 'Oil pressure too low']].map(([c, t]) => [c, t, 'stop', ['Oil level too low', 'The oil pump or a blocked pickup', 'The pressure sensor itself, but only a gauge can prove that'], ['oil'], 'ضغط الزيت', 'Engine off, do not start it again. Have it towed and the pressure measured with a gauge.']),
+  ['P0480', 'Radiator fan 1 control', 'soon', ['A fan motor, its relay or its fuse'], ['coolant'], 'مراوح الرديتر', 'It can overheat in traffic. Do not drive in heat or traffic until the fans run.'],
+  ['P0481', 'Radiator fan 2 control', 'soon', ['A fan motor, its relay or its fuse'], ['coolant'], 'مراوح الرديتر', 'It can overheat in traffic. Do not drive in heat or traffic until the fans run.'],
+  ['P0562', 'System voltage low', 'stop', ['The alternator is not charging', 'The drive belt slips or is gone', 'An old battery'], ['belt', 'battery'], 'الدينمو ما يشحن', 'The alternator may not be charging. Is the red battery light on? Stop and look it up under Dash lights.'],
   ['P0011', 'Intake camshaft timing over-advanced (bank 1)', 'soon', ['Low or old oil (the VVT system runs on oil pressure)', 'Oil control valve (OCV) sticking', 'Timing chain stretched (rattle at cold start)'], ['oil'], 'توقيت عمود الكامات'],
   ['P0012', 'Intake camshaft timing over-retarded (bank 1)', 'soon', ['Low or old oil', 'Oil control valve (OCV) or its screen blocked', 'Timing chain stretched'], ['oil'], 'توقيت عمود الكامات'],
   ['P0014', 'Exhaust camshaft timing over-advanced (bank 1)', 'soon', ['Low or old oil', 'Exhaust oil control valve sticking'], ['oil'], 'توقيت عمود الكامات'],
-  ['P0016', 'Crankshaft / camshaft position don’t agree', 'soon', ['Timing chain stretched or jumped a tooth', 'Cam or crank sensor', 'Very old oil'], ['oil'], 'توقيت الكرنك والكامات'],
+  ['P0016', 'Crankshaft / camshaft position don’t agree', 'soon', ['Timing chain stretched or jumped a tooth', 'Cam or crank sensor', 'Very old oil'], ['oil'], 'توقيت الكرنك والكامات', 'A rattle, rough running or no power: do not start it, have it towed. A chain that has jumped can wreck the engine.'],
   ['P0030', 'Oxygen sensor heater circuit (bank 1, sensor 1)', 'watch', ['Air-fuel ratio sensor heater failed', 'Fuse or wiring'], [], 'حساس الأكسجين'],
   ['P0101', 'Mass air flow (MAF) sensor reads out of range', 'soon', ['Dirty MAF sensor (clean with MAF spray, never touch the wire)', 'Air leak after the sensor', 'Blocked air filter'], ['airFilter'], 'حساس الهواء'],
   ['P0102', 'Mass air flow sensor signal low', 'soon', ['MAF plug loose or wiring', 'Dirty or failed MAF sensor'], ['airFilter'], 'حساس الهواء'],
@@ -29,18 +34,18 @@ const T = [
   ['P0136', 'Oxygen sensor circuit (bank 1, sensor 2, after the catalyst)', 'watch', ['Rear oxygen sensor failed', 'Exhaust leak'], [], 'حساس الأكسجين الخلفي'],
   ['P0171', 'Running lean (too much air, bank 1)', 'soon', ['Vacuum leak (cracked hose, PCV hose, intake gasket) — listen for a hiss', 'Dirty MAF sensor', 'Weak fuel pump or blocked injectors'], ['airFilter'], 'خلط فقير (هواء زائد)'],
   ['P0172', 'Running rich (too much fuel, bank 1)', 'soon', ['Leaking injector', 'Dirty MAF sensor', 'Blocked air filter', 'Oxygen sensor'], ['airFilter', 'plugs'], 'خلط غني (بنزين زائد)'],
-  ['P0300', 'Random misfires', 'stop', ['Worn spark plugs or a failing ignition coil', 'Vacuum leak', 'Low fuel pressure', 'Bad fuel'], ['plugs'], 'تقطيع في المكينة'],
-  ['P0301', 'Misfire in cylinder 1', 'stop', ['Ignition coil or spark plug on cylinder 1 (swap the coil with another cylinder to see if the code follows)', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ١'],
-  ['P0302', 'Misfire in cylinder 2', 'stop', ['Ignition coil or spark plug on cylinder 2', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ٢'],
-  ['P0303', 'Misfire in cylinder 3', 'stop', ['Ignition coil or spark plug on cylinder 3', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ٣'],
-  ['P0304', 'Misfire in cylinder 4', 'stop', ['Ignition coil or spark plug on cylinder 4', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ٤'],
+  ['P0300', 'Random misfires', 'stop', ['Worn spark plugs or a failing ignition coil', 'Vacuum leak', 'Low fuel pressure', 'Bad fuel'], ['plugs'], 'تقطيع في المكينة', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0301', 'Misfire in cylinder 1', 'stop', ['Ignition coil or spark plug on cylinder 1 (swap the coil with another cylinder to see if the code follows)', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ١', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0302', 'Misfire in cylinder 2', 'stop', ['Ignition coil or spark plug on cylinder 2', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ٢', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0303', 'Misfire in cylinder 3', 'stop', ['Ignition coil or spark plug on cylinder 3', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ٣', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0304', 'Misfire in cylinder 4', 'stop', ['Ignition coil or spark plug on cylinder 4', 'Injector', 'Low compression'], ['plugs'], 'تقطيع سلندر ٤', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
   ['P0325', 'Knock sensor circuit', 'soon', ['Knock sensor or its wiring', 'Low-octane fuel (use 91)'], [], 'حساس الطرق'],
-  ['P0335', 'Crankshaft position sensor', 'stop', ['Crank sensor or its wiring — the engine can cut out or not start'], [], 'حساس الكرنك'],
+  ['P0335', 'Crankshaft position sensor', 'stop', ['Crank sensor or its wiring — the engine can cut out or not start'], [], 'حساس الكرنك', 'The engine can cut out while you drive, and with it the help for steering and brakes. Have it towed.'],
   ['P0340', 'Camshaft position sensor', 'soon', ['Cam sensor or its wiring', 'Timing chain'], [], 'حساس الكامات'],
-  ['P0351', 'Ignition coil A circuit (cylinder 1)', 'soon', ['Ignition coil 1 or its plug'], ['plugs'], 'كويل سلندر ١'],
-  ['P0352', 'Ignition coil B circuit (cylinder 2)', 'soon', ['Ignition coil 2 or its plug'], ['plugs'], 'كويل سلندر ٢'],
-  ['P0353', 'Ignition coil C circuit (cylinder 3)', 'soon', ['Ignition coil 3 or its plug'], ['plugs'], 'كويل سلندر ٣'],
-  ['P0354', 'Ignition coil D circuit (cylinder 4)', 'soon', ['Ignition coil 4 or its plug'], ['plugs'], 'كويل سلندر ٤'],
+  ['P0351', 'Ignition coil A circuit (cylinder 1)', 'stop', ['Ignition coil 1 or its plug'], ['plugs'], 'كويل سلندر ١', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0352', 'Ignition coil B circuit (cylinder 2)', 'stop', ['Ignition coil 2 or its plug'], ['plugs'], 'كويل سلندر ٢', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0353', 'Ignition coil C circuit (cylinder 3)', 'stop', ['Ignition coil 3 or its plug'], ['plugs'], 'كويل سلندر ٣', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
+  ['P0354', 'Ignition coil D circuit (cylinder 4)', 'stop', ['Ignition coil 4 or its plug'], ['plugs'], 'كويل سلندر ٤', 'Ease off, pull over when it is safe and switch off. If the light flashes or it shakes again after a restart, have it towed.'],
   ['P0401', 'Exhaust gas recirculation (EGR) flow too low', 'watch', ['EGR passages clogged with carbon', 'EGR valve sticking'], [], 'بلف EGR'],
   ['P0420', 'Catalytic converter below efficiency (bank 1)', 'watch', ['Ageing catalytic converter (common past 250,000 km)', 'Rear oxygen sensor', 'An exhaust leak', 'Burning oil'], ['oil'], 'الدبة (المحول الحفاز)'],
   ['P0441', 'Fuel vapour (EVAP) purge flow incorrect', 'watch', ['Purge valve (VSV) sticking', 'EVAP hose cracked'], [], 'نظام أبخرة البنزين'],
@@ -65,11 +70,11 @@ const T = [
   ['P2610', 'Engine computer internal timer', 'watch', ['Often after a weak battery or a jump-start; clears after repair'], ['battery'], 'كمبيوتر المكينة'],
   ['C1201', 'Engine system fault seen by the stability control (Toyota)', 'soon', ['An engine code is stored too: fix that one and this clears'], [], 'نظام الثبات'],
   ['C1241', 'Low battery voltage seen by the ABS', 'soon', ['Battery or alternator — test both'], ['battery', 'batteryNew', 'belt'], 'جهد البطارية'],
-  ['C1223', 'ABS control system fault', 'soon', ['Wheel speed sensor', 'Low brake fluid', 'ABS module'], ['brakeFluid'], 'نظام الفرامل ABS'],
-  ['B1650', 'Occupant classification (passenger seat sensor)', 'soon', ['Seat sensor or wiring — the passenger airbag may be off'], [], 'حساس كرسي الراكب'],
+  ['C1223', 'ABS control system fault', 'soon', ['Wheel speed sensor', 'Low brake fluid', 'ABS module'], ['brakeFluid'], 'نظام الفرامل ABS', 'Look at the brake fluid today. With the red brake light on or a soft pedal: do not drive.'],
+  ['B1650', 'Occupant classification (passenger seat sensor)', 'soon', ['Seat sensor or wiring — the passenger airbag may be off'], [], 'حساس كرسي الراكب', 'It drives, but the passenger airbag may be off. Have it read soon, and until then that seat stays empty.'],
   ['U0100', 'Lost communication with the engine computer', 'soon', ['Battery terminal loose or corroded', 'A wiring or CAN fault'], ['battery'], 'انقطاع اتصال الكمبيوتر'],
 ];
-export const CODES = Object.fromEntries(T.map(([code, title, level, causes, care, ar]) => [code, { code, title, level, causes, care, ar }]));
+export const CODES = Object.fromEntries(T.map(([code, title, level, causes, care, ar, say = '']) => [code, { code, title, level, causes, care, ar, say }]));
 
 const SYSTEM = { P: 'Engine and gearbox', C: 'Chassis (brakes, ABS, steering, suspension)', B: 'Body (airbags, seats, lights, locks)', U: 'Network (the car’s computers talking to each other)' };
 const P_GROUP = { '0': 'Fuel and air metering, emissions', '1': 'Fuel and air metering', '2': 'Fuel and air metering (injectors)', '3': 'Ignition and misfires', '4': 'Emission controls (EGR, EVAP, catalyst)', '5': 'Speed and idle control', '6': 'Engine computer and its outputs', '7': 'Gearbox', '8': 'Gearbox', '9': 'Gearbox', 'A': 'Hybrid system' };
@@ -87,7 +92,7 @@ export function lookup(s) {
   if (CODES[code]) return { ...CODES[code], known: true };
   const generic = code[1] === '0' || (code[0] === 'P' && code[1] === '2');   // P0/P2, C0, B0, U0 are standard; P1, C1, B1… are the maker's
   const group = code[0] === 'P' ? P_GROUP[code[2]] || '' : '';
-  return { code, known: false, title: `${SYSTEM[code[0]]}${group ? ` · ${group}` : ''}`, level: code[0] === 'P' && code[2] === '3' ? 'stop' : 'soon', causes: [generic ? 'A standard (SAE) code: the full meaning is the same on every car — search it with “Camry” for the usual causes.' : 'A maker-specific code: a Toyota scan tool or the workshop’s reader gives the exact meaning.'], care: [], ar: '' };
+  return { code, known: false, title: `${SYSTEM[code[0]]}${group ? ` · ${group}` : ''}`, level: code[0] === 'P' && code[2] === '3' ? 'stop' : 'soon', causes: [generic ? 'A standard (SAE) code: the full meaning is the same on every car — search it with “Camry” for the usual causes.' : 'A maker-specific code: a Toyota scan tool or the workshop’s reader gives the exact meaning.'], care: [], ar: '', say: code[0] === 'C' ? 'This can be brakes or steering. A red brake light, a soft pedal or heavy steering: do not drive, have it towed.' : code[0] === 'B' ? 'This can be an airbag. Have it read soon, and nobody pulls at the plugs.' : '' };
 }
 /** Codes whose text matches a word ("misfire", "evap", "lean"). */
 export function search(q, n = 12) {

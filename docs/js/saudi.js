@@ -267,7 +267,7 @@ export const TRICKS = [
   ["Parts you do not need","A long list with no reason next to each part, often from their own shop.","Write each part, its price and why it needs changing.","اكتب لي كل قطعة وسعرها وليش تبي تغيير."],
   ["Labour far above the going rate","One lump sum. They will not split parts and labour.","How much is the labour alone?","كم شغل اليد لحال؟"],
   ["Battery swapped for an unknown one","Different brand from the one you paid for, no warranty card, no date.","Show me the production date and the warranty card.","وريني تاريخ الإنتاج وكرت الضمان."],
-  ["Problem made bigger than it is","You are told it is dangerous but not shown why.","Is it dangerous today, or can it wait? I will get a second opinion.","خطر اليوم ولا يتحمل؟ بشوف ورشة ثانية وأرد عليك."],
+  ["Problem made bigger than it is","You are told it is dangerous but not shown why. If it is brakes, steering, tyres, fuel or overheating, do not drive to the second workshop: have them come, or have it towed.","Is it dangerous today, or can it wait? I will get a second opinion.","خطر اليوم ولا يتحمل؟ بشوف ورشة ثانية وأرد عليك."],
   ["Low headline price","Gas, oil change or pads advertised very cheap; fluid, parts or tax added later. One chain advertises brake fluid at 129-135 with the fluid itself extra.","Is that the final price with parts, fluid and tax?","هذا السعر النهائي شامل القطع والزيت والضريبة؟"],
   ["AC gas topped up without a leak test","The gas runs out again within weeks.","Test for leaks before you fill the gas.","افحص التهريب قبل ما تعبي الفريون."],
   ["Codes cleared to hide the fault","Light goes off, no repair named, light comes back.","Photograph the codes before you clear them.","صور لي الأكواد قبل ما تمسحها."],

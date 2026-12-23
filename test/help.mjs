@@ -43,6 +43,15 @@ for (const s of NZ.SYMPTOMS) {
   }
 }
 
+// what the second safety check settled stays settled
+const OBD = await import('../docs/js/obd.js');
+for (const c of ['P0217', 'P0520', 'P0524', 'P0562', 'P0301', 'P0353']) ok(`${c}: stop`, OBD.lookup(c).level === 'stop' && OBD.lookup(c).say);
+ok('no stop level allows driving on', /Do not drive on/.test(OBD.LEVELS.stop.say) && !/slowly/.test(OBD.LEVELS.stop.say));
+ok('an unknown brake code says when not to drive', /do not drive/.test(OBD.lookup('C1999').say));
+const sym = (id, k = '*') => NZ.SYMPTOMS.find(s => s.id === id).answers[k];
+for (const [id, k] of [['petrol'], ['spot', 'petrol'], ['spot', 'yellow'], ['steam'], ['hot'], ['smoke', 'white'], ['soft-pedal'], ['hard-pedal'], ['grind-brake'], ['heavy-steer', 'loose'], ['burning', 'rubber'], ['burning', 'plastic'], ['flat'], ['dim'], ['cel', 'flash']]) ok(`${id} ${k || ''}: stop`, sym(id, k)?.level === 'stop');
+ok('petrol gives the emergency numbers', /998 or 911/.test(sym('petrol').check.join(' ')));
+
 // your Camry and the counter
 await tile('Your Camry');
 for (const t of ['Figures', 'Weak points', 'Two opinions', 'Doesn’t need', 'Recalls']) { await chip(t); ok(`Camry: ${t}`, text(G).length > 900 && !ODD.test(text(G)), text(G).length); }

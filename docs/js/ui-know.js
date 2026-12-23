@@ -10,7 +10,7 @@ import { ctx, S, dmy, putCar, undoToast, art, ic, pic, copyBtn } from './ui-kit.
 import { planSheet, workshopSheet, itemSheet } from './ui-sheets.js';
 
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const from = (SRC, ids, label = 'Where from') => ids?.length ? h('details', { class: 'src' }, h('summary', {}, label), h('ul', {}, ids.map(i => h('li', {}, h('a', { href: SRC[i][1], target: '_blank', rel: 'noopener' }, SRC[i][0]))))) : h('div', { class: 'src tiny dim' }, 'General workshop practice, no page of its own.');
+export const from = (SRC, ids, label = 'Where from') => ids?.length ? h('details', { class: 'src' }, h('summary', {}, label), h('ul', {}, ids.map(i => h('li', {}, h('a', { href: SRC[i][1], target: '_blank', rel: 'noopener' }, SRC[i][0]))))) : h('div', { class: 'src tiny dim' }, 'Common workshop practice, not from a page of Toyota.');
 /** A row that folds open. */
 export const fold = (key, title, sub, right, ...body) => h('details', { class: 'item fold' }, h('summary', {}, key ? h('span', { class: 'ii' }, pic(key)) : null, h('span', { class: 'im' }, h('span', { class: 'in' }, title), sub ? h('span', { class: 'id' }, sub) : null), right || null), h('div', { class: 'fold-b' }, ...body));
 const card = (title, ...kids) => h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, title)), ...kids);
@@ -44,7 +44,7 @@ function weakRow(c, w) {
   if (openWeak === w.id) row.open = true; return row;
 }
 let openWeak = '';
-const weakBody = (w) => [h('dl', { class: 'dl' }, h('dt', {}, 'What you notice'), h('dd', {}, w.signs), h('dt', {}, 'How to check'), h('dd', {}, w.check), h('dt', {}, 'What fixes it'), h('dd', {}, w.fix), h('dt', {}, 'When it shows up'), h('dd', {}, w.age)), w.sure !== 'sure' ? h('div', { class: 'tiny dim' }, w.sure === 'market' ? 'Differs by country.' : 'Thin evidence: treat it as something to look at, not a known fault.') : null, from(K.SRC, w.src)];
+const weakBody = (w) => [h('dl', { class: 'dl' }, h('dt', {}, 'What you notice'), h('dd', {}, w.signs), h('dt', {}, 'How to check'), h('dd', {}, w.check), h('dt', {}, 'What fixes it'), h('dd', {}, w.fix), h('dt', {}, 'When it shows up'), h('dd', {}, w.age)), h('div', { class: 'tiny dim' }, 'Anything with a wheel lifted or the engine running is for the workshop. Keep hands, sleeves and hair away from belts and fans.'), w.sure !== 'sure' ? h('div', { class: 'tiny dim' }, w.sure === 'market' ? 'Differs by country.' : 'Thin evidence: treat it as something to look at, not a known fault.') : null, from(K.SRC, w.src)];
 
 // ───────────────────────── Garage › Your Camry
 let tab = 'figures', q = '';

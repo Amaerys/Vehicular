@@ -22,7 +22,7 @@ export const NEXT = [
     ['cabinFilter', 'Cleaner air and a stronger AC. It sits behind the glovebox.']] },
   { id: 'ride', title: 'The ride and steering visit', months: 3, before: 4, why: 'On a lift, before the heat. Rubber and joints age by years, not only by km.', items: [
     ['shocks', 'Oil on the body or a second bounce means they are done.'], ['arms', 'Torn bushes and loose joints make it wander and eat the tyres.'], ['bearings', 'A hum that rises with speed is one of them.'],
-    ['cvBoots', 'A torn boot is cheap. The shaft behind it is not.'], ['mounts', 'Watch the engine move between D and R with your foot on the brake.'], ['rotors', 'Thickness against the number stamped on the disc.'], ['alignment', 'Last, after anything on the suspension was changed.']] },
+    ['cvBoots', 'A torn boot is cheap. The shaft behind it is not.'], ['mounts', 'A workshop checks how far the engine moves between D and R. Nobody stands in front of or behind the car meanwhile.'], ['rotors', 'Thickness against the number stamped on the disc.'], ['alignment', 'Last, after anything on the suspension was changed.']] },
   { id: 'summer', title: 'Ready for summer', months: 4, before: 5, why: 'Heat finds every weak part at once.', items: [
     ['ac', 'Both radiator fans must run with the AC on. A leak test before any new gas.'], ['rotate', 'So the four wear the same.'], ['balancing', 'With the rotation.'], ['wipers', 'The sun hardens the rubber.']] },
 ];
@@ -33,15 +33,15 @@ export const NEVER = [
   ['pedal', 'Never drive with a soft or sinking brake pedal.', 'The same goes for a red brake light that stays on after the parking brake is fully released. Have it towed.'],
   ['checkengine', 'Never push on while the engine light flashes.', 'It means a misfire that is overheating the catalytic converter. Ease off, stop when it is safe, and have it seen before you drive further.'],
   ['tyre', 'Never let air out of a hot tyre, and never trust an old one.', 'Set the pressure cold, to the driver’s door sticker. A bulge, a crack or cords showing means change it before the next drive.'],
-  ['fuel', 'Never ignore a smell of petrol.', 'Do not start the engine, no flame or switch near it, everyone out, and call for help. A leak near a hot engine burns.'],
+  ['fuel', 'Never ignore a smell of petrol.', 'Driving: pull over and switch off. Everyone out and well away. Do not start it, no flame, no switches, do not crawl under it. Petrol dripping or a strong smell: call 998 or 911. Have it towed.'],
   ['fluid', 'Never any gearbox fluid but Toyota WS, and no machine flush.', 'There is no dipstick: the level is set warm through its own plug, by someone who knows how.'],
-  ['coolant', 'Never mix coolants, and no tap water except to get home in need.', 'Toyota pink, ready mixed. Everything else shortens the life of the pump and the radiator.'],
+  ['coolant', 'Never mix coolants, and no tap water.', 'Toyota pink, ready mixed. Tap water only in an emergency with a cold engine, then have the coolant changed.'],
   ['calendar', 'Never stretch the oil because the car feels fine.', 'It feels fine until the day it doesn’t. In dust and city traffic: every 5,000 km or 6 months.'],
 ];
 /** The habits between visits. [when, picture, [[what, how]]] */
 export const HABITS = [
   ['Every week, three minutes', 'clock', [['Oil on the dipstick', 'Level ground, engine off for more than five minutes. Between the two marks. Write it down when it drops.'], ['Coolant in the bottle', 'Engine cold, never open anything hot. Between the two lines. If it keeps dropping there is a leak.'], ['A walk round the tyres', 'Bulges, cuts, a nail, one lower than the others.'], ['The spot where it was parked', 'Pink is coolant, brown is oil, red is gearbox fluid. Clear water under the AC is normal.']]],
-  ['Every two weeks', 'gauge', [['Tyre pressure, cold', 'Parked for three hours. To the driver’s door sticker, the spare too.'], ['A wash', 'Rinse the dust off before you wipe, or it scratches.']]],
+  ['Every two weeks', 'gauge', [['Tyre pressure, cold', 'Parked for three hours. To the driver’s door sticker. The spare too: a small temporary one needs 420 kPa (60 psi), a full size one the same as the others.'], ['A wash', 'Rinse the dust off before you wipe, or it scratches.']]],
   ['After a dust storm', 'wind', [['Look at the air filter', 'Tap it out or change it. Never blow it hard from the dirty side.'], ['Rinse the radiator front gently', 'Dust between the fins makes the engine and the AC run hot. Low pressure, engine cold.']]],
   ['Every start and stop', 'key', [['Drive gently for the first five minutes', 'Cold oil is thick. No high revs until it is warm.'], ['Listen to the first second', 'A short rattle after a night’s rest is known on this engine. One that lasts longer needs a workshop.'], ['Watch the lights go out', 'All of them light up with the key and go out after the start. One that stays on is talking to you.']]],
 ];

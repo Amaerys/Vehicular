@@ -84,7 +84,7 @@ export function treadCard(c) {
     last ? h('div', {}, h('div', { class: 'wheels', role: 'img', 'aria-label': `Last reading ${dmy(last.date)}` }, ['FL', 'FR', 'RL', 'RR'].map(cell)),
       h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `Read ${dmy(last.date)}${rec ? ` · sticker pressure ${rec} psi cold` : ' · type the pressure from the driver’s door sticker once, to compare'}`),
       f?.legal ? h('div', { class: 'small', style: { marginTop: '6px' } }, `At ${f.perMonth} mm a month the tread reaches 1.6 mm around `, h('b', {}, dmy(f.legal)), '.') : f ? h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, 'Two readings a few weeks apart show when you’ll need new tyres.') : null,
-      issues.length ? h('div', { class: 'banner warn', style: { marginTop: '8px' } }, `Add air: ${issues.join('; ')}.`) : null)
+      issues.length ? h('div', { class: 'banner warn', style: { marginTop: '8px' } }, `${EX.veryLow(c) ? 'Do not drive on it. Inflate it, look for damage, and have the tyre checked. ' : 'Add air: '}${issues.join('; ')}.`) : null)
       : h('div', { class: 'small muted' }, 'A 10-riyal tread gauge and the pump at the station: note each wheel once a month, cold.'));
 }
 function treadSheet(c) {

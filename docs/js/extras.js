@@ -88,6 +88,8 @@ export function treadForecast(c, now = new Date()) {
   }
   return out;
 }
+/** A tyre so low that driving on it heats and tears it. */
+export const veryLow = (c) => { const r = [...(c.x?.tyreLog || [])].reverse().find(x => Object.keys(x.psi || {}).length); return !!r && Object.values(r.psi).some(v => v && v < 24); };
 /** Pressure readings that need air: more than 3 psi under the sticker, or 3 psi apart on one axle. */
 export function pressureIssues(c) {
   const r = [...(c.x?.tyreLog || [])].reverse().find(x => Object.keys(x.psi || {}).length); if (!r) return [];
@@ -199,7 +201,7 @@ export function smartWarnings(c, now = new Date()) {
     seen[i] = v.date;
   }
   const b = batteryState(c); if (b && (b.state !== 'good' || b.falling)) out.push({ id: 'battery', icon: 'battery', tone: b.tone, title: `Battery ${b.v} V`, text: b.falling ? 'Falling over your last three checks. Have it load-tested before the heat.' : b.word + '.' });
-  const p = pressureIssues(c); if (p.length) out.push({ id: 'psi', icon: 'tyre', tone: 'soon', title: 'Tyres need air', text: p.join('; ') + '.' });
+  const p = pressureIssues(c), flat = veryLow(c); if (p.length) out.push({ id: 'psi', icon: 'tyre', tone: flat ? 'late' : 'soon', title: flat ? 'A tyre is very low' : 'Tyres need air', text: `${flat ? 'Do not drive on it. Inflate it, look for damage, and have the tyre checked. ' : ''}${p.join('; ')}.` });
   const t = treadForecast(c, now); if (t && t.state !== 'ok') out.push({ id: 'tread', icon: 'tyre', tone: t.state, title: `Tread ${t.mm} mm`, text: t.mm <= TREAD_LEGAL ? 'At the legal limit: change the tyres.' : 'Plan new tyres soon (legal limit 1.6 mm; under 3 mm they grip badly in rain).' });
   return out;
 }

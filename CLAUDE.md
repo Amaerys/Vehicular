@@ -40,7 +40,7 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 
 ## 6. Known traps
 - `saveCar` in `car.js` (with `cleanCare` in `carcare.js`) rebuilds a car from known fields: a new field not added there is silently lost.
-- Safety wording lives in `noises.js`, `obd.js`, `policy.js`. An accident with injuries is 997/911 and 993, not Najm. Don't soften it.
+- Safety wording lives in `lights.js`, `noises.js`, `obd.js`, `life.js`, `camry.js` (WEAK), `carcare.js`, `weather.js`, `extras.js`, `policy.js`. Two files must never give two answers to one situation. Every change to brakes, steering, tyres, heat, fuel, airbags or a level is read by a second, independent reviewer before release; `test/help.mjs` pins what was settled in 3.1. An accident with injuries is 997/911 and 993, not Najm. Don't soften it.
 - Coming back after a while: a passed service day and a passed trip are one question each, never red; the odometer is asked for once (a dash photo, kind `odometer`, can be typed later). A long plan can be split (`plan.later`).
 - `ITEMS[...].light` jobs (balancing, wipers, wash) never show red and never reach Citrus as alerts.
 - Dates worked out from km sit on that week's Sunday in `status.json`, so the calendar is not rewritten every day.
@@ -65,6 +65,7 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - Photo missing: `photos.js flush`; the record without `file` is still waiting on the phone that took it.
 
 ## Changes
+- 3.1 (23/12/2026): the app knows the car. Service > For life (`life.js`, `ui-know.js`): the next visit in the best order (a suggestion, his list changes only on his tap, with Undo), the visits after it, never, habits, and the once-over of every weak point (`car.x.once`). Garage: dash lights (`lights.js`, own symbols in `symbols.js`), "Something wrong" with leaks, smoke, no start and a flat tyre (`noises.js`), Your Camry (`camry.js`: figures, weak points, two opinions, recalls), At the counter (`saudi.js`: Arabic lines, fair prices with date and source, words, tricks, fahas). Each part's sheet shows its fair price and weak points. `car.x.sticker` is the pressure on his own door sticker. New: `test/help.mjs`.
 - 3.0 (23/12/2026): the new look. `ui-hero.js` puts the car on a stage (`stage.js`: seven Saudi places, one a day, in the light of the hour from the real sun and moon; `weather.js`: Open-Meteo for the middle of Riyadh, a switch in Settings > Look), a look inside it (`car-art.js`, parts lit by their state), and a panel laid out like the car's own (`dials.js`). Every emoji is gone: `art()`, `ic()`, `pic()` in `ui-kit.js` draw from `seventies.js` (one source for all apps, never edited here). `test/walk.mjs` fails on an emoji on any screen.
 - 2.4 (23/12/2026): sign in from the top button, one sign-in for the family (`quiet.js`), a release is taken whole or not at all (`sw.js`, `updates.js`), the lab page.
 - 2.3 (23/12/2026): Fuel opens ready to type, the keyboard's own key walks litres, money, odometer, saved; either number is enough; "Renewed ✓" on each renewal; sheets stay above the keyboard; faster start on a weak signal. `test/taps.mjs`.

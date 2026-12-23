@@ -41,7 +41,7 @@ export const ITEMS = {
   mounts: { ar: 'كراسي المكينة', label: 'Engine mounts (check)', icon: 'engine', km: 100000, months: 96, nKm: 120000, nMonths: 120, what: 'Check for cracked rubber and a thump when shifting into drive or reverse.', why: 'Heat hardens the rubber; worn mounts shake the cabin at idle with the AC on.' },
   bearings: { ar: 'رمان بلي العجلات', label: 'Wheel bearings (check)', icon: 'bearing', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Listen for a hum that changes with speed and on bends; check for play with the wheel off the ground.', why: 'A failing bearing grows louder over weeks; better found before a long highway trip.' },
   waterPump: { ar: 'طرمبة الماء وليات الرديتر', label: 'Water pump + radiator hoses (check)', icon: 'hose', km: 80000, months: 48, nKm: 100000, nMonths: 60, what: 'Look for pink crust at the pump, soft or swollen hoses, and keep the coolant level between the lines.', why: 'Overheating in the desert ends trips; this pump is a known seep point on the 2.5 L.' },
-  tyrePressure: { ar: 'ضغط هواء الكفرات', label: 'Tyre pressure', icon: 'gauge', days: 30, what: 'Check cold, to the pressure on the driver’s door sticker; spare too.', why: 'Heat and low pressure together cause blow-outs.' },
+  tyrePressure: { ar: 'ضغط هواء الكفرات', label: 'Tyre pressure', icon: 'gauge', days: 30, what: 'Check cold, to the pressure on the driver’s door sticker. A small spare needs 420 kPa (60 psi).', why: 'Heat and low pressure together cause blow-outs.' },
   wash: { light: true, ar: 'غسيل السيارة', label: 'Wash', icon: 'bubbles', days: 14, what: 'Wash, and wipe the windscreen and lights.', why: 'Dust and sun dull the paint and the headlights.' },
   tyres: { ar: 'الكفرات', label: 'New tyres (by age)', icon: 'tyre', km: 0, months: 60, nKm: 0, nMonths: 72, what: 'Replace the set; check the 4-digit date on the sidewall (week + year).', why: 'Rubber ages in the heat even with tread left.' },
 };
@@ -111,7 +111,7 @@ export const SOURCES = [
 /** Things owners of this generation report — what it feels like, and what to do. */
 export const KNOWN = [
   { icon: 'belt', title: 'Shudder at 40–70 km/h', body: 'A brief rumble-strip feeling on light throttle as the gearbox locks up. Toyota issued bulletins for 2012–2014 cars. Fresh ATF WS often helps; if not, the torque converter.' },
-  { icon: 'drop', title: 'Water pump seep', body: 'Pink, crusty coolant marks at the belt end of the engine or a slowly dropping reservoir. Not urgent while small; it gets worse, not better.' },
+  { icon: 'drop', title: 'Water pump seep', body: 'Pink, crusty coolant marks at the belt end of the engine or a slowly dropping reservoir. A dry crust can be watched. Wet, or a dropping level: replace it soon, before summer.' },
   { icon: 'battery', title: 'Batteries and terminals', body: 'Corroded terminals and short battery life are common complaints — worse in the heat. Clean the terminals when you test it.' },
   { icon: 'snow', title: 'AC complaints', body: 'Weak cooling or a smell: cabin filter first, then a gas and leak check before summer.' },
   { icon: 'tyre', title: 'Tyre-pressure light', body: 'TPMS sensor batteries age out at 7–10 years; the light can stay on even with good pressures.' },
