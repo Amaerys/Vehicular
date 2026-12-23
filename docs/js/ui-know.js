@@ -14,7 +14,7 @@ export const from = (SRC, ids, label = 'Where from') => ids?.length ? h('details
 /** A row that folds open. */
 export const fold = (key, title, sub, right, ...body) => h('details', { class: 'item fold' }, h('summary', {}, key ? h('span', { class: 'ii' }, pic(key)) : null, h('span', { class: 'im' }, h('span', { class: 'in' }, title), sub ? h('span', { class: 'id' }, sub) : null), right || null), h('div', { class: 'fold-b' }, ...body));
 const card = (title, ...kids) => h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, title)), ...kids);
-const URG = { stop: ['stop', 'Stop driving'], soon: ['soon', 'Soon'], watch: ['watch', 'Watch it'] };
+const URG = { stop: ['stop', 'Stop if you see it'], soon: ['soon', 'Soon'], watch: ['watch', 'Watch it'] };
 export const urg = (u) => h('span', { class: `lvl ${URG[u][0]}` }, URG[u][1]);
 const partName = (id) => CC.ITEMS[id]?.label || id;
 const job = (c, id, why) => h('button', { class: 'job', onClick: () => itemSheet(c, id) }, h('span', { class: 'ii' }, pic(CC.ITEMS[id].icon)), h('span', {}, h('b', {}, partName(id)), h('small', {}, why)));
@@ -40,7 +40,7 @@ export function lifeView(c, items, now) {
 function weakRow(c, w) {
   const set = (s) => { const before = S(), once = { ...(c.x?.once || {}) }; if (once[w.id]?.s === s) delete once[w.id]; else once[w.id] = { s, at: keyOf(new Date()) }; putCar({ ...c, x: { ...(c.x || {}), once } }); openWeak = w.id; ctx.render(); undoToast(`${w.title}: noted`, before); };
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'What you found' }, [['ok', 'Fine'], ['watch', 'Watch'], ['fix', 'Fix it']].map(([k, l]) => h('button', { class: w.found === k ? 'active' : '', 'aria-pressed': String(w.found === k), onClick: () => set(k) }, l)));
-  const planned = w.care.filter(id => CC.ITEMS[id] && !c.plan?.items?.includes(id)), row = fold(null, w.title, w.found ? `${w.found === 'ok' ? 'Fine' : w.found === 'watch' ? 'Watch it' : 'To fix'} · ${dmy(w.at)}` : w.sys, w.found ? h('i', { class: `dot ${w.found}` }) : urg(w.urgency), ...weakBody(w), h('div', { class: 'row wrap', style: { marginTop: '10px' } }, seg, w.found === 'fix' && planned.length ? h('button', { class: 'btn sm', onClick: () => { const before = S(), p = c.plan || { date: '', items: [], added: [], note: '' }; putCar({ ...c, plan: { ...p, items: [...p.items, ...planned], later: (p.later || []).filter(i => !planned.includes(i)) } }); ctx.render(); undoToast('Added to the plan', before); } }, '+ To the plan') : null));
+  const planned = w.care.filter(id => CC.ITEMS[id] && !c.plan?.items?.includes(id)), row = fold(null, w.title, w.found ? `${w.found === 'ok' ? 'Fine' : w.found === 'watch' ? 'Watch it' : 'To fix'} · ${dmy(w.at)}` : w.sys, w.found ? h('i', { class: `dot ${w.found}` }) : w.urgency === 'stop' ? h('span', { class: 'tag sug' }, 'look first') : null, w.found === 'fix' && w.urgency === 'stop' ? h('div', { class: 'verdict stop' }, h('b', {}, 'Do not drive until this is fixed')) : null, ...weakBody(w), h('div', { class: 'row wrap', style: { marginTop: '10px' } }, seg, w.found === 'fix' && planned.length ? h('button', { class: 'btn sm', onClick: () => { const before = S(), p = c.plan || { date: '', items: [], added: [], note: '' }; putCar({ ...c, plan: { ...p, items: [...p.items, ...planned], later: (p.later || []).filter(i => !planned.includes(i)) } }); ctx.render(); undoToast('Added to the plan', before); } }, '+ To the plan') : null));
   if (openWeak === w.id) row.open = true; return row;
 }
 let openWeak = '';

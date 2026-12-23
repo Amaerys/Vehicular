@@ -60,10 +60,10 @@ export function visits(c, items, now = new Date()) {
   const by = Object.fromEntries(items.map(x => [x.id, x])), mine = new Set(c.plan?.items || []), p = /^(\d{4})-(\d\d)/.exec(c.plan?.date || ''), y = p ? +p[1] : now.getFullYear(), m = p ? +p[2] - 1 : now.getMonth(), from = new Date(Math.max(+new Date(y, m, 1), +new Date(now.getFullYear(), now.getMonth(), 1)));
   return NEXT.map(v => { const d = new Date(from.getFullYear(), from.getMonth() + v.months, 1); return { ...v, month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, open: v.items.filter(([id]) => !mine.has(id) && unknownOrDue(by[id])) }; }).filter(v => v.open.length);
 }
-/** The once-over: every weak point with what was found (c.x.once), worst first. */
+/** The once-over: every weak point of a 2016 car with what was found (c.x.once), worst first. */
 export function onceOver(c) {
   const seen = c.x?.once || {}, rank = { fix: 0, watch: 1, '': 2, ok: 3 }, u = { stop: 0, soon: 1, watch: 2 };
-  return WEAK.map(w => ({ ...w, found: seen[w.id]?.s || '', at: seen[w.id]?.at || '' })).sort((a, b) => rank[a.found] - rank[b.found] || u[a.urgency] - u[b.urgency]);
+  return WEAK.filter(w => w.id !== 'fans').map(w => ({ ...w, found: seen[w.id]?.s || '', at: seen[w.id]?.at || '' })).sort((a, b) => rank[a.found] - rank[b.found] || u[a.urgency] - u[b.urgency]);
 }
 /** The interval in the app against what Toyota says for dust and city use in the Gulf: { now, better: 5000 } or null. */
 export function oilAdvice(c) { const iv = CC.interval(c, 'oil'); return c.care?.oil?.km == null && iv.km > 5000 ? { now: iv.km, km: 5000, months: 6 } : null; }

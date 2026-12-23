@@ -83,7 +83,7 @@ async function boot() {
   const coming = G.takeRedirect().catch(e => ({ ok: false, message: e.message })); renderSync();   // back from Google? Its answer leaves the address at once; the app opens meanwhile
   handleIncoming();
   if (!rt.handled) show(location.hash.replace('#', '') || CZ.custom(S()).start);
-  coming.finally(() => startUpdates());   // never a restart while Google's answer is being exchanged
+  coming.finally(() => startUpdates({ used: !!rt.byLink }));   // never a restart while Google's answer is being exchanged
   window.vehicularUp?.();   // the first screen is there: index.html stops waiting for it
   const cid = S().settings.clientId;
   G.onAuthChange(() => { renderSync(); render(); if (G.isSignedIn()) restoreFromCitrus(); });
@@ -117,7 +117,7 @@ function cheer(from) {
 function undoTo(before) { store.replaceState(before, { bump: true, exact: S() }); render(); toast('Undone'); }
 
 // Arriving from another app or a link: ?from=citrus shows "← Citrus"; ?do=<action> jumps straight there; #setup=… proposes a car.
-const DO = { dash: ['dash'], car: ['dash'], service: ['service'], plan: ['service'], fuel: ['fuel'], money: ['fuel'], papers: ['papers'], insurance: ['papers'], trip: ['trip'], garage: ['garage'], workshops: ['garage', 'shops'], quotes: ['garage', 'shops'], codes: ['garage', 'codes'], noises: ['garage', 'noises'], anatomy: ['garage', 'anatomy'], accident: ['dash', 'accident'], log: ['dash', 'log'], fill: ['fuel', 'fill'] };
+const DO = { dash: ['dash'], car: ['dash'], service: ['service'], plan: ['service'], fuel: ['fuel'], money: ['fuel'], papers: ['papers'], insurance: ['papers'], trip: ['trip'], garage: ['garage'], workshops: ['garage', 'shops'], quotes: ['garage', 'shops'], codes: ['garage', 'codes'], noises: ['garage', 'noises'], lights: ['garage', 'lights'], camry: ['garage', 'camry'], counter: ['garage', 'counter'], life: ['service', 'life'], anatomy: ['garage', 'anatomy'], accident: ['dash', 'accident'], log: ['dash', 'log'], fill: ['fuel', 'fill'] };
 function handleIncoming() {
   try {
     const q = new URLSearchParams(location.search);
@@ -128,6 +128,7 @@ function handleIncoming() {
     const sm = /(?:^#|&)setup=([A-Za-z0-9_\-]+)/.exec(location.hash); let setup = null;
     if (sm) { try { setup = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(sm[1].replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0)))); } catch { toast('That setup link is damaged', 'err'); } history.replaceState(null, '', location.pathname + (location.search || '') + '#dash'); }
     const target = setup ? DO.dash : DO[action] || DO[location.hash.replace('#', '')] || null;
+    rt.byLink = !!(setup || action);
     if (setup) { rt.handled = true; go('dash'); setTimeout(() => SH.setupSheet(setup), 400); }
     if (q.toString()) history.replaceState(null, '', location.pathname + (target ? `#${target[0]}` : location.hash || '#dash'));
     if (!target || setup) return;

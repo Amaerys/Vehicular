@@ -12,7 +12,9 @@ function ready() {
   if (!touched && !busy()) return go();
   if (!told) { told = true; toast('A new version of Vehicular is ready', '', { ms: 15000, action: { label: 'Refresh', run: go } }); }
 }
-export async function startUpdates() {
+/** used: the app was opened by a link or a share, so it never restarts by itself. */
+export async function startUpdates({ used = false } = {}) {
+  if (used) touched = true;
   const sw = navigator.serviceWorker; if (!sw) return; const had = !!sw.controller; let last = Date.now();
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { touched = true; }, { once: true, capture: true, passive: true });
   // the new release may also be let in by the page that was just left (it says so while it goes away): then this one is the old one, and follows
@@ -21,7 +23,8 @@ export async function startUpdates() {
   reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') ready(); }); }); ready();
   reg.update().catch(() => {});   // ask at every start: a browser puts its own look off for minutes when the app is opened often
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { if (waiting() && !busy()) go(); return; }
+    // hidden can also mean on the way to the next page, which would lose its files half way: only when it is still hidden a moment later
+    if (document.visibilityState === 'hidden') { setTimeout(() => { if (document.visibilityState === 'hidden' && waiting() && !busy()) go(); }, 1200); return; }
     if (Date.now() - last > 1800000) { last = Date.now(); reg.update().catch(() => {}); }   // left open for hours: look again
   });
 }
