@@ -86,9 +86,9 @@ export function visitSheet(c, pre = null) {
 }
 
 // ───────────────────────── fuel
-export function fuelSheet(c) {
+export function fuelSheet(c, { paid = '' } = {}) {
   const now = new Date(), odo = CC.odoNow(c, now), lastPrice = (c.fuel || []).filter(f => f.cost && f.litres).slice(-1)[0];
-  const d = h('input', { type: 'date', value: keyOf(now), max: keyOf(now) }), l = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'litres', class: 'big', 'aria-label': 'Litres' }), sr = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', class: 'big', 'aria-label': 'Paid (SAR)' }), k = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: odo.km ? `≈ ${Math.round(odo.km)}` : 'km', 'aria-label': 'Odometer (km)' });
+  const d = h('input', { type: 'date', value: keyOf(now), max: keyOf(now) }), l = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'litres', class: 'big', 'aria-label': 'Litres' }), sr = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', class: 'big', value: paid || null, 'aria-label': 'Paid (SAR)' }), k = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: odo.km ? `≈ ${Math.round(odo.km)}` : 'km', 'aria-label': 'Odometer (km)' });
   const per = h('div', { class: 'tiny dim' });
   const upd = () => { const a = +l.value, b = +sr.value; per.textContent = a && b ? `${(b / a).toFixed(2)} SAR a litre` : lastPrice ? `Last time ${(lastPrice.cost / lastPrice.litres).toFixed(2)} SAR a litre` : ''; };
   l.addEventListener('input', () => { if (!sr.value && lastPrice && +l.value) sr.placeholder = `≈ ${Math.round(+l.value * lastPrice.cost / lastPrice.litres)}`; upd(); }); sr.addEventListener('input', upd); upd();

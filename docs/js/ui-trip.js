@@ -70,11 +70,11 @@ function dailyCard(c, t, today) {
 }
 function logCard(c, t, spend) {
   const kind = h('select', { 'aria-label': 'What for' }, L.TRIP_COSTS.map(([id, l, ic]) => h('option', { value: id }, `${ic} ${l}`))), amt = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', 'aria-label': 'Amount' }), note = h('input', { maxlength: 60, placeholder: 'note', 'aria-label': 'Note' });
-  const add = () => { if (!(+amt.value > 0)) return; if (kind.value === 'fuel') { fuelSheet(c); return; } putCar({ ...c, trip: { ...t, log: [...(t.log || []), { date: keyOf(new Date()), kind: kind.value, sar: +amt.value, litres: 0, note: note.value, at: Date.now() }] } }); ctx.render(); };
+  const add = () => { if (!(+amt.value > 0)) return; if (kind.value === 'fuel' && !CI.tripOver(t, new Date())) { fuelSheet(c, { paid: amt.value }); return; } putCar({ ...c, trip: { ...t, log: [...(t.log || []), { date: keyOf(new Date()), kind: kind.value, sar: +amt.value, litres: 0, note: note.value, at: Date.now() }] } }); ctx.render(); };
   const rows = [...(t.log || [])].reverse().slice(0, 10);
   return h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, 'Trip money'), spend.total ? h('b', { class: 'n' }, sar(spend.total)) : null),
     spend.total ? h('div', { class: 'chips', style: { marginBottom: '8px' } }, L.TRIP_COSTS.filter(([id]) => spend.by[id]).map(([id, l, ic]) => h('span', { class: 'chip static' }, `${ic} ${l} ${sar(spend.by[id])}`))) : null,
-    h('div', { class: 'grid3' }, kind, amt, h('button', { class: 'btn primary', onClick: add }, 'Add')), note,
+    h('div', { class: 'grid3' }, kind, amt, h('button', { class: 'btn primary', onClick: add }, 'Add')), h('div', { style: { marginTop: '8px' } }, note),
     rows.length ? h('div', { class: 'fills', style: { marginTop: '8px' } }, rows.map(x => h('div', { class: 'fill' }, h('span', { class: 'n' }, dmy(x.date)), h('span', { class: 'small' }, `${L.TRIP_COSTS.find(k => k[0] === x.kind)?.[2] || ''} ${x.note || L.TRIP_COSTS.find(k => k[0] === x.kind)?.[1] || ''}${x.litres ? ` · ${x.litres} L` : ''}`), h('b', { class: 'n' }, sar(x.sar))))) : h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, 'Fill-ups logged during the trip land here too.'));
 }
 /** Edit the trip: name, dates, fuel price, and the legs (add a stop, km and hours fill in from the table). */

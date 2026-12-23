@@ -532,4 +532,4 @@ svg .pip { fill: var(--sig); stroke: var(--card); stroke-width: 1.2; }
 @media (max-width: 640px) { .topbar { gap: 2px; } .topbar .btn.icon { width: 44px; min-width: 44px; min-height: 44px; } .topbar .page-title { display: none; } .topbar .sync { margin: 0 4px; } }
 @media (max-width: 359px) { .topbar .brand span { display: none; } }
 @media (pointer: coarse) { .btn.sm { min-height: 44px; } .chip:not(.static) { min-height: 40px; } .tt { min-height: 40px; } }
-@media (max-width: 480px) { .tiny, .item .id, .field label { font-size: .84rem; } .odo-line { font-size: .84rem; } .stat span, .tile span:last-child { font-size: .8rem; } }
+@media (max-width: 480px) { .tag, .tt, .g-read small, .thumb .pend, .gt small { font-size: .8rem !important; letter-spacing: .04em; } .seg button, details > summary { min-height: 44px; } details > summary:not(.row):not(.card-h) { display: flex; align-items: center; } .tiny, .item .id, .field label { font-size: .84rem; } .odo-line { font-size: .84rem; } .stat span, .tile span:last-child { font-size: .8rem; } }
