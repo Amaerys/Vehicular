@@ -3,7 +3,7 @@
 import { h, toast, keyOf, fromKey, fmtDate } from './util.js';
 import * as L from './car.js';
 import * as CC from './carcare.js';
-import { signSvg } from './seventies.js';
+import { signSvg, keyOf as signKeyOf } from './seventies.js';
 
 export let ctx = null;
 export function initKit(c) { ctx = c; }
@@ -25,8 +25,13 @@ export function currentCar(s = S()) { const cars = L.carList(s); return cars.fin
 export function pickCar(id) { keepCar(id); }
 export function carChips(s = S()) {
   const cars = L.carList(s); if (cars.length < 2) return null; const c = currentCar(s);
-  return h('div', { class: 'chips', style: { marginBottom: '10px' } }, cars.map(x => h('button', { class: `chip ${x.id === c.id ? 'sel' : ''}`, 'aria-pressed': String(x.id === c.id), onClick: () => { keepCar(x.id); ctx.render(); } }, `${x.icon} ${x.name}`)));
+  return h('div', { class: 'chips', style: { marginBottom: '10px' } }, cars.map(x => h('button', { class: `chip ${x.id === c.id ? 'sel' : ''}`, 'aria-pressed': String(x.id === c.id), onClick: () => { keepCar(x.id); ctx.render(); } }, ic(x.icon, x.name))));
 }
+/** A drawing in front of words, as children for h(): ic('fuel', 'Fill-up'). */
+export const signKey = (x) => signKeyOf(x) || x;
+export const ic = (key, ...words) => [art(key), ...words];
+/** The drawing at the head of a row or a card. */
+export const pic = (key) => key instanceof Node ? key : art(key || 'dot', { size: 26 });
 export function viewHead(title, ...right) { return h('div', { class: 'view-head' }, h('h1', {}, title), ...right); }
 
 // ── small builders
@@ -39,9 +44,9 @@ export function careRow(c, st, { onClick } = {}) {
   const w = Math.round(Math.min(1, st.used) * 100), planned = c.plan?.items?.includes(st.id);
   const calm = st.state === 'late' && st.def.light;   // overdue, but nothing breaks if it waits
   return h('button', { class: `item st-${calm ? 'soon' : st.state}`, onClick: onClick || (() => ctx.itemSheet(c, st.id)) },
-    h('span', { class: 'ii' }, st.def.icon),
+    h('span', { class: 'ii' }, pic(st.def.icon)),
     h('span', { class: 'im' }, h('span', { class: 'in' }, st.def.label, st.def.ar ? h('span', { class: 'ia', lang: 'ar' }, st.def.ar) : null), h('span', { class: 'id' }, CC.dueText(st, dmy)), st.state !== 'unknown' ? h('span', { class: 'bar' }, h('i', { style: { width: `${w}%` } })) : null),
-    planned ? tag('plan', `🗓 ${c.plan.date ? dmy(c.plan.date).slice(0, 5) : 'planned'}`) : calm ? null : st.state === 'late' ? tag('late', 'Overdue') : st.state === 'soon' ? tag('soon', 'Soon') : null);
+    planned ? tag('plan', ic('calendar', `${c.plan.date ? dmy(c.plan.date).slice(0, 5) : 'planned'}`)) : calm ? null : st.state === 'late' ? tag('late', 'Overdue') : st.state === 'soon' ? tag('soon', 'Soon') : null);
 }
 
 // ── the plate

@@ -13,8 +13,8 @@ export const INSURERS = [
 
 // Najm handles every accident where a car is insured (stc's emergency list; Najm's unified line 199033, WhatsApp 920000560).
 export const CALLS = [
-  ['Najm (accidents, insured cars)', '199033', '🚔'], ['Najm WhatsApp', '920000560', '💬'], ['Traffic police', '993', '🚓'],
-  ['Ambulance', '997', '🚑'], ['Emergency', '911', '🆘'], ['Highway patrol', '996', '🛣️'], ['Fire and rescue', '998', '🚒'],
+  ['Najm (accidents, insured cars)', '199033', 'police'], ['Najm WhatsApp', '920000560', 'chat'], ['Traffic police', '993', 'police'],
+  ['Ambulance', '997', 'ambulance'], ['Emergency', '911', 'phone'], ['Highway patrol', '996', 'road'], ['Fire and rescue', '998', 'truck'],
 ];
 /** Who to call: with anyone hurt Najm doesn't come, the ambulance and the traffic police do. 911 answers in Riyadh, Makkah, Madinah and the Eastern Province. */
 export const CALLS_HURT = ['997', '911', '993', '998'].map(n => CALLS.find(c => c[1] === n));

@@ -18,42 +18,42 @@ const txt = (v, n = 80) => String(v ?? '').trim().slice(0, n);
  * what = what is done, why = one line of reason, shown on the item. light = nothing breaks if it waits (never red).
  */
 export const ITEMS = {
-  oil: { ar: 'زيت المكينة وفلتر الزيت', label: 'Oil + oil filter', icon: '🛢️', km: 8000, months: 6, nKm: 16000, nMonths: 12, what: 'Drain, new filter, fresh oil.', why: 'Heat and dust age oil faster; the engine’s main wear item.' },
-  rotate: { ar: 'تدوير الكفرات', label: 'Tyre rotation', icon: '🔄', km: 8000, months: 6, nKm: 8000, nMonths: 6, what: 'Swap front and rear tyres; check tread and brakes while the wheels are off.', why: 'Even wear makes a set last much longer.' },
-  brakes: { ar: 'الفحمات (تيل الفرامل)', label: 'Brake pads', icon: '🛑', km: 8000, months: 6, nKm: 16000, nMonths: 12, what: 'Check pad thickness at every oil change; replace when about 3 mm is left (front pads go first).', why: 'City driving and long downhill runs wear the fronts first; squealing is the wear indicator.' },
-  airFilter: { ar: 'فلتر الهواء', label: 'Engine air filter', icon: '🌬️', km: 24000, months: 24, nKm: 48000, nMonths: 36, what: 'Replace (inspect at every oil change in dusty months).', why: 'Dust clogs it; a blocked filter costs power and fuel.' },
-  cabinFilter: { light: true, ar: 'فلتر المكيف', label: 'Cabin (AC) filter', icon: '❄️', km: 16000, months: 12, nKm: 16000, nMonths: 12, what: 'Replace the filter behind the glovebox.', why: 'Keeps dust out of the cabin and the AC blowing strong.' },
-  brakeFluid: { ar: 'زيت الفرامل', label: 'Brake fluid', icon: '💧', km: 0, months: 24, nKm: 0, nMonths: 36, what: 'Flush and refill.', why: 'Brake fluid takes up water over time and boils sooner when hot.' },
-  coolant: { ar: 'موية الرديتر', label: 'Coolant', icon: '🌡️', km: 160000, months: 120, nKm: 160000, nMonths: 120, then: { km: 80000, months: 60 }, what: 'Drain and refill with Toyota Super Long Life Coolant (pink).', why: 'First change at 10 years / 160,000 km, then every 5 years / 80,000 km.' },
-  atf: { ar: 'زيت القير', label: 'Transmission fluid (ATF WS)', icon: '⚙️', km: 48000, months: 48, nKm: 96000, nMonths: 72, what: 'Drain and fill with Toyota ATF WS — never a pressure “flush”.', why: 'Toyota calls it lifetime fluid; owners and Toyota techs drain-and-fill anyway, and the 6-speed’s torque-converter shudder often eases with fresh fluid. Past 200,000 km with no record: if it already slips, have the gearbox checked before changing the fluid.' },
-  plugs: { ar: 'البواجي', label: 'Spark plugs (iridium)', icon: '⚡', km: 190000, months: 0, nKm: 190000, nMonths: 0, what: 'Replace all four.', why: 'Long-life iridium plugs; a misfire or rough idle means sooner.' },
-  battery: { ar: 'فحص البطارية', label: 'Battery test', icon: '🔋', km: 0, months: 6, nKm: 0, nMonths: 12, what: 'Free load test at most battery shops; clean the terminals.', why: 'Saudi heat often ends a battery in 2–3 years, usually without warning.' },
-  batteryNew: { ar: 'بطارية جديدة', label: 'New battery', icon: '🪫', km: 0, months: 36, nKm: 0, nMonths: 48, what: 'Replace before it strands you; the date code is on the case.', why: 'Saudi service sources put hot-climate battery life at 2–3 years.' },
-  belt: { ar: 'السيور الخارجية', label: 'Drive belt', icon: '➰', km: 96000, months: 72, nKm: 96000, nMonths: 72, what: 'Look for cracks and glazing; listen for squeal on cold starts.', why: 'One belt runs the alternator, AC and water pump.' },
-  ac: { light: true, ar: 'فحص المكيف وتعبئة الفريون', label: 'AC check before summer', icon: '🧊', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Gas pressure, compressor, condenser clean — best in March or April.', why: 'Fixing it before the heat beats a 45 °C wait at the workshop.' },
-  wipers: { light: true, ar: 'المساحات', label: 'Wiper blades', icon: '🌧️', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Replace both blades.', why: 'Sun cracks the rubber; you find out on the first rain.' },
-  rotors: { ar: 'الهوبات (الديسكات)', label: 'Brake discs (rotors)', icon: '💿', km: 60000, months: 48, nKm: 80000, nMonths: 60, what: 'Replace (or skim if thick enough) — usually every second set of pads, and always if they shake under braking.', why: 'Worn or warped discs shake the steering under braking and wear new pads fast.' },
-  shocks: { ar: 'المساعدات', label: 'Shock absorbers', icon: '🦘', km: 80000, months: 72, nKm: 100000, nMonths: 96, what: 'Replace in pairs (both fronts or both rears), with new top mounts and dust boots; then a wheel alignment.', why: 'Tired shocks lengthen braking, float at highway speed and cup the tyres — worst on long trips.' },
-  arms: { ar: 'المقصات وجلود المقصات', label: 'Control arms + bushings', icon: '🦾', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Lower control arms with their rubber bushings and ball joints; replace if the rubber is cracked or it clunks over bumps. Wheel alignment after.', why: 'Heat cracks the rubber; worn bushings cause clunks, pulling and uneven tyre wear.' },
-  alignment: { light: true, ar: 'وزن الأذرعة (ميزان الأذرعة)', label: 'Wheel alignment', icon: '📐', km: 20000, months: 12, nKm: 20000, nMonths: 12, what: 'Set toe and camber. Always after new tyres, shocks, arms or a hard pothole.', why: 'A car that pulls or a crooked steering wheel eats new tyres in months.' },
-  balancing: { light: true, ar: 'ترصيص الكفرات', label: 'Wheel balancing', icon: '⚖️', km: 10000, months: 12, nKm: 10000, nMonths: 12, what: 'Balance all four (with the rotation is easiest).', why: 'Vibration through the wheel at 100–120 km/h is usually balance.' },
-  cvBoots: { ar: 'جلود العكوس', label: 'CV joint boots (check)', icon: '🧤', km: 40000, months: 24, nKm: 40000, nMonths: 24, what: 'Look for torn rubber and grease thrown around the inside of the wheel.', why: 'A torn boot lets sand in and the joint clicks on full turns — cheap boot, expensive axle.' },
-  mounts: { ar: 'كراسي المكينة', label: 'Engine mounts (check)', icon: '🧱', km: 100000, months: 96, nKm: 120000, nMonths: 120, what: 'Check for cracked rubber and a thump when shifting into drive or reverse.', why: 'Heat hardens the rubber; worn mounts shake the cabin at idle with the AC on.' },
-  bearings: { ar: 'رمان بلي العجلات', label: 'Wheel bearings (check)', icon: '🛞', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Listen for a hum that changes with speed and on bends; check for play with the wheel off the ground.', why: 'A failing bearing grows louder over weeks; better found before a long highway trip.' },
-  waterPump: { ar: 'طرمبة الماء وليات الرديتر', label: 'Water pump + radiator hoses (check)', icon: '🚿', km: 80000, months: 48, nKm: 100000, nMonths: 60, what: 'Look for pink crust at the pump, soft or swollen hoses, and keep the coolant level between the lines.', why: 'Overheating in the desert ends trips; this pump is a known seep point on the 2.5 L.' },
-  tyrePressure: { ar: 'ضغط هواء الكفرات', label: 'Tyre pressure', icon: '🎯', days: 30, what: 'Check cold, to the pressure on the driver’s door sticker; spare too.', why: 'Heat and low pressure together cause blow-outs.' },
-  wash: { light: true, ar: 'غسيل السيارة', label: 'Wash', icon: '🫧', days: 14, what: 'Wash, and wipe the windscreen and lights.', why: 'Dust and sun dull the paint and the headlights.' },
-  tyres: { ar: 'الكفرات', label: 'New tyres (by age)', icon: '🛞', km: 0, months: 60, nKm: 0, nMonths: 72, what: 'Replace the set; check the 4-digit date on the sidewall (week + year).', why: 'Rubber ages in the heat even with tread left.' },
+  oil: { ar: 'زيت المكينة وفلتر الزيت', label: 'Oil + oil filter', icon: 'oil', km: 8000, months: 6, nKm: 16000, nMonths: 12, what: 'Drain, new filter, fresh oil.', why: 'Heat and dust age oil faster; the engine’s main wear item.' },
+  rotate: { ar: 'تدوير الكفرات', label: 'Tyre rotation', icon: 'repeat', km: 8000, months: 6, nKm: 8000, nMonths: 6, what: 'Swap front and rear tyres; check tread and brakes while the wheels are off.', why: 'Even wear makes a set last much longer.' },
+  brakes: { ar: 'الفحمات (تيل الفرامل)', label: 'Brake pads', icon: 'brakepad', km: 8000, months: 6, nKm: 16000, nMonths: 12, what: 'Check pad thickness at every oil change; replace when about 3 mm is left (front pads go first).', why: 'City driving and long downhill runs wear the fronts first; squealing is the wear indicator.' },
+  airFilter: { ar: 'فلتر الهواء', label: 'Engine air filter', icon: 'airfilter', km: 24000, months: 24, nKm: 48000, nMonths: 36, what: 'Replace (inspect at every oil change in dusty months).', why: 'Dust clogs it; a blocked filter costs power and fuel.' },
+  cabinFilter: { light: true, ar: 'فلتر المكيف', label: 'Cabin (AC) filter', icon: 'airfilter', km: 16000, months: 12, nKm: 16000, nMonths: 12, what: 'Replace the filter behind the glovebox.', why: 'Keeps dust out of the cabin and the AC blowing strong.' },
+  brakeFluid: { ar: 'زيت الفرامل', label: 'Brake fluid', icon: 'fluid', km: 0, months: 24, nKm: 0, nMonths: 36, what: 'Flush and refill.', why: 'Brake fluid takes up water over time and boils sooner when hot.' },
+  coolant: { ar: 'موية الرديتر', label: 'Coolant', icon: 'coolant', km: 160000, months: 120, nKm: 160000, nMonths: 120, then: { km: 80000, months: 60 }, what: 'Drain and refill with Toyota Super Long Life Coolant (pink).', why: 'First change at 10 years / 160,000 km, then every 5 years / 80,000 km.' },
+  atf: { ar: 'زيت القير', label: 'Transmission fluid (ATF WS)', icon: 'fluid', km: 48000, months: 48, nKm: 96000, nMonths: 72, what: 'Drain and fill with Toyota ATF WS — never a pressure “flush”.', why: 'Toyota calls it lifetime fluid; owners and Toyota techs drain-and-fill anyway, and the 6-speed’s torque-converter shudder often eases with fresh fluid. Past 200,000 km with no record: if it already slips, have the gearbox checked before changing the fluid.' },
+  plugs: { ar: 'البواجي', label: 'Spark plugs (iridium)', icon: 'sparkplug', km: 190000, months: 0, nKm: 190000, nMonths: 0, what: 'Replace all four.', why: 'Long-life iridium plugs; a misfire or rough idle means sooner.' },
+  battery: { ar: 'فحص البطارية', label: 'Battery test', icon: 'battery', km: 0, months: 6, nKm: 0, nMonths: 12, what: 'Free load test at most battery shops; clean the terminals.', why: 'Saudi heat often ends a battery in 2–3 years, usually without warning.' },
+  batteryNew: { ar: 'بطارية جديدة', label: 'New battery', icon: 'batterylow', km: 0, months: 36, nKm: 0, nMonths: 48, what: 'Replace before it strands you; the date code is on the case.', why: 'Saudi service sources put hot-climate battery life at 2–3 years.' },
+  belt: { ar: 'السيور الخارجية', label: 'Drive belt', icon: 'belt', km: 96000, months: 72, nKm: 96000, nMonths: 72, what: 'Look for cracks and glazing; listen for squeal on cold starts.', why: 'One belt runs the alternator, AC and water pump.' },
+  ac: { light: true, ar: 'فحص المكيف وتعبئة الفريون', label: 'AC check before summer', icon: 'snow', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Gas pressure, compressor, condenser clean — best in March or April.', why: 'Fixing it before the heat beats a 45 °C wait at the workshop.' },
+  wipers: { light: true, ar: 'المساحات', label: 'Wiper blades', icon: 'wiper', km: 0, months: 12, nKm: 0, nMonths: 12, what: 'Replace both blades.', why: 'Sun cracks the rubber; you find out on the first rain.' },
+  rotors: { ar: 'الهوبات (الديسكات)', label: 'Brake discs (rotors)', icon: 'disc_brake', km: 60000, months: 48, nKm: 80000, nMonths: 60, what: 'Replace (or skim if thick enough) — usually every second set of pads, and always if they shake under braking.', why: 'Worn or warped discs shake the steering under braking and wear new pads fast.' },
+  shocks: { ar: 'المساعدات', label: 'Shock absorbers', icon: 'spring', km: 80000, months: 72, nKm: 100000, nMonths: 96, what: 'Replace in pairs (both fronts or both rears), with new top mounts and dust boots; then a wheel alignment.', why: 'Tired shocks lengthen braking, float at highway speed and cup the tyres — worst on long trips.' },
+  arms: { ar: 'المقصات وجلود المقصات', label: 'Control arms + bushings', icon: 'arm', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Lower control arms with their rubber bushings and ball joints; replace if the rubber is cracked or it clunks over bumps. Wheel alignment after.', why: 'Heat cracks the rubber; worn bushings cause clunks, pulling and uneven tyre wear.' },
+  alignment: { light: true, ar: 'وزن الأذرعة (ميزان الأذرعة)', label: 'Wheel alignment', icon: 'alignment', km: 20000, months: 12, nKm: 20000, nMonths: 12, what: 'Set toe and camber. Always after new tyres, shocks, arms or a hard pothole.', why: 'A car that pulls or a crooked steering wheel eats new tyres in months.' },
+  balancing: { light: true, ar: 'ترصيص الكفرات', label: 'Wheel balancing', icon: 'balance', km: 10000, months: 12, nKm: 10000, nMonths: 12, what: 'Balance all four (with the rotation is easiest).', why: 'Vibration through the wheel at 100–120 km/h is usually balance.' },
+  cvBoots: { ar: 'جلود العكوس', label: 'CV joint boots (check)', icon: 'boot', km: 40000, months: 24, nKm: 40000, nMonths: 24, what: 'Look for torn rubber and grease thrown around the inside of the wheel.', why: 'A torn boot lets sand in and the joint clicks on full turns — cheap boot, expensive axle.' },
+  mounts: { ar: 'كراسي المكينة', label: 'Engine mounts (check)', icon: 'engine', km: 100000, months: 96, nKm: 120000, nMonths: 120, what: 'Check for cracked rubber and a thump when shifting into drive or reverse.', why: 'Heat hardens the rubber; worn mounts shake the cabin at idle with the AC on.' },
+  bearings: { ar: 'رمان بلي العجلات', label: 'Wheel bearings (check)', icon: 'bearing', km: 100000, months: 84, nKm: 120000, nMonths: 96, what: 'Listen for a hum that changes with speed and on bends; check for play with the wheel off the ground.', why: 'A failing bearing grows louder over weeks; better found before a long highway trip.' },
+  waterPump: { ar: 'طرمبة الماء وليات الرديتر', label: 'Water pump + radiator hoses (check)', icon: 'hose', km: 80000, months: 48, nKm: 100000, nMonths: 60, what: 'Look for pink crust at the pump, soft or swollen hoses, and keep the coolant level between the lines.', why: 'Overheating in the desert ends trips; this pump is a known seep point on the 2.5 L.' },
+  tyrePressure: { ar: 'ضغط هواء الكفرات', label: 'Tyre pressure', icon: 'gauge', days: 30, what: 'Check cold, to the pressure on the driver’s door sticker; spare too.', why: 'Heat and low pressure together cause blow-outs.' },
+  wash: { light: true, ar: 'غسيل السيارة', label: 'Wash', icon: 'bubbles', days: 14, what: 'Wash, and wipe the windscreen and lights.', why: 'Dust and sun dull the paint and the headlights.' },
+  tyres: { ar: 'الكفرات', label: 'New tyres (by age)', icon: 'tyre', km: 0, months: 60, nKm: 0, nMonths: 72, what: 'Replace the set; check the 4-digit date on the sidewall (week + year).', why: 'Rubber ages in the heat even with tread left.' },
 };
 /** The car by system, for the Service list. */
 export const GROUPS = [
-  ['Engine', '🔧', ['oil', 'airFilter', 'plugs', 'belt', 'coolant', 'waterPump', 'mounts']],
-  ['Brakes', '🛑', ['brakes', 'rotors', 'brakeFluid']],
-  ['Wheels & tyres', '🛞', ['tyres', 'tyrePressure', 'rotate', 'balancing', 'alignment', 'bearings']],
-  ['Suspension', '🦘', ['shocks', 'arms', 'cvBoots']],
-  ['Gearbox', '⚙️', ['atf']],
-  ['Battery, AC & cabin', '🔋', ['battery', 'batteryNew', 'ac', 'cabinFilter', 'wipers']],
-  ['Looks', '🫧', ['wash']],
+  ['Engine', 'wrench', ['oil', 'airFilter', 'plugs', 'belt', 'coolant', 'waterPump', 'mounts']],
+  ['Brakes', 'stop', ['brakes', 'rotors', 'brakeFluid']],
+  ['Wheels & tyres', 'tyre', ['tyres', 'tyrePressure', 'rotate', 'balancing', 'alignment', 'bearings']],
+  ['Suspension', 'spring', ['shocks', 'arms', 'cvBoots']],
+  ['Gearbox', 'gear', ['atf']],
+  ['Battery, AC & cabin', 'battery', ['battery', 'batteryNew', 'ac', 'cabinFilter', 'wipers']],
+  ['Looks', 'bubbles', ['wash']],
 ];
 /** What to ask the parts shop for: common good-quality aftermarket makes (often the same factories that supply Toyota). Match by VIN. */
 export const PARTS = {
@@ -110,19 +110,19 @@ export const SOURCES = [
 ];
 /** Things owners of this generation report — what it feels like, and what to do. */
 export const KNOWN = [
-  { icon: '〰️', title: 'Shudder at 40–70 km/h', body: 'A brief rumble-strip feeling on light throttle as the gearbox locks up. Toyota issued bulletins for 2012–2014 cars. Fresh ATF WS often helps; if not, the torque converter.' },
-  { icon: '💧', title: 'Water pump seep', body: 'Pink, crusty coolant marks at the belt end of the engine or a slowly dropping reservoir. Not urgent while small; it gets worse, not better.' },
-  { icon: '🔋', title: 'Batteries and terminals', body: 'Corroded terminals and short battery life are common complaints — worse in the heat. Clean the terminals when you test it.' },
-  { icon: '❄️', title: 'AC complaints', body: 'Weak cooling or a smell: cabin filter first, then a gas and leak check before summer.' },
-  { icon: '🛞', title: 'Tyre-pressure light', body: 'TPMS sensor batteries age out at 7–10 years; the light can stay on even with good pressures.' },
-  { icon: '🛢️', title: 'Small oil leaks', body: 'Minor seepage around the timing cover with age. Check the ground where you park; top up between changes if low.' },
+  { icon: 'belt', title: 'Shudder at 40–70 km/h', body: 'A brief rumble-strip feeling on light throttle as the gearbox locks up. Toyota issued bulletins for 2012–2014 cars. Fresh ATF WS often helps; if not, the torque converter.' },
+  { icon: 'drop', title: 'Water pump seep', body: 'Pink, crusty coolant marks at the belt end of the engine or a slowly dropping reservoir. Not urgent while small; it gets worse, not better.' },
+  { icon: 'battery', title: 'Batteries and terminals', body: 'Corroded terminals and short battery life are common complaints — worse in the heat. Clean the terminals when you test it.' },
+  { icon: 'snow', title: 'AC complaints', body: 'Weak cooling or a smell: cabin filter first, then a gas and leak check before summer.' },
+  { icon: 'tyre', title: 'Tyre-pressure light', body: 'TPMS sensor batteries age out at 7–10 years; the light can stay on even with good pressures.' },
+  { icon: 'oil', title: 'Small oil leaks', body: 'Minor seepage around the timing cover with age. Check the ground where you park; top up between changes if low.' },
 ];
 
 /** Car models with a ready plan. `facts` show on the car card. */
 export const MODELS = {
-  'camry-2016': { name: 'Toyota Camry 2016 · 2.5 L', icon: '🚗', year: 2016, items: ITEM_ORDER,
+  'camry-2016': { name: 'Toyota Camry 2016 · 2.5 L', icon: 'car', year: 2016, items: ITEM_ORDER,
     facts: [['Engine', '2.5 L 4-cylinder (2AR-FE), timing chain — no timing belt to change'], ['Engine oil', '0W-20 full synthetic, about 4.4 L with the filter'], ['Fuel', '91 octane'], ['Gearbox', '6-speed automatic (U760E), Toyota ATF WS'], ['Coolant', 'Toyota Super Long Life (pink), pre-mixed'], ['Spark plugs', 'Iridium, long-life'], ['Tyre pressure', 'see the driver’s door sticker']] },
-  generic: { name: 'Another car', icon: '🚙', year: 0, items: ITEM_ORDER, facts: [] },
+  generic: { name: 'Another car', icon: 'suv', year: 0, items: ITEM_ORDER, facts: [] },
 };
 
 /** The interval in force for an item on a car: your own numbers first, then the plan (severe or normal). */
@@ -189,7 +189,7 @@ export function dueText(st, fmt = (k) => k) {
 }
 
 /** Set up a car from a model: the plan, severe use (Riyadh heat) on. */
-export const fromModel = (model) => ({ model, name: model === 'camry-2016' ? 'Camry' : 'My car', icon: MODELS[model]?.icon || '🚗', severe: true, care: {}, odoLog: [], fuel: [], log: [] });
+export const fromModel = (model) => ({ model, name: model === 'camry-2016' ? 'Camry' : 'My car', icon: MODELS[model]?.icon || 'car', severe: true, care: {}, odoLog: [], fuel: [], log: [] });
 
 /** A reading of the odometer. Lower than the last one is refused (returns null) unless it is a fix of that same day. */
 export function addReading(car, km, date) {

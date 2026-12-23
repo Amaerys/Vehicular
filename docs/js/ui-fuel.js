@@ -4,7 +4,7 @@ import * as EXU from './ui-extras.js';
 import { h } from './util.js';
 import * as CC from './carcare.js';
 import * as M from './money.js';
-import { ctx, S, dmy, sar, putCar, currentCar, carChips, viewHead, stat, undoToast } from './ui-kit.js';
+import { ctx, S, dmy, sar, putCar, currentCar, carChips, viewHead, stat, undoToast, ic } from './ui-kit.js';
 import { fuelSheet } from './ui-sheets.js';
 
 export function renderFuel() {
@@ -13,7 +13,7 @@ export function renderFuel() {
   const cost = CC.costs(c, now), eco = CC.economy(c), months = M.months(c, now, 12), tc = M.trueCost(c, now), sm = M.summary(c, now);
   const fills = [...(c.fuel || [])].reverse();
   const lastPrice = (c.fuel || []).filter(f => f.cost && f.litres).slice(-1)[0];
-  return [viewHead('Fuel & money', h('button', { class: 'btn primary', onClick: () => fuelSheet(c) }, '⛽ Fill-up')), carChips(s),
+  return [viewHead('Fuel & money', h('button', { class: 'btn primary', onClick: () => fuelSheet(c) }, ic('fuel', 'Fill-up'))), carChips(s),
     h('div', { class: 'card' }, h('div', { class: 'stats' }, stat(cost.l100 ? `${cost.l100}` : '—', 'L / 100 km (last 3 tanks)', 'acc'), stat(cost.perKm ? cost.perKm.toFixed(2) : '—', 'SAR fuel per km'), stat(lastPrice ? (lastPrice.cost / lastPrice.litres).toFixed(2) : '—', 'SAR a litre, last'), stat(sm.month.toLocaleString('en'), 'SAR this month')),
       !eco.length ? h('div', { class: 'tiny dim', style: { marginTop: '8px' } }, 'Fill to full and type the odometer each time: from the second full tank Vehicular shows your real consumption.') : null),
     h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, 'Month by month'), h('span', { class: 'tiny dim' }, `${sar(sm.year)} in ${now.getFullYear()}`)), monthChart(months),

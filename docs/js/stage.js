@@ -16,7 +16,7 @@ export function phase(now = new Date()) { const { alt, set } = sun(now); return 
 
 // sky, four rings round the sun (outside in), the sun, far / middle / near ground, road, road line, how much the car is in the dark
 const INK = {
-  night:     { sky: '#0e1226', rings: ['#121734', '#171d41', '#1d254f', '#26305f'], orb: '#ffe9b8', far: '#1a2147', mid: '#141a38', near: '#0f142b', road: '#0b0d1b', mark: '#5b6796', dim: .4, light: '#b9c8ff', shade: '#0b112b', glass: '#0b1226', shine: '#3a4d7c', accent: '#f5b931' },
+  night:     { sky: '#0e1226', rings: ['#121734', '#171d41', '#1d254f', '#26305f'], orb: '#ffe9b8', far: '#2b3668', mid: '#1f2850', near: '#141a38', road: '#0b0d1b', mark: '#5b6796', dim: .4, light: '#b9c8ff', shade: '#0b112b', glass: '#0b1226', shine: '#3a4d7c', accent: '#f5b931' },
   dawn:      { sky: '#2b2450', rings: ['#47305f', '#75406a', '#b0556a', '#e07b5d'], orb: '#ffd28a', far: '#4d3565', mid: '#38284f', near: '#271d3b', road: '#191328', mark: '#a98bb5', dim: .26, light: '#ffc9a8', shade: '#1c1840', glass: '#1a1838', shine: '#8a6a93', accent: '#ffd28a' },
   sunrise:   { sky: '#f0b27a', rings: ['#f4a261', '#f08a4b', '#e76f51', '#d95540'], orb: '#ffe3a0', far: '#c96f58', mid: '#9c4a48', near: '#6d333f', road: '#33202d', mark: '#ffd9a8', dim: .06, light: '#ffe2b8', shade: '#5a2f4d', glass: '#3f2f4c', shine: '#e9a27f', accent: '#ffe3a0' },
   morning:   { sky: '#bfe0dc', rings: ['#cfe7da', '#dfecd2', '#f0eec5', '#fbe9ae'], orb: '#fff4cf', far: '#9cbfae', mid: '#c99b62', near: '#a87445', road: '#544a4c', mark: '#f6ead0', dim: 0, light: '#fffaf0', shade: '#2f4d73', glass: '#23415a', shine: '#8fb7c9', accent: '#f58a1f' },

@@ -5,7 +5,7 @@ import * as L from './car.js';
 import * as CC from './carcare.js';
 import * as CI from './checkin.js';
 import * as PH from './photos.js';
-import { ctx, S, field, dmy, kmT, putCar, undoToast } from './ui-kit.js';
+import { ctx, S, field, dmy, kmT, putCar, undoToast, ic, pic } from './ui-kit.js';
 
 const SKIP = 'autolime.ask.skip', SEEN = 'autolime.opened';
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -48,7 +48,7 @@ function askKm(c, now) {
   const pic = p ? h('img', { class: 'ck-pic', alt: 'Your photo of the dash' }) : null; if (p) ctx.photoUrl(p).then(u => { if (u) pic.src = u; else pic.remove(); }).catch(() => pic.remove());
   return [h('div', { class: 'ck-q' }, 'What does the odometer say?'), h('div', { class: 'small muted' }, p ? `From your photo of ${dmy(p.date)}: type the number you see.` : 'One number, and every part counts down by km. In the car later? Take a photo and type it at home.'), pic,
     h('div', { class: 'ck-row km' }, inp, h('button', { class: 'btn primary ck-btn', onClick: save }, 'Save')),
-    p ? null : h('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onClick: async () => { if (await ctx.takePhoto({ kind: 'odometer', car: c.id, note: 'Odometer' })) ctx.render(); } }, '📷 Photo of the dash')];
+    p ? null : h('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onClick: async () => { if (await ctx.takePhoto({ kind: 'odometer', car: c.id, note: 'Odometer' })) ctx.render(); } }, ic('camera', 'Photo of the dash'))];
 }
 /** Save a typed reading; when it looks wrong, say so and offer the way out (a typo last time must not block today's). */
 export function saveReading(c, value, date = keyOf(new Date())) {
@@ -79,7 +79,7 @@ function notYetSheet(c, now) {
   const p = c.plan, first = CI.essentials(p.items), off = ctx.daysOff ? ctx.daysOff(addDays(now, 1), addDays(now, 35)).slice(0, 6) : [], end = ctx.rotaEnd?.();
   let small = first.length > 0, day = '';
   const wrap = h('div'), go = h('button', { class: 'btn primary grow' });
-  const opt = (on, title, sub, set) => h('button', { class: `item ck-opt ${on ? 'on' : ''}`, 'aria-pressed': String(on), onClick: () => { set(); paint(); } }, h('span', { class: 'ii' }, on ? '●' : '○'), h('span', { class: 'im' }, h('span', { class: 'in' }, title), h('span', { class: 'id' }, sub)));
+  const opt = (on, title, sub, set) => h('button', { class: `item ck-opt ${on ? 'on' : ''}`, 'aria-pressed': String(on), onClick: () => { set(); paint(); } }, h('span', { class: 'ii' }, pic(on ? '●' : '○')), h('span', { class: 'im' }, h('span', { class: 'in' }, title), h('span', { class: 'id' }, sub)));
   const paint = () => {
     wrap.replaceChildren(...[
       first.length ? h('div', { class: 'rows' }, opt(small, `Start with ${first.length} jobs`, `${first.map(i => CC.ITEMS[i].label.replace(/ \(check\)$/, '')).join(', ')}. These save the engine, the brakes and a tow. The other ${p.items.length - first.length} wait for a second visit.`, () => { small = true; }), opt(!small, `All ${p.items.length} together`, 'Leave the car for a day or two; ask for the price first.', () => { small = false; })) : null,

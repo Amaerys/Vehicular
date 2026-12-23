@@ -16,10 +16,10 @@ export const daysUntil = (key, now = new Date()) => isKey(key) ? Math.round((fro
 // ───────────────────────── the car
 // Saudi papers: istimara (registration), fahas (periodic inspection, MVPI), and the insurance. Renewals are done in Absher /
 // the inspection centres; Vehicular only remembers the dates.
-export const CAR_PAPERS = [['istimara', 'Istimara (registration)', '📄', 30], ['fahas', 'Fahas (inspection)', '🔧', 30], ['insurance', 'Insurance', '🛡️', 21]];
+export const CAR_PAPERS = [['istimara', 'Istimara (registration)', 'page', 30], ['fahas', 'Fahas (inspection)', 'gauge', 30], ['insurance', 'Insurance', 'shield', 21]];
 export function saveCar(s, c, now = new Date()) {
   const name = txt(c.name, 40); if (!name) return s; const id = c.id || 'c' + uid();
-  const car = { id, name, icon: txt(c.icon, 8) || '🚗', ...Object.fromEntries(CAR_PAPERS.map(([k]) => [k, isKey(c[k]) ? c[k] : ''])),
+  const car = { id, name, icon: txt(c.icon, 8) || 'car', ...Object.fromEntries(CAR_PAPERS.map(([k]) => [k, isKey(c[k]) ? c[k] : ''])),
     serviceMonths: Math.round(num(c.serviceMonths, 0, 36, 6)), serviceKm: Math.round(num(c.serviceKm, 0, 100000, 10000)), lastService: isKey(c.lastService) ? c.lastService : '', lastServiceKm: Math.round(num(c.lastServiceKm, 0, 2e6, 0)),
     ...cleanIdentity(c), ins: cleanIns(c.ins),
     odo: Math.round(num(c.odo, 0, 2e6, 0)), odoAt: isKey(c.odoAt) ? c.odoAt : c.odo ? keyOf(now) : '', log: (Array.isArray(c.log) ? c.log : []).filter(x => x && isKey(x.date)).slice(-200), ...CC.cleanCare(c), at: Date.now() };
@@ -64,7 +64,7 @@ function cleanRenew(r) {
   for (const [k, v] of Object.entries(r)) if (/^(istimara|fahas|insurance|licence):\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(v)) o[k] = v.map(x => txt(x, 20)).filter(Boolean).slice(0, 20);
   return o;
 }
-export const TRIP_COSTS = [['fuel', 'Fuel', '⛽'], ['food', 'Food', '🍽️'], ['hotel', 'Stay', '🛏️'], ['toll', 'Parking / tolls', '🅿️'], ['car', 'Car (repair, wash)', '🔧'], ['other', 'Other', '🧾']];
+export const TRIP_COSTS = [['fuel', 'Fuel', 'fuel'], ['food', 'Food', 'plate'], ['hotel', 'Stay', 'bed'], ['toll', 'Parking / tolls', 'parking'], ['car', 'Car (repair, wash)', 'wrench'], ['other', 'Other', 'receipt']];
 /** The quick check each morning on a trip (engine cold, before the first leg). */
 export const DAILY_CHECKS = [['tyres', 'Tyres: pressure cold, look for bulges and nails', 'ضغط الكفرات'], ['coolant', 'Coolant between LOW and FULL', 'موية الرديتر'], ['oil', 'Oil on the dipstick', 'الزيت'], ['leaks', 'Nothing dripping under the car', 'تسريب تحت السيارة'], ['water', 'Drinking water in the car', 'ماء للشرب']];
 /** Trip money so far: by kind, and fuel litres. */
@@ -151,10 +151,10 @@ export function carAlerts(s, now = new Date()) {
   for (const c of carList(s)) {
     for (const [k, label, icon, warn] of CAR_PAPERS) { const d = daysUntil(c[k], now); if (d !== null && d <= warn) out.push({ car: c, kind: k, label, icon, date: c[k], days: d }); }
     if (c.model) { for (const st of CC.careAlerts(c, now)) if (!CC.ITEMS[st.id].days) out.push({ car: c, kind: st.id, label: CC.ITEMS[st.id].label, icon: CC.ITEMS[st.id].icon, date: st.date || keyOf(now), days: st.days ?? 0, kmLeft: st.kmLeft, care: true, ...(CC.ITEMS[st.id].light ? { light: true } : {}) }); continue; }
-    const sv = serviceDue(c, now); if (sv.due && sv.days <= 14) out.push({ car: c, kind: 'service', label: 'Service', icon: '🛠️', date: sv.due, days: sv.days, kmLeft: sv.kmLeft });
+    const sv = serviceDue(c, now); if (sv.due && sv.days <= 14) out.push({ car: c, kind: 'service', label: 'Service', icon: 'wrench', date: sv.due, days: sv.days, kmLeft: sv.kmLeft });
   }
   const dr = driverOf(s), dl = daysUntil(dr.licence, now);
-  if (dl !== null && dl <= LICENCE_WARN) out.push({ car: { id: 'me', name: 'You' }, driver: true, kind: 'licence', label: 'Driving licence', icon: '🪪', date: dr.licence, days: dl });
+  if (dl !== null && dl <= LICENCE_WARN) out.push({ car: { id: 'me', name: 'You' }, driver: true, kind: 'licence', label: 'Driving licence', icon: 'id', date: dr.licence, days: dl });
   return out.sort((a, b) => a.days - b.days);
 }
 export const alertText = (a) => {

@@ -12,7 +12,7 @@ import * as EX from './extras.js';
 import * as PA from './papers.js';
 import * as CZ from './custom.js';
 import { receiptButton } from './ui-extras.js';
-import { ctx, S, field, dmy, kmT, sar, putCar, undoToast, tel, plateParts, colourName, careRow, tag } from './ui-kit.js';
+import { ctx, S, field, dmy, kmT, sar, putCar, undoToast, tel, plateParts, colourName, careRow, tag, art, ic, pic, signKey } from './ui-kit.js';
 
 const sheet = (content, cls = '') => { const b = ctx.sheet(content); if (cls) b.box.classList.add(...cls.split(' ')); return b; };
 const foot = (...btns) => h('div', { class: 'row wrap sh-foot' }, ...btns);
@@ -28,10 +28,10 @@ export function itemSheet(c, id) {
   const togglePlan = () => { const items = inPlan ? c.plan.items.filter(x => x !== id) : [...(c.plan?.items || []), id]; putCar({ ...c, plan: items.length ? { ...(c.plan || {}), date: c.plan?.date || '', note: c.plan?.note || '', added: (c.plan?.added || []).filter(x => items.includes(x)), items: CC.ITEM_ORDER.filter(x => items.includes(x)) } : null }); box.close(); ctx.render(); toast(inPlan ? 'Taken off the plan' : 'Added to the planned service', 'ok'); };
   const prices = GA.priceHistory(s, c.id, id).slice(0, 6), where = AN.partsFor(id), photos = PH.photoList(s, { car: c.id }).filter(p => p.item === id).slice(0, 6);
   const whereBox = where.length ? whereMap(where) : null;
-  const box = sheet([h('h2', {}, `${def.icon} ${def.label}`), def.ar ? h('div', { class: 'ar', lang: 'ar', dir: 'rtl', style: { fontSize: '1.35rem', fontWeight: 700, marginBottom: '6px' } }, def.ar) : null, (() => { const w = CZ.on(s, 'warranty') ? EX.coveredNow(c, id, now) : null; return w ? h('div', { class: 'banner ok', style: { marginBottom: '6px' } }, `🛡️ Under warranty until ${dmy(w.until)}${w.part ? ` (${w.part})` : ''} — go back to the workshop first.`) : null; })(), h('div', { class: 'small' }, def.what),
+  const box = sheet([h('h2', {}, ic(def.icon, def.label)), def.ar ? h('div', { class: 'ar', lang: 'ar', dir: 'rtl', style: { fontSize: '1.35rem', fontWeight: 700, marginBottom: '6px' } }, def.ar) : null, (() => { const w = CZ.on(s, 'warranty') ? EX.coveredNow(c, id, now) : null; return w ? h('div', { class: 'banner ok', style: { marginBottom: '6px' } }, ic('shield', `Under warranty until ${dmy(w.until)}${w.part ? ` (${w.part})` : ''} — go back to the workshop first.`)) : null; })(), h('div', { class: 'small' }, def.what),
     CC.PARTS[id] && CC.PARTS[id] !== '—' ? h('div', { class: 'note' }, h('b', {}, 'Ask for: '), CC.PARTS[id]) : null, h('div', { class: 'tiny dim', style: { margin: '4px 0 10px' } }, def.why),
-    h('div', { class: `item st-${st.state}`, style: { cursor: 'default' } }, h('span', { class: 'ii' }, st.state === 'late' ? '⛔' : st.state === 'soon' ? '⚠️' : st.state === 'ok' ? '✅' : '❔'), h('span', { class: 'im' }, h('span', { class: 'in' }, st.state === 'unknown' ? 'Not set up yet' : CC.dueText(st, dmy)), st.last ? h('span', { class: 'id' }, `Last done ${dmy(st.last)}${st.lastKm ? ` at ${kmT(st.lastKm)}` : ''}${st.count ? ` · ${st.count}× logged` : ''}`) : null)),
-    foot(h('button', { class: 'btn primary grow', onClick: done }, 'Done today ✓'), def.days ? null : h('button', { class: 'btn', onClick: togglePlan }, inPlan ? '🗓 Off the plan' : '🗓 Add to plan')),
+    h('div', { class: `item st-${st.state}`, style: { cursor: 'default' } }, h('span', { class: 'ii' }, pic(st.state === 'late' ? 'stop' : st.state === 'soon' ? 'warn' : st.state === 'ok' ? 'done' : 'question')), h('span', { class: 'im' }, h('span', { class: 'in' }, st.state === 'unknown' ? 'Not set up yet' : CC.dueText(st, dmy)), st.last ? h('span', { class: 'id' }, `Last done ${dmy(st.last)}${st.lastKm ? ` at ${kmT(st.lastKm)}` : ''}${st.count ? ` · ${st.count}× logged` : ''}`) : null)),
+    foot(h('button', { class: 'btn primary grow', onClick: done }, 'Done today ✓'), def.days ? null : h('button', { class: 'btn', onClick: togglePlan }, inPlan ? ic('calendar', 'Off the plan') : ic('calendar', 'Add to plan'))),
     prices.length ? h('div', { class: 'an-sec' }, h('b', {}, 'What it has cost'), ...prices.map(p => h('div', { class: 'row small' }, h('span', { class: 'n', style: { minWidth: '72px' } }, dmy(p.date)), h('span', { class: 'grow' }, [p.where, p.part].filter(Boolean).join(' · ') || (p.paid ? 'paid' : 'quoted')), tag(p.paid ? 'ok' : 'sug', p.paid ? 'paid' : 'quote'), h('b', { class: 'n' }, sar(p.price))))) : null,
     whereBox ? h('div', { class: 'an-sec' }, h('b', {}, 'Where it is'), whereBox) : null,
     CC.VOICES[id] ? h('details', { class: 'adv' }, h('summary', { class: 'small' }, 'What Toyota, Saudi workshops and owners say'), ...CC.VOICES[id].map(([who, say]) => h('div', { class: 'an-sec' }, h('b', {}, who), h('span', { class: 'small' }, say)))) : null,
@@ -62,15 +62,15 @@ export function visitSheet(c, pre = null) {
   const note = h('input', { maxlength: 140, placeholder: 'note (optional)' }), total = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'or the total' });
   const line = {}; const lines = h('div', { class: 'rows' }), wOn = CZ.on(s, 'warranty'), rOn = CZ.on(s, 'receipt');
   const paintLines = () => lines.replaceChildren(...[...pick].filter(id => CC.ITEMS[id]).map(id => { const L0 = line[id] ||= { price: h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', 'aria-label': `${CC.ITEMS[id].label} price` }), part: h('input', { maxlength: 60, placeholder: CC.PARTS[id] && CC.PARTS[id] !== '—' ? CC.PARTS[id].split(/[,.—(]/)[0].slice(0, 30) : 'part / brand', 'aria-label': `${CC.ITEMS[id].label} part` }), wm: wOn ? h('input', { type: 'number', min: 0, max: 120, inputmode: 'numeric', placeholder: 'warranty, months', 'aria-label': `${CC.ITEMS[id].label} warranty (months)` }) : null }; const last = GA.lastPaid(s, c.id, id);
-    return h('div', { class: 'item', style: { cursor: 'default', flexWrap: 'wrap' } }, h('span', { class: 'ii' }, CC.ITEMS[id].icon), h('span', { class: 'im' }, h('span', { class: 'in' }, CC.ITEMS[id].label), last ? h('span', { class: 'id' }, `last time ${sar(last.price)}${last.where ? ` at ${last.where}` : ''}`) : null), h('div', { class: wOn ? 'grid3' : 'grid2', style: { width: '100%' } }, L0.part, L0.price, L0.wm)); }));
+    return h('div', { class: 'item', style: { cursor: 'default', flexWrap: 'wrap' } }, h('span', { class: 'ii' }, pic(CC.ITEMS[id].icon)), h('span', { class: 'im' }, h('span', { class: 'in' }, CC.ITEMS[id].label), last ? h('span', { class: 'id' }, `last time ${sar(last.price)}${last.where ? ` at ${last.where}` : ''}`) : null), h('div', { class: wOn ? 'grid3' : 'grid2', style: { width: '100%' } }, L0.part, L0.price, L0.wm)); }));
   // the parts by system, the ones due first in each, so a visit is ticked in a few taps
-  const chips = h('div'); const chip = (x) => h('button', { class: `chip ${pick.has(x.id) ? 'sel' : ''}`, 'aria-pressed': String(pick.has(x.id)), onClick: () => { pick.has(x.id) ? pick.delete(x.id) : pick.add(x.id); paint(); } }, `${x.def.icon} ${x.def.label}${x.state === 'late' ? ' ⚠' : ''}`);
-  const paint = () => { chips.replaceChildren(...CC.GROUPS.map(([name, icon, ids]) => { const its = ids.map(id => items.find(x => x.id === id)).filter(x => x && (!x.def.days || pick.has(x.id))); return its.length ? h('div', { style: { marginBottom: '6px' } }, h('div', { class: 'tiny dim', style: { margin: '2px 0 4px' } }, `${icon} ${name}`), h('div', { class: 'chips' }, its.map(chip))) : null; })); paintLines(); }; paint();
-  let receipt = null; const rc = h('button', { class: 'btn', onClick: async () => { receipt = await ctx.takePhoto({ kind: 'receipt', car: c.id, note: 'Service receipt', save: false }); if (receipt) { rc.textContent = '🧾 Receipt added ✓'; } } }, '🧾 Photo of the receipt');
+  const chips = h('div'); const chip = (x) => h('button', { class: `chip ${pick.has(x.id) ? 'sel' : ''}`, 'aria-pressed': String(pick.has(x.id)), onClick: () => { pick.has(x.id) ? pick.delete(x.id) : pick.add(x.id); paint(); } }, ic(x.def.icon, x.def.label, x.state === 'late' ? h('small', { class: 'late-dot' }, 'late') : null));
+  const paint = () => { chips.replaceChildren(...CC.GROUPS.map(([name, icon, ids]) => { const its = ids.map(id => items.find(x => x.id === id)).filter(x => x && (!x.def.days || pick.has(x.id))); return its.length ? h('div', { style: { marginBottom: '6px' } }, h('div', { class: 'tiny dim', style: { margin: '2px 0 4px' } }, ic(icon, name)), h('div', { class: 'chips' }, its.map(chip))) : null; })); paintLines(); }; paint();
+  let receipt = null; const rc = h('button', { class: 'btn', onClick: async () => { receipt = await ctx.takePhoto({ kind: 'receipt', car: c.id, note: 'Service receipt', save: false }); if (receipt) { rc.replaceChildren(...ic('receipt', 'Receipt added')); } } }, ic('receipt', 'Photo of the receipt'));
   const err = h('div', { class: 'err', role: 'alert' });
   const advBox = h('details', { class: 'adv', open: pick.size > 0 && pick.size <= 6 }, h('summary', { class: 'small' }, 'Parts and prices (for comparing next time)'), lines);
   const readBtn = rOn ? receiptButton((found, tot) => { for (const f of found) pick.add(f.item); paint(); for (const f of found) { const L0 = line[f.item]; if (L0) { if (f.price) L0.price.value = f.price; if (f.part && !L0.part.value) L0.part.value = f.part; } } if (tot && !total.value) total.value = tot; advBox.open = true; }) : null;
-  const box = sheet([h('h2', {}, `🔧 Service for ${c.name}`), h('div', { class: 'small muted' }, 'Tick what was done. Each ticked item restarts from this date and reading.'), chips,
+  const box = sheet([h('h2', {}, ic('wrench', `Service for ${c.name}`)), h('div', { class: 'small muted' }, 'Tick what was done. Each ticked item restarts from this date and reading.'), chips,
     h('div', { class: 'grid2', style: { marginTop: '10px' } }, field('Date', d), field('Odometer (km)', k)), field('Workshop', shopSel, place),
     advBox, h('div', { class: 'grid2' }, field('Total paid (SAR)', total), field('Note', note)), h('div', { class: 'row wrap' }, rc, readBtn), err,
     foot(h('button', { class: 'btn primary grow', onClick: () => {
@@ -97,7 +97,7 @@ export function fuelSheet(c, { paid = '' } = {}) {
   const stOn = CZ.on(S(), 'stations'), known = stOn ? EX.stations(c).map(x => x.name) : [], dl = 'st-' + Date.now().toString(36);
   const stn = stOn ? h('input', { maxlength: 40, list: dl, placeholder: 'station (optional)', value: (c.fuel || []).filter(f => f.station).slice(-1)[0]?.station || '', 'aria-label': 'Station' }) : null;
   const full = h('input', { type: 'checkbox', checked: true }), trip = c.trip && !c.trip.closed && c.trip.date && c.trip.date <= keyOf(now) && (!c.trip.end || c.trip.end >= keyOf(now)) ? h('input', { type: 'checkbox', checked: true }) : null, err = h('div', { class: 'err', role: 'alert' });
-  const box = sheet([h('h2', {}, '⛽ Fill-up'), h('div', { class: 'grid2' }, field('Litres', l), field('Paid (SAR)', sr)), per, h('div', { class: 'grid2', style: { marginTop: '8px' } }, field('Odometer (km)', k), field('Date', d)), stn ? field('Station', stn, h('datalist', { id: dl }, known.map(n => h('option', { value: n })))) : null, h('label', { class: 'row small' }, full, ' Filled to full (needed for L/100 km)'), trip ? h('label', { class: 'row small' }, trip, ` Count it in the trip “${c.trip.name || 'road trip'}”`) : null, err,
+  const box = sheet([h('h2', {}, ic('fuel', 'Fill-up')), h('div', { class: 'grid2' }, field('Litres', l), field('Paid (SAR)', sr)), per, h('div', { class: 'grid2', style: { marginTop: '8px' } }, field('Odometer (km)', k), field('Date', d)), stn ? field('Station', stn, h('datalist', { id: dl }, known.map(n => h('option', { value: n })))) : null, h('label', { class: 'row small' }, full, ' Filled to full (needed for L/100 km)'), trip ? h('label', { class: 'row small' }, trip, ` Count it in the trip “${c.trip.name || 'road trip'}”`) : null, err,
     h('div', { class: 'tiny dim' }, 'Fill to full twice with the odometer and Vehicular works out your consumption and cost per km.'),
     foot(h('button', { class: 'btn primary grow', onClick: () => save() }, 'Save'), cancel(() => box))]);
   const save = () => { const litres = litresOf(); if (!(litres > 0)) { err.textContent = 'How many litres?'; l.focus(); return; } const before = S(); let car = CC.addFuel(c, { date: d.value, litres, cost: sr.value || (lastPrice ? Math.round(+l.value * lastPrice.cost / lastPrice.litres * 100) / 100 : 0), km: k.value, full: full.checked, station: stn?.value || '' });
@@ -111,20 +111,20 @@ export function fuelSheet(c, { paid = '' } = {}) {
 // ───────────────────────── the car
 export function carSheet(c, base = null) {
   const isNew = !c, now = new Date(), src = c || base || CC.fromModel('generic');
-  const n = h('input', { value: src.name || '', maxlength: 40, placeholder: 'e.g. Camry' }), ic = h('input', { value: src.icon || '🚗', style: { width: '70px' }, 'aria-label': 'Icon' });
+  const n = h('input', { value: src.name || '', maxlength: 40, placeholder: 'e.g. Camry' }), sign = { v: src.icon || 'car' }, signs = h('div', { class: 'signs', role: 'radiogroup', 'aria-label': 'Drawing' }, ['car', 'suv', 'pickup', 'taxi', 'truck'].map(k => h('button', { type: 'button', role: 'radio', 'aria-label': k, 'aria-checked': String(signKey(sign.v) === k), onClick: (e) => { sign.v = k; for (const b of signs.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); } }, art(k, { size: 30 }))));
   const model = h('select', {}, Object.entries(CC.MODELS).map(([id, m]) => h('option', { value: id, selected: (src.model || 'generic') === id }, m.name)));
   const dates = Object.fromEntries(L.CAR_PAPERS.map(([k]) => [k, h('input', { type: 'date', value: src[k] || '' })]));
   const odo = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: c?.odo ? `${c.odo}` : 'km now' }), err = h('div', { class: 'err', role: 'alert' });
   const hidden = Object.entries(src.care || {}).filter(([, v]) => v.off).map(([id]) => id);
   const idf = { plate: h('input', { value: src.plate || '', maxlength: 24, placeholder: 'د أ أ 1234', dir: 'auto' }), plateLatin: h('input', { value: src.plateLatin || '', maxlength: 12, placeholder: 'A A D' }), vin: h('input', { value: src.vin || '', maxlength: 17, placeholder: '17 characters', autocapitalize: 'characters' }),
     year: h('input', { type: 'number', min: 1950, max: 2100, value: src.year || '' }), colour: h('input', { value: src.colour || '', maxlength: 24, placeholder: 'Light blue' }) };
-  const box = sheet([h('h2', {}, isNew ? 'Your car' : c.name), h('div', { class: 'row', style: { alignItems: 'end' } }, field('Icon', ic), h('div', { class: 'grow' }, field('Name', n))), field('Model', model),
+  const box = sheet([h('h2', {}, isNew ? 'Your car' : c.name), field('Name', n), field('Drawing', signs), field('Model', model),
     h('div', { class: 'grid3' }, ...L.CAR_PAPERS.map(([k, label]) => field(`${label.replace(/ \(.*\)$/, '')} expires`, dates[k]))), field(isNew ? 'Odometer now (km)' : 'New odometer reading (km)', odo),
     h('details', { class: 'adv', open: isNew }, h('summary', { class: 'small' }, 'Plate, VIN, year, colour'), h('div', { class: 'grid2' }, field('Plate (Arabic)', idf.plate), field('Plate (Latin)', idf.plateLatin)), field('VIN (on the istimara)', idf.vin), h('div', { class: 'grid2' }, field('Model year', idf.year), field('Colour', idf.colour))),
-    hidden.length ? h('div', { class: 'chips' }, h('span', { class: 'tiny dim' }, 'Hidden:'), hidden.map(id => h('button', { class: 'chip', onClick: () => { putCar(CC.setInterval(c, id, { off: false })); box.close(); ctx.render(); } }, `${CC.ITEMS[id].icon} ${CC.ITEMS[id].label} — show`))) : null, err,
+    hidden.length ? h('div', { class: 'chips' }, h('span', { class: 'tiny dim' }, 'Hidden:'), hidden.map(id => h('button', { class: 'chip', onClick: () => { putCar(CC.setInterval(c, id, { off: false })); box.close(); ctx.render(); } }, ic(CC.ITEMS[id].icon, `${CC.ITEMS[id].label}: show`)))) : null, err,
     foot(h('button', { class: 'btn primary grow', onClick: () => {
       if (!n.value.trim()) { err.textContent = 'Give it a name'; return; }
-      let car = { ...src, ...(c || {}), id: c?.id, name: n.value, icon: ic.value, model: model.value, ...Object.fromEntries(Object.entries(dates).map(([k, i]) => [k, i.value])), ...Object.fromEntries(Object.entries(idf).map(([k, i]) => [k, i.value])) };
+      let car = { ...src, ...(c || {}), id: c?.id, name: n.value, icon: sign.v, model: model.value, ...Object.fromEntries(Object.entries(dates).map(([k, i]) => [k, i.value])), ...Object.fromEntries(Object.entries(idf).map(([k, i]) => [k, i.value])) };
       if (idf.vin.value.trim() && !PO.vinInfo(idf.vin.value).ok) { err.textContent = 'A VIN has 17 letters and numbers (no I, O or Q)'; return; }
       if (+odo.value) { const r = CC.addReading(car, odo.value, keyOf(now)); if (!r) { err.textContent = 'That is less than the last reading'; return; } car = r; }
       ctx.update(s => L.saveCar(s, car, now)); box.close(); ctx.render(); toast(isNew ? `${car.name} added — now say when things were last done` : 'Saved', 'ok'); } }, 'Save'),
@@ -133,7 +133,7 @@ export function carSheet(c, base = null) {
 export function tyreSheet(c) {
   const t = c.tyre || {}, f = { brand: h('input', { value: t.brand || '', maxlength: 40, placeholder: 'Brand and model' }), size: h('input', { value: t.size || '', maxlength: 24, placeholder: '215/60R16 99V' }), dot: h('input', { value: t.dot || '', maxlength: 4, inputmode: 'numeric', placeholder: 'YYYY' }),
     warranty: h('input', { type: 'number', min: 0, max: 10, value: t.warranty || '' }), fitted: h('input', { type: 'date', value: t.fitted || '' }), qty: h('input', { type: 'number', min: 1, max: 6, value: t.qty || 4 }), cost: h('input', { type: 'number', min: 0, step: 'any', value: t.cost || '' }), where: h('input', { value: t.where || '', maxlength: 60 }) };
-  const box = sheet([h('h2', {}, '🛞 Tyres'), field('Brand and model', f.brand), h('div', { class: 'grid2' }, field('Size', f.size), field('DOT year', f.dot)), h('div', { class: 'grid3' }, field('Fitted', f.fitted), field('How many', f.qty), field('Warranty (years)', f.warranty)), h('div', { class: 'grid2' }, field('Paid (SAR)', f.cost), field('Where', f.where)),
+  const box = sheet([h('h2', {}, ic('tyre', 'Tyres')), field('Brand and model', f.brand), h('div', { class: 'grid2' }, field('Size', f.size), field('DOT year', f.dot)), h('div', { class: 'grid3' }, field('Fitted', f.fitted), field('How many', f.qty), field('Warranty (years)', f.warranty)), h('div', { class: 'grid2' }, field('Paid (SAR)', f.cost), field('Where', f.where)),
     foot(h('button', { class: 'btn primary grow', onClick: () => { const before = S(); let car = { ...c, tyre: Object.fromEntries(Object.entries(f).map(([k, i]) => [k, i.value])) }; if (f.fitted.value && f.fitted.value !== t.fitted) car = CC.setLast(CC.setLast(car, 'tyres', { date: f.fitted.value }), 'balancing', { date: f.fitted.value }); putCar(car); box.close(); ctx.render(); undoToast('Tyres saved', before); } }, 'Save'), cancel(() => box))]);
 }
 
@@ -146,10 +146,10 @@ export function planSheet(c) {
   const offChips = off.length ? h('div', { class: 'chips', style: { marginBottom: '8px' } }, h('span', { class: 'tiny dim', style: { width: '100%' } }, 'Your days off (from Opus):'), off.slice(0, 10).map(k => h('button', { class: 'chip', onClick: (e) => { d.value = k; for (const b of e.currentTarget.parentNode.querySelectorAll('.chip')) b.classList.toggle('sel', b === e.currentTarget); } }, `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][fromKey(k).getDay()]} ${dmy(k).slice(0, 5)}`))) : null;
   const items = CC.plan(c, now), wrap = h('div');
   const paint = () => wrap.replaceChildren(...CC.GROUPS.map(([name, icon, ids]) => { const its = ids.filter(id => items.some(x => x.id === id) && !CC.ITEMS[id].days); if (!its.length) return null;
-    return h('div', { style: { marginBottom: '8px' } }, h('div', { class: 'tiny dim' }, `${icon} ${name}`), h('div', { class: 'chips' }, its.map(id => { const st0 = items.find(x => x.id === id); return h('button', { class: `chip ${pick.has(id) ? 'sel' : ''}`, 'aria-pressed': String(pick.has(id)), onClick: () => { pick.has(id) ? pick.delete(id) : pick.add(id); paint(); } }, `${CC.ITEMS[id].label}${st0.state === 'late' ? ' ⚠' : ''}`); }))); }));
+    return h('div', { style: { marginBottom: '8px' } }, h('div', { class: 'tiny dim' }, ic(icon, name)), h('div', { class: 'chips' }, its.map(id => { const st0 = items.find(x => x.id === id); return h('button', { class: `chip ${pick.has(id) ? 'sel' : ''}`, 'aria-pressed': String(pick.has(id)), onClick: () => { pick.has(id) ? pick.delete(id) : pick.add(id); paint(); } }, CC.ITEMS[id].label, st0.state === 'late' ? h('small', { class: 'late-dot' }, 'late') : null); }))); }));
   paint();
   const cal = h('input', { type: 'checkbox', checked: !!p.eventId || ctx.signedIn() });
-  const box = sheet([h('h2', {}, '🗓 Plan a service'), offChips, h('div', { class: 'grid2' }, field('When', d), field('Workshop', shop)), field('Note', note),
+  const box = sheet([h('h2', {}, ic('calendar', 'Plan a service')), offChips, h('div', { class: 'grid2' }, field('When', d), field('Workshop', shop)), field('Note', note),
     ctx.signedIn() ? h('label', { class: 'row small', style: { marginBottom: '8px' } }, cal, ' Put the service day in my Google Calendar (09:00–12:00)') : null,
     h('div', { class: 'row wrap', style: { gap: '6px', margin: '4px 0 8px' } }, h('button', { class: 'btn sm', onClick: () => { for (const x of items) if ((x.state === 'late' || x.state === 'soon') && !x.def.days) pick.add(x.id); paint(); } }, '+ Everything due'), h('button', { class: 'btn sm ghost', onClick: () => { pick.clear(); paint(); } }, 'Clear')),
     wrap,
@@ -164,14 +164,14 @@ export function workshopSheet(c) {
   const s = S(), ids = c.plan?.items?.length ? c.plan.items : CC.plan(c, new Date()).filter(x => (x.state === 'late' || x.state === 'soon') && !x.def.days).map(x => x.id);
   const m = CC.MODELS[c.model], odo = CC.odoNow(c, new Date()), done = new Set();
   const list = h('ol', { class: 'wlist' });
-  const paint = () => list.replaceChildren(...ids.map(id => { const d = CC.ITEMS[id], last = GA.lastPaid(s, c.id, id); return h('li', { class: done.has(id) ? 'done' : '', onClick: () => { done.has(id) ? done.delete(id) : done.add(id); paint(); } }, h('div', { class: 'war', lang: 'ar' }, d.ar), h('div', { class: 'row' }, h('span', { class: 'small grow' }, `${d.icon} ${d.label}`), last ? h('span', { class: 'price tiny' }, `last ${sar(last.price)}`) : null), CC.PARTS[id] && CC.PARTS[id] !== '—' ? h('div', { class: 'tiny dim' }, CC.PARTS[id]) : null); }));
+  const paint = () => list.replaceChildren(...ids.map(id => { const d = CC.ITEMS[id], last = GA.lastPaid(s, c.id, id); return h('li', { class: done.has(id) ? 'done' : '', onClick: () => { done.has(id) ? done.delete(id) : done.add(id); paint(); } }, h('div', { class: 'war', lang: 'ar' }, d.ar), h('div', { class: 'row' }, h('span', { class: 'small grow' }, ic(d.icon, d.label)), last ? h('span', { class: 'price tiny' }, `last ${sar(last.price)}`) : null), CC.PARTS[id] && CC.PARTS[id] !== '—' ? h('div', { class: 'tiny dim' }, CC.PARTS[id]) : null); }));
   paint();
   const carAr = [c.model === 'camry-2016' ? 'تويوتا كامري ٢٠١٦ — مكينة ٢٫٥ (2AR-FE)' : c.name, odo.km ? `الممشى: ${Math.round(odo.km).toLocaleString('ar-SA')} كم` : ''].filter(Boolean);
-  const box = sheet([h('h2', {}, '🧾 For the workshop'),
+  const box = sheet([h('h2', {}, ic('receipt', 'For the workshop')),
     h('div', { class: 'wcar' }, carAr.map(t => h('div', { class: 'ar', dir: 'rtl', lang: 'ar' }, t)), c.vin ? h('div', { class: 'n', style: { fontSize: '1.2rem', letterSpacing: '.08em' } }, `VIN ${c.vin}`) : null, m?.facts?.length ? h('div', { class: 'tiny dim' }, m.facts.slice(0, 4).map(([k, v]) => `${k}: ${v}`).join(' · ')) : null),
     ids.length ? list : h('div', { class: 'small' }, 'Nothing planned or due. Plan a service first.'),
     h('div', { class: 'tiny dim' }, 'Tap a line to tick it off at the counter. The part makes are common good choices; the shop matches the exact part to the VIN.'),
-    foot(h('button', { class: 'btn', onClick: () => shareList(c, ids) }, '📤 Share'), h('button', { class: 'btn', onClick: () => { box.close(); ctx.quoteSheet(c, null, ids); } }, '💬 Note their prices'), h('button', { class: 'btn ghost grow', onClick: () => box.close() }, 'Close'))], 'wide wsheet');
+    foot(h('button', { class: 'btn', onClick: () => shareList(c, ids) }, ic('upload', 'Share')), h('button', { class: 'btn', onClick: () => { box.close(); ctx.quoteSheet(c, null, ids); } }, ic('chat', 'Note their prices')), h('button', { class: 'btn ghost grow', onClick: () => box.close() }, 'Close'))], 'wide wsheet');
 }
 export function shareList(c, ids = c.plan?.items || []) {
   const odo = CC.odoNow(c, new Date());
@@ -181,15 +181,15 @@ export function shareList(c, ids = c.plan?.items || []) {
 }
 
 // ───────────────────────── the accident card (one tap from the top bar, ?do=accident and the home-screen shortcut)
-const callBtn = ([l, n, ic]) => h('a', { class: `btn ${n === '997' || n === '911' ? 'sos' : ''}`, href: n === '920000560' ? 'https://wa.me/966920000560' : tel(n), target: n === '920000560' ? '_blank' : null, rel: 'noopener' }, `${ic} ${l.replace(/ \(.*\)/, '')}`, h('br'), h('b', { class: 'n' }, n));
+const callBtn = ([l, n, key]) => h('a', { class: `btn ${n === '997' || n === '911' ? 'sos' : ''}`, href: n === '920000560' ? 'https://wa.me/966920000560' : tel(n), target: n === '920000560' ? '_blank' : null, rel: 'noopener' }, ic(key, l.replace(/ \(.*\)/, '')), h('br'), h('b', { class: 'n' }, n));
 export function accidentSheet(c) {
   const s = S(), dr = L.driverOf(s), i = c?.ins, pp = c ? plateParts(c) : null;
   const shots = PH.photoList(s, { car: c?.id, kind: 'accident' }).filter(p => p.date === keyOf(new Date()));
-  const box = sheet([h('h2', {}, '🚨 After an accident'),
+  const box = sheet([h('h2', {}, ic('police', 'After an accident')),
     h('div', { class: 'ck-kick hurt' }, 'Someone is hurt'), h('div', { class: 'calls' }, PO.CALLS_HURT.slice(0, 3).map(callBtn)),
     h('div', { class: 'ck-kick' }, 'Only the cars'), h('div', { class: 'calls' }, PO.CALLS_CARS.map(callBtn),
-      i?.phone ? h('a', { class: 'btn', href: tel(i.phone), style: { gridColumn: '1 / -1' } }, `🛡️ ${i.company || 'Insurer'} · ${i.phone}`) : null),
-    h('button', { class: 'btn primary', style: { width: '100%', minHeight: '56px', fontSize: '1.05rem' }, onClick: async () => { const p = await ctx.takePhoto({ kind: 'accident', car: c?.id || '', note: 'Accident' }); if (p) { box.close(); accidentSheet(c); } } }, `📷 Take photos${shots.length ? ` (${shots.length} today)` : ''}`),
+      i?.phone ? h('a', { class: 'btn', href: tel(i.phone), style: { gridColumn: '1 / -1' } }, ic('shield', `${i.company || 'Insurer'} · ${i.phone}`)) : null),
+    h('button', { class: 'btn primary', style: { width: '100%', minHeight: '56px', fontSize: '1.05rem' }, onClick: async () => { const p = await ctx.takePhoto({ kind: 'accident', car: c?.id || '', note: 'Accident' }); if (p) { box.close(); accidentSheet(c); } } }, ic('camera', `Take photos${shots.length ? ` (${shots.length} today)` : ''}`)),
     h('div', { class: 'tiny dim', style: { margin: '4px 0 10px' } }, 'Saved on this phone at once, then to your Drive (Car - Vehicular › photos › accident). Both cars from all sides, the plates, the damage, the road.'),
     shots.length ? h('div', { class: 'wallet', style: { marginBottom: '10px' } }, shots.map(p => thumb(p))) : null,
     c ? h('div', { class: 'card', style: { boxShadow: 'none' } }, h('div', { class: 'tiny dim', style: { marginBottom: '6px' } }, 'Read these out when asked'), h('div', { class: 'read-out' },
@@ -204,7 +204,7 @@ export function driverSheet() {
   const d = L.driverOf(S());
   const lic = h('input', { type: 'date', value: d.licence }), iss = h('input', { type: 'date', value: d.issued }), ty = h('select', {}, ['Private', 'Public', 'Motorcycle', 'Heavy', 'Temporary'].map(x => h('option', { selected: d.type === x }, x)));
   const bl = h('select', {}, ['', 'O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'].map(x => h('option', { value: x, selected: d.blood === x }, x || '—'))), ice = h('input', { value: d.ice, maxlength: 40, placeholder: 'e.g. Brother 05x xxx xxxx' });
-  const box = sheet([h('h2', {}, '🪪 Your licence'), h('div', { class: 'grid2' }, field('Expires', lic), field('Issued', iss)), field('Type', ty),
+  const box = sheet([h('h2', {}, ic('id', 'Your licence')), h('div', { class: 'grid2' }, field('Expires', lic), field('Issued', iss)), field('Type', ty),
     h('div', { class: 'grid2' }, field('Blood type (optional)', bl), field('Emergency contact (optional)', ice)),
     h('div', { class: 'tiny dim' }, 'Blood type and the emergency contact only show on the accident card. Renew the licence in Absher.'),
     foot(h('button', { class: 'btn primary grow', onClick: () => { const before = S(); ctx.update(st => L.setDriver(st, { licence: lic.value, issued: iss.value, type: ty.value, blood: bl.value, ice: ice.value })); box.close(); ctx.render(); undoToast('Saved', before); } }, 'Save'), cancel(() => box))]);
@@ -221,7 +221,7 @@ export function renewSheet(c, id) {
     box.close(); ctx.render(); undoToast(`${r.label.replace(/ \(.*\)$/, '')} until ${dmy(d.value)}`, before); } });
   const paint = () => { err.textContent = ''; btn.textContent = d.value ? `Save: until ${dmy(d.value)}` : 'Save'; chips.replaceChildren(...terms.map(y => h('button', { class: `chip ${d.value === after(y) ? 'sel' : ''}`, 'aria-pressed': String(d.value === after(y)), onClick: () => { d.value = after(y); paint(); } }, `${y} year${y === 1 ? '' : 's'}`))); };
   d.addEventListener('change', paint); paint();
-  const box = sheet([h('h2', {}, `${r.icon} ${r.label} renewed`), h('div', { class: 'small muted', style: { margin: '0 0 10px' } }, `The old one ${old < t ? 'ended' : 'ends'} ${dmy(old)}. Check the new date against the paper.`), terms.length > 1 ? field('For how long?', chips) : null, field('Runs until', d),
+  const box = sheet([h('h2', {}, ic(r.icon, `${r.label} renewed`)), h('div', { class: 'small muted', style: { margin: '0 0 10px' } }, `The old one ${old < t ? 'ended' : 'ends'} ${dmy(old)}. Check the new date against the paper.`), terms.length > 1 ? field('For how long?', chips) : null, field('Runs until', d),
     id === 'insurance' && c.ins?.policy ? h('div', { class: 'tiny dim' }, 'The policy number is a new one too: read the new PDF when you have it.') : null, err, foot(btn, cancel(() => box))]);
 }
 /** Insurance: typed, or read from the policy PDF / pasted text. With no car yet, the policy starts one (make, model, year, plate, VIN). */
@@ -246,8 +246,8 @@ export function insSheet(c) {
     file.value = '';
   });
   paste.addEventListener('input', () => { if (paste.value.trim().length > 40) apply(PO.parsePolicy(paste.value)); });
-  const box = sheet([h('h2', {}, c ? `🛡️ ${c.name}: insurance` : '📄 Start from your policy'),
-    h('label', { class: 'btn primary', style: { width: '100%' } }, file, '📄 Read my policy PDF'), h('div', { class: 'tiny dim', style: { margin: '4px 0 8px' } }, 'Read on this phone only: the PDF isn’t uploaded or kept. Your name, ID and date of birth on it are ignored.'), paste, found,
+  const box = sheet([h('h2', {}, c ? ic('shield', `${c.name}: insurance`) : ic('page', 'Start from your policy')),
+    h('label', { class: 'btn primary', style: { width: '100%' } }, file, ic('page', 'Read my policy PDF')), h('div', { class: 'tiny dim', style: { margin: '4px 0 8px' } }, 'Read on this phone only: the PDF isn’t uploaded or kept. Your name, ID and date of birth on it are ignored.'), paste, found,
     h('datalist', { id: 'al-insurers' }, PO.INSURERS.map(([n]) => h('option', { value: n }))),
     h('div', { class: 'grid2', style: { marginTop: '10px' } }, field('Insurer', f.company), field('Cover', f.kind)), field('Policy number', f.policy), h('div', { class: 'grid2' }, field('Starts', f.start), field('Ends', f.end)),
     h('div', { class: 'grid3' }, field('Paid (SAR)', f.premium), field('Deductible', f.deductible), field('Helpline', f.phone)), field('Repairs', f.repair),
@@ -268,9 +268,9 @@ export function setupSheet(o, { onAdded } = {}) {
   const car = o?.car || {}, dr = o?.driver || null;
   if (!car.name && !dr) { onAdded?.(); toast('Nothing new to add'); return; }
   const existing = L.carList(S()).find(x => (car.vin && x.vin === car.vin) || (!car.vin && x.name === car.name));
-  const lines = [car.name && `🚗 ${car.name}${car.year ? ` ${car.year}` : ''}${car.colour ? `, ${colourName(car.colour).toLowerCase()}` : ''}`, car.plate && `🔢 Plate ${car.plate}${car.plateLatin ? ` (${car.plateLatin})` : ''}`, car.vin && `🧬 VIN ${car.vin}`,
-    car.istimara && `📄 Istimara until ${dmy(car.istimara)}`, car.fahas && `🔧 Fahas until ${dmy(car.fahas)}`, car.insurance && `🛡️ ${car.ins?.company || 'Insurance'} until ${dmy(car.insurance)}${car.ins?.kind ? ` · ${L.INS_KIND[car.ins.kind]}` : ''}`,
-    dr?.licence && `🪪 Licence until ${dmy(dr.licence)}`, car.tyre && `🛞 ${car.tyre.brand || 'Tyres'} ${car.tyre.size || ''}${car.tyre.fitted ? `, fitted ${dmy(car.tyre.fitted)}` : ''}`, car.plan && `🗓 Planned service${car.plan.date ? ` ${dmy(car.plan.date)}` : ''}: ${car.plan.items?.length || 0} items`, car.trip && `🛣️ ${car.trip.name || 'Road trip'}${car.trip.date ? ` from ${dmy(car.trip.date)}` : ''}`].filter(Boolean);
+  const lines = [car.name && ic('car', `${car.name}${car.year ? ` ${car.year}` : ''}${car.colour ? `, ${colourName(car.colour).toLowerCase()}` : ''}`), car.plate && ic('gauge', `Plate ${car.plate}${car.plateLatin ? ` (${car.plateLatin})` : ''}`), car.vin && ic('dna', `VIN ${car.vin}`),
+    car.istimara && ic('page', `Istimara until ${dmy(car.istimara)}`), car.fahas && ic('wrench', `Fahas until ${dmy(car.fahas)}`), car.insurance && ic('shield', `${car.ins?.company || 'Insurance'} until ${dmy(car.insurance)}${car.ins?.kind ? ` · ${L.INS_KIND[car.ins.kind]}` : ''}`),
+    dr?.licence && ic('id', `Licence until ${dmy(dr.licence)}`), car.tyre && ic('tyre', `${car.tyre.brand || 'Tyres'} ${car.tyre.size || ''}${car.tyre.fitted ? `, fitted ${dmy(car.tyre.fitted)}` : ''}`), car.plan && ic('calendar', `Planned service${car.plan.date ? ` ${dmy(car.plan.date)}` : ''}: ${car.plan.items?.length || 0} items`), car.trip && ic('road', `${car.trip.name || 'Road trip'}${car.trip.date ? ` from ${dmy(car.trip.date)}` : ''}`)].filter(Boolean);
   const box = sheet([h('h2', {}, car.name ? (existing ? `Update ${existing.name}?` : 'Add your car?') : 'Add this to Vehicular?'), h('ul', { class: 'small' }, lines.map(l => h('li', {}, l))),
     h('div', { class: 'tiny dim' }, existing ? 'Your care plan, readings and history stay as they are.' : 'Then say when the oil and the rest were last done to start the countdowns.'),
     foot(h('button', { class: 'btn primary grow', onClick: () => {
@@ -282,14 +282,14 @@ export function setupSheet(o, { onAdded } = {}) {
 
 // ───────────────────────── photos
 export function thumb(p, { label = true } = {}) {
-  const img = h('img', { alt: '', loading: 'lazy' }), btn = h('button', { class: 'thumb', 'aria-label': `${PH.kindOf(p.kind)[1]} ${dmy(p.date)}`, onClick: () => photoSheet(p) }, img, label ? h('span', { class: 'tl tiny' }, `${PH.kindOf(p.kind)[2]} ${dmy(p.date).slice(0, 5)}`) : null, p.file ? null : h('span', { class: 'pend' }, 'on this phone'));
-  ctx.photoUrl(p).then(u => { if (u) img.src = u; else img.replaceWith(h('span', {}, PH.kindOf(p.kind)[2])); }).catch(() => img.replaceWith(h('span', {}, PH.kindOf(p.kind)[2])));
+  const img = h('img', { alt: '', loading: 'lazy' }), btn = h('button', { class: 'thumb', 'aria-label': `${PH.kindOf(p.kind)[1]} ${dmy(p.date)}`, onClick: () => photoSheet(p) }, img, label ? h('span', { class: 'tl tiny' }, dmy(p.date).slice(0, 5)) : null, p.file ? null : h('span', { class: 'pend' }, 'on this phone'));
+  ctx.photoUrl(p).then(u => { if (u) img.src = u; else img.replaceWith(art(PH.kindOf(p.kind)[2], { size: 40 })); }).catch(() => img.replaceWith(art(PH.kindOf(p.kind)[2], { size: 40 })));
   return btn;
 }
 export function photoSheet(p) {
   const img = h('img', { class: 'photo-big', alt: `${PH.kindOf(p.kind)[1]} photo` }); ctx.photoUrl(p).then(u => { if (u) img.src = u; else img.alt = 'Not on this device yet — it is on the phone that took it until that one syncs'; }).catch(e => { img.alt = e.message; });
   const note = h('input', { value: p.note || '', maxlength: 140, placeholder: 'Note' });
-  const box = sheet([h('h2', {}, `${PH.kindOf(p.kind)[2]} ${PH.kindOf(p.kind)[1]} · ${dmy(p.date)}`), img, field('Note', note),
+  const box = sheet([h('h2', {}, ic(PH.kindOf(p.kind)[2], `${PH.kindOf(p.kind)[1]} · ${dmy(p.date)}`)), img, field('Note', note),
     h('div', { class: 'tiny dim' }, p.file ? 'Kept in your Drive: Car - Vehicular › photos.' : 'Kept on this phone; it goes to your Drive on the next sync.'),
     foot(h('button', { class: 'btn primary grow', onClick: () => { ctx.update(st => PH.savePhoto(st, { ...p, note: note.value })); box.close(); ctx.render(); } }, 'Save'), h('button', { class: 'btn danger', onClick: () => { const before = S(); ctx.update(st => PH.deletePhoto(st, p.id)); ctx.binPhoto(p); box.close(); ctx.render(); undoToast('Photo removed', before); } }, 'Remove'), cancel(() => box, 'Close'))], 'wide');
 }

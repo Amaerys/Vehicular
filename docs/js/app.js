@@ -18,7 +18,7 @@ import * as AN from './anatomy.js';
 import * as EX from './extras.js';
 import { toolboxCard, toolsSheet as toolsSheetFor } from './ui-extras.js';
 import { join as joinParts, isPart } from './cloudparts.js';
-import { initKit, currentCar } from './ui-kit.js';
+import { initKit, currentCar, art, ic } from './ui-kit.js';
 import * as SH from './ui-sheets.js';
 import { renderDash } from './ui-dash.js';
 import { renderService, serviceFilter } from './ui-service.js';
@@ -191,7 +191,7 @@ function render() {
 function crashCard(e) {
   return h('div', { class: 'card warn' }, h('div', { class: 'title' }, 'This screen hit a problem'), h('div', { class: 'small' }, 'Your data is safe. Try another tab, sync, or download a backup and tell Claude what you tapped.'),
     h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, String(e?.message || e).slice(0, 160)),
-    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, h('button', { class: 'btn sm', onClick: () => location.reload() }, 'Reload'), h('button', { class: 'btn sm', onClick: downloadBackup }, '⬇ Backup')));
+    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, h('button', { class: 'btn sm', onClick: () => location.reload() }, 'Reload'), h('button', { class: 'btn sm', onClick: downloadBackup }, ic('download', 'Backup'))));
 }
 
 // Interfaces: Clean / Paper / Arcade + text size, chosen per device (never synced); index.html applies them before first paint.
@@ -407,7 +407,7 @@ async function calendarForPlan(carId, plan, prev = null) {
   if (!plan?.date) { if (old) store.update(st => ({ ...st, cars: { ...st.cars, [carId]: { ...st.cars[carId], plan: st.cars[carId].plan ? { ...st.cars[carId].plan, eventId: '', calendarId: '' } : null, at: Date.now() } } })); return; }
   const start = fromKey(plan.date); start.setHours(9, 0, 0, 0); const end = new Date(start); end.setHours(12);
   const shop = s.workshops?.[plan.shop];
-  const ev = await G.createEvent(calId, { title: `🔧 ${c.name}: service (${plan.items.length} items)`, start, end, location: shop?.area || '', description: [`Vehicular planned service${shop ? ` at ${shop.name}` : ''}.`, '', ...plan.items.map(i => `• ${CC.ITEMS[i]?.label} — ${CC.ITEMS[i]?.ar}`), '', `${HUB.SITE_URL}?do=service`].join('\n'), tag: 'service', key: `svc-${carId}-${plan.date}`, reminders: [15 * 60, 60] });
+  const ev = await G.createEvent(calId, { title: `${c.name}: service (${plan.items.length} items)`, start, end, location: shop?.area || '', description: [`Vehicular planned service${shop ? ` at ${shop.name}` : ''}.`, '', ...plan.items.map(i => `• ${CC.ITEMS[i]?.label} — ${CC.ITEMS[i]?.ar}`), '', `${HUB.SITE_URL}?do=service`].join('\n'), tag: 'service', key: `svc-${carId}-${plan.date}`, reminders: [15 * 60, 60] });
   store.update(st => { const car = st.cars?.[carId]; if (!car?.plan) return st; return L.saveCar(st, { ...car, plan: { ...car.plan, eventId: ev.id, calendarId: calId } }); });
   toast('In your calendar', 'ok');
 }
@@ -503,21 +503,21 @@ function watchSheets() {
 function openSearch() {
   if (document.querySelector('.search')) return;
   const s = S(), c = currentCar(s), all = [];
-  if (c?.model) for (const id of CC.ITEM_ORDER) { const d = CC.ITEMS[id]; all.push({ name: `${d.icon} ${d.label}`, sub: `part · ${d.ar}`, open: () => SH.itemSheet(c, id) }); }
-  for (const code of Object.values(OBD.CODES)) all.push({ name: `🟠 ${code.code}`, sub: `code · ${code.title}`, open: () => { go('garage', 'codes'); } , code: code.code });
-  for (const x of NZ.SYMPTOMS) all.push({ name: `${x.icon} ${x.title}`, sub: `noise or feeling · ${x.ar}`, open: () => go('garage', 'noises') });
-  for (const w of GA.shopList(s)) all.push({ name: `🔧 ${w.name}`, sub: `workshop · ${w.area}`, open: () => go('garage', 'shops') });
+  if (c?.model) for (const id of CC.ITEM_ORDER) { const d = CC.ITEMS[id]; all.push({ icon: d.icon, name: d.label, sub: `part · ${d.ar}`, open: () => SH.itemSheet(c, id) }); }
+  for (const code of Object.values(OBD.CODES)) all.push({ icon: 'checkengine', name: code.code, sub: `code · ${code.title}`, open: () => { go('garage', 'codes'); } , code: code.code });
+  for (const x of NZ.SYMPTOMS) all.push({ icon: x.icon, name: x.title, sub: `noise or feeling · ${x.ar}`, open: () => go('garage', 'noises') });
+  for (const w of GA.shopList(s)) all.push({ icon: 'wrench', name: w.name, sub: `workshop · ${w.area}`, open: () => go('garage', 'shops') });
   const tOn = CZ.allOn(s);
   // codes, noises and anatomy follow the toolbox; every tool can be found (and switched on) by name
   for (let i = all.length - 1; i >= 0; i--) if ((/^code/.test(all[i].sub) && !tOn.codes) || (/^noise/.test(all[i].sub) && !tOn.noises)) all.splice(i, 1);
-  if (tOn.anatomy) for (const p of AN.PARTS) all.push({ name: `${p.icon} ${p.name}`, sub: `anatomy · ${p.ar}`, open: () => partSheet(p) });
-  for (const t of EX.TOOLS) all.push({ name: `${t[2]} ${t[1]}`, sub: `tool · ${EX.TAB_NAME[t[3]]} · ${tOn[t[0]] ? 'on' : 'off — tap to see it'} · ${t[5]}`, open: () => { if (t[3] !== 'apps') go(t[3]); toolsSheetFor(t[3]); } });
+  if (tOn.anatomy) for (const p of AN.PARTS) all.push({ icon: p.icon, name: p.name, sub: `anatomy · ${p.ar}`, open: () => partSheet(p) });
+  for (const t of EX.TOOLS) all.push({ icon: t[2], name: t[1], sub: `tool · ${EX.TAB_NAME[t[3]]} · ${tOn[t[0]] ? 'on' : 'off — tap to see it'} · ${t[5]}`, open: () => { if (t[3] !== 'apps') go(t[3]); toolsSheetFor(t[3]); } });
   let sel = 0, hits = [];
   const list = h('div', { class: 'res' });
   const paint = (q) => {
     const qq = q.trim().toLowerCase();
     hits = qq ? all.filter(x => x.name.toLowerCase().includes(qq) || x.sub.toLowerCase().includes(qq)).slice(0, 30) : all.slice(0, 10); sel = 0;
-    list.replaceChildren(...(hits.length ? hits.map((x, i) => h('button', { class: `item ${i === sel ? 'hl' : ''}`, onClick: () => { box.remove(); x.open(); } }, h('span', { class: 'im' }, h('span', { class: 'in' }, x.name), h('span', { class: 'id' }, x.sub.slice(0, 90))))) : [h('div', { class: 'empty small' }, 'Nothing found')]));
+    list.replaceChildren(...(hits.length ? hits.map((x, i) => h('button', { class: `item ${i === sel ? 'hl' : ''}`, onClick: () => { box.remove(); x.open(); } }, h('span', { class: 'ii' }, art(x.icon, { size: 26 })), h('span', { class: 'im' }, h('span', { class: 'in' }, x.name), h('span', { class: 'id' }, x.sub.slice(0, 90))))) : [h('div', { class: 'empty small' }, 'Nothing found')]));
   };
   const inp = h('input', { type: 'search', placeholder: 'Search parts, codes, noises, workshops', onInput: (e) => paint(e.target.value), onKeydown: (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { sel = Math.max(0, Math.min(hits.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); [...list.children].forEach((ch, i) => ch.classList.toggle('hl', i === sel)); e.preventDefault(); }
@@ -597,7 +597,7 @@ function cloudCard() {
       row(G.isSignedIn() ? !pend : null, 'Photos', pend ? `${pend} on this phone, going to Drive on the next sync` : G.isSignedIn() ? 'all on your Drive (photos folder)' : 'kept on this phone until you sign in'),
       row(G.isSignedIn() ? true : null, 'Backups', G.isSignedIn() ? 'one a day on Drive (the last 14), and one before every big change' : 'download one below'),
       row(true, 'Two devices at once', 'changes merge record by record; nothing is overwritten')),
-    h('div', { class: 'row wrap', style: { marginTop: '10px' } }, G.isSignedIn() ? h('button', { class: 'btn sm primary', onClick: () => refreshAll(true) }, '↻ Save & check now') : null, G.isSignedIn() ? h('button', { class: 'btn sm', onClick: backupsSheet }, '⟲ Backups') : null, h('button', { class: 'btn sm', onClick: downloadBackup }, '⬇ Download a copy')));
+    h('div', { class: 'row wrap', style: { marginTop: '10px' } }, G.isSignedIn() ? h('button', { class: 'btn sm primary', onClick: () => refreshAll(true) }, '↻ Save & check now') : null, G.isSignedIn() ? h('button', { class: 'btn sm', onClick: backupsSheet }, '⟲ Backups') : null, h('button', { class: 'btn sm', onClick: downloadBackup }, ic('download', 'Download a copy'))));
 }
 function customiseCard() {
   const c = CZ.custom(S()), set = (part, patch) => store.update(s => CZ.setCustom(s, part, patch));
@@ -631,7 +631,7 @@ function diagnosticsCard() {
     ['Sign-in', 'same window (goes to Google and back)'],
     ['Last Google error', G.stats.lastError || 'none'],
     ['Unsaved to Drive', rt.saveDirty ? 'yes — saves on the next sync' : 'no'],
-    ['This device', `${store.persistence.ok ? 'saved' : '⚠ ' + store.persistence.lastError} · ${Math.round(store.persistence.bytes / 1024)} KB${rt.storagePersisted ? ' · protected from clean-up' : ''}`],
+    ['This device', `${store.persistence.ok ? 'saved' : ic('warn', '') + store.persistence.lastError} · ${Math.round(store.persistence.bytes / 1024)} KB${rt.storagePersisted ? ' · protected from clean-up' : ''}`],
     ['Photos waiting to upload', String(pend)],
     ['Sync issues', (rt.lastProblems || []).length ? rt.lastProblems.join(' · ') : 'none'],
     ['Shifts from Opus', R.has() ? `you: ${R.meName() || 'not picked in Opus'} · to ${R.coverEnd() ? fmtDate(R.coverEnd()) : '?'}` : (rt.hub.shiftsError || 'not read yet')],
@@ -658,13 +658,13 @@ function renderMore() {
       h('button', { class: 'btn sm', onClick: async () => { store.update(x => ({ ...x, settings: { ...x.settings, clientId: cid.value.trim() } }), { remote: false }); try { await G.init(cid.value.trim()); toast('Saved', 'ok'); } catch (e) { toast(e.message, 'err'); } } }, 'Save ID'))));
   out.push(h('div', { class: 'card' }, h('div', { class: 'title' }, 'Your apps'),
     h('div', { class: 'small muted' }, 'Vehicular owns the car: care, papers, the driver, fuel, trips, workshops and quotes. It writes status.json for Citrus (the car tile, the service day and the trip on Plan, renewals as dated tasks) and reads Opus’s shifts.json for your days off. It never writes into another app’s folder.'),
-    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, h('a', { class: 'btn sm', href: `${CITRUS_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, '🍊 Open Citrus'), h('a', { class: 'btn sm', href: `${CALAMANSI_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, '🍋 Open Broom'), signed ? h('button', { class: 'btn sm', onClick: () => publish().then(() => toast('Published', 'ok')).catch(e => toast(e.message, 'err')) }, 'Publish now') : null)));
+    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, h('a', { class: 'btn sm', href: `${CITRUS_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, ic('orange', 'Open Citrus')), h('a', { class: 'btn sm', href: `${CALAMANSI_URL}?from=autolime`, target: '_blank', rel: 'noopener' }, ic('lemon', 'Open Broom')), signed ? h('button', { class: 'btn sm', onClick: () => publish().then(() => toast('Published', 'ok')).catch(e => toast(e.message, 'err')) }, 'Publish now') : null)));
   out.push(h('div', { class: 'card' }, h('div', { class: 'title' }, 'Backup and data'),
     h('div', { class: 'row wrap' },
-      h('button', { class: 'btn', onClick: downloadBackup }, '⬇ Backup'),
-      (() => { const inp = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onChange: async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch { return toast(`${f.name} is not a backup file`, 'err'); } if (MIG.looksLikeCalamansi(j)) { migrationOffered = false; offerMigration(j, f.name); return; } restoreSheet(j, { source: f.name }); } }); return h('span', {}, inp, h('button', { class: 'btn', title: 'An Vehicular backup, or a Broom backup to bring the car over', onClick: () => inp.click() }, '⬆ Restore or import')); })(),
+      h('button', { class: 'btn', onClick: downloadBackup }, ic('download', 'Backup')),
+      (() => { const inp = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onChange: async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch { return toast(`${f.name} is not a backup file`, 'err'); } if (MIG.looksLikeCalamansi(j)) { migrationOffered = false; offerMigration(j, f.name); return; } restoreSheet(j, { source: f.name }); } }); return h('span', {}, inp, h('button', { class: 'btn', title: 'An Vehicular backup, or a Broom backup to bring the car over', onClick: () => inp.click() }, ic('upload', 'Restore or import'))); })(),
       preRestore() ? h('button', { class: 'btn', onClick: undoRestore }, '↶ Undo restore') : null,
-      h('button', { class: 'btn', onClick: migrateNow }, '🍋 Bring my car over from Broom'),
+      h('button', { class: 'btn', onClick: migrateNow }, ic('lemon', 'Bring my car over from Broom')),
       h('button', { class: 'btn danger', onClick: eraseSheet }, 'Erase this device…')),
     h('div', { class: 'tiny dim', style: { marginTop: '10px' } }, `Vehicular ${VERSION} · your data lives in this browser and your own Google Drive.`)));
   out.push(diagnosticsCard());
@@ -677,7 +677,7 @@ function eraseSheet() {
   const { close } = sheet([h('h2', {}, 'Erase Vehicular on this device?'),
     h('p', { class: 'small' }, `This removes Vehicular's data from this browser only (${ownKeys().length} saved items) and the photos kept on this phone.`),
     h('p', { class: 'small muted' }, signed ? 'Your Google Drive copy is not touched: sign in again and the next sync brings everything back. Photos still waiting to upload would be lost.' : 'You are not using Google sync, so nothing else holds a copy: download a backup first.'),
-    h('div', { class: 'row wrap sh-foot' }, h('button', { class: 'btn', onClick: downloadBackup }, '⬇ Backup first'), h('button', { class: 'btn danger grow', onClick: () => { for (const k of ownKeys()) try { localStorage.removeItem(k); } catch {} try { indexedDB.deleteDatabase('autolime.photos'); indexedDB.deleteDatabase('autolime'); } catch {} close(); location.reload(); } }, 'Erase this device'), h('button', { class: 'btn ghost', onClick: () => close() }, 'Cancel'))]);
+    h('div', { class: 'row wrap sh-foot' }, h('button', { class: 'btn', onClick: downloadBackup }, ic('download', 'Backup first')), h('button', { class: 'btn danger grow', onClick: () => { for (const k of ownKeys()) try { localStorage.removeItem(k); } catch {} try { indexedDB.deleteDatabase('autolime.photos'); indexedDB.deleteDatabase('autolime'); } catch {} close(); location.reload(); } }, 'Erase this device'), h('button', { class: 'btn ghost', onClick: () => close() }, 'Cancel'))]);
 }
 
 window.__autolime = { refreshAll, checkSetup, publish, saveStateNow, pullState, store, G, R, rt, VERSION, HUB, L, CC, GA, PH };   // for the console and the tests

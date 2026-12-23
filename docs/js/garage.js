@@ -9,7 +9,7 @@ const num = (v, lo, hi, d = 0) => { const n = +String(v ?? '').replace(/[٠-٩]/
 const vals = (o) => Object.values(o || {});
 
 // ───────────────────────── workshops
-export const KINDS = [['general', 'General mechanic', '🔧'], ['oil', 'Oil change / quick service', '🛢️'], ['tyres', 'Tyres & alignment', '🛞'], ['ac', 'AC specialist', '❄️'], ['electric', 'Auto electrician', '⚡'], ['gearbox', 'Gearbox specialist', '⚙️'], ['body', 'Body & paint', '🎨'], ['parts', 'Parts shop', '📦'], ['agency', 'Agency (dealer)', '🏢']];
+export const KINDS = [['general', 'General mechanic', 'wrench'], ['oil', 'Oil change / quick service', 'oil'], ['tyres', 'Tyres & alignment', 'tyre'], ['ac', 'AC specialist', 'snow'], ['electric', 'Auto electrician', 'bolt'], ['gearbox', 'Gearbox specialist', 'gear'], ['body', 'Body & paint', 'palette'], ['parts', 'Parts shop', 'box'], ['agency', 'Agency (dealer)', 'building']];
 export function saveShop(s, w) {
   const name = txt(w.name, 50); if (!name) return s; const id = w.id || 'w' + uid();
   const map = txt(w.map, 300), phone = txt(w.phone, 20).replace(/[^\d+ ]/g, '');

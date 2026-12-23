@@ -4,7 +4,7 @@
 // record (kind, date, note, Drive id) is synced in state.json; the picture itself lives in Drive.
 import { keyOf, uid } from './util.js';
 
-export const KINDS = [['receipt', 'Receipt', '🧾'], ['sticker', 'Service sticker', '🏷️'], ['istimara', 'Istimara', '📄'], ['policy', 'Insurance policy', '🛡️'], ['licence', 'Licence', '🪪'], ['accident', 'Accident', '🚨'], ['part', 'A part / damage', '🔩'], ['odometer', 'Odometer', '🔢'], ['parking', 'Parking spot', '📍'], ['other', 'Other', '📷']];
+export const KINDS = [['receipt', 'Receipt', 'receipt'], ['sticker', 'Service sticker', 'tag'], ['istimara', 'Istimara', 'page'], ['policy', 'Insurance policy', 'shield'], ['licence', 'Licence', 'id'], ['accident', 'Accident', 'police'], ['part', 'A part / damage', 'boltnut'], ['odometer', 'Odometer', 'gauge'], ['parking', 'Parking spot', 'place'], ['other', 'Other', 'camera']];
 export const kindOf = (k) => KINDS.find(x => x[0] === k) || KINDS[KINDS.length - 1];
 export const WALLET = ['istimara', 'policy', 'licence'];
 

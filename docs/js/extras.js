@@ -7,26 +7,26 @@ import * as CC from './carcare.js';
 // ───────────────────────── the registry
 // [id, name, icon, tab, on by default, what it does]
 export const TOOLS = [
-  ['logbook', 'Logbook', '📒', 'dash', true, 'Your latest services, fill-ups and photos in one list.'],
-  ['moneyDash', 'Money on the Dash', '💰', 'dash', true, 'This month, this year and what a km really costs.'],
-  ['parked', 'Where I parked', '📍', 'dash', false, 'Save the spot (map pin, level, pillar, a photo) and find the car again.'],
-  ['smart', 'Smarter warnings', '🧠', 'dash', false, 'Fuel use jumping, the same repair twice in 3 months, a weak battery, low tyre pressure.'],
-  ['tyrelog', 'Tyre tread and pressure', '🛞', 'service', false, 'Note tread depth and cold pressures; see when the tread reaches the 1.6 mm limit.'],
-  ['battery', 'Battery checks', '🔋', 'service', false, 'Note the resting voltage; a falling trend warns you before summer.'],
-  ['warranty', 'Part warranties', '🛡️', 'service', false, 'Give any part in a service a warranty; see what is still covered.'],
-  ['receipt', 'Read the receipt', '🧾', 'service', false, 'In the service sheet, a photo of the receipt fills in parts and prices for you to check.'],
-  ['stations', 'Fuel stations', '⛽', 'fuel', false, 'Name the station at each fill-up; see where you fill and the price a litre over time.'],
-  ['commute', 'Work commute', '🏥', 'fuel', false, 'Your km to work on shift days (from Opus): km and fuel for the next 30 days.'],
-  ['insquotes', 'Insurance quotes', '📑', 'papers', false, 'Put renewal quotes side by side against what you pay now.'],
-  ['fines', 'Traffic fines', '🚦', 'papers', false, 'A monthly nudge to check Absher, and fines paid counted in your car money.'],
-  ['papercal', 'Papers in my calendar', '🗓', 'papers', false, 'Istimara, fahas, insurance and licence expiry as all-day events in Google Calendar.'],
-  ['sell', 'Sell-ready file', '🏷️', 'papers', false, 'A printable service history and a log of what the car is worth.'],
-  ['map', 'Trip map', '🗺️', 'trip', false, 'A drawn map of your legs and fuel stops that works offline.'],
-  ['stock', 'Spares at home', '📦', 'garage', false, 'Oil, filters and fluids you keep; a service uses them and low ones go to your shopping list.'],
-  ['codes', 'Engine codes', '🟠', 'garage', true, 'Engine-light codes and dashboard lights in plain words, offline.'],
-  ['noises', 'Noises', '👂', 'garage', true, 'What is that sound? A few questions, the likely causes, the Arabic for the workshop.'],
-  ['anatomy', 'Anatomy', '🔍', 'garage', true, 'Every part on a drawing, with the Arabic name, and a find-it game.'],
-  ['share', 'Tell my other apps', '🔗', 'apps', true, 'Shopping needs, the trip and car money to Citrus, Broom, Zest, Bergamot and Sudachi. Never the plate, VIN or names.'],
+  ['logbook', 'Logbook', 'journal', 'dash', true, 'Your latest services, fill-ups and photos in one list.'],
+  ['moneyDash', 'Money on the Dash', 'money', 'dash', true, 'This month, this year and what a km really costs.'],
+  ['parked', 'Where I parked', 'place', 'dash', false, 'Save the spot (map pin, level, pillar, a photo) and find the car again.'],
+  ['smart', 'Smarter warnings', 'bulb', 'dash', false, 'Fuel use jumping, the same repair twice in 3 months, a weak battery, low tyre pressure.'],
+  ['tyrelog', 'Tyre tread and pressure', 'tyre', 'service', false, 'Note tread depth and cold pressures; see when the tread reaches the 1.6 mm limit.'],
+  ['battery', 'Battery checks', 'battery', 'service', false, 'Note the resting voltage; a falling trend warns you before summer.'],
+  ['warranty', 'Part warranties', 'shield', 'service', false, 'Give any part in a service a warranty; see what is still covered.'],
+  ['receipt', 'Read the receipt', 'receipt', 'service', false, 'In the service sheet, a photo of the receipt fills in parts and prices for you to check.'],
+  ['stations', 'Fuel stations', 'fuel', 'fuel', false, 'Name the station at each fill-up; see where you fill and the price a litre over time.'],
+  ['commute', 'Work commute', 'hospital', 'fuel', false, 'Your km to work on shift days (from Opus): km and fuel for the next 30 days.'],
+  ['insquotes', 'Insurance quotes', 'page', 'papers', false, 'Put renewal quotes side by side against what you pay now.'],
+  ['fines', 'Traffic fines', 'traffic', 'papers', false, 'A monthly nudge to check Absher, and fines paid counted in your car money.'],
+  ['papercal', 'Papers in my calendar', 'calendar', 'papers', false, 'Istimara, fahas, insurance and licence expiry as all-day events in Google Calendar.'],
+  ['sell', 'Sell-ready file', 'tag', 'papers', false, 'A printable service history and a log of what the car is worth.'],
+  ['map', 'Trip map', 'map', 'trip', false, 'A drawn map of your legs and fuel stops that works offline.'],
+  ['stock', 'Spares at home', 'box', 'garage', false, 'Oil, filters and fluids you keep; a service uses them and low ones go to your shopping list.'],
+  ['codes', 'Engine codes', 'checkengine', 'garage', true, 'Engine-light codes and dashboard lights in plain words, offline.'],
+  ['noises', 'Noises', 'ear', 'garage', true, 'What is that sound? A few questions, the likely causes, the Arabic for the workshop.'],
+  ['anatomy', 'Anatomy', 'search', 'garage', true, 'Every part on a drawing, with the Arabic name, and a find-it game.'],
+  ['share', 'Tell my other apps', 'link', 'apps', true, 'Shopping needs, the trip and car money to Citrus, Broom, Zest, Bergamot and Sudachi. Never the plate, VIN or names.'],
 ];
 export const TOOL = Object.fromEntries(TOOLS.map(t => [t[0], { id: t[0], name: t[1], icon: t[2], tab: t[3], def: t[4], what: t[5] }]));
 export const TAB_NAME = { dash: 'Dash', service: 'Service', fuel: 'Fuel', papers: 'Papers', trip: 'Trip', garage: 'Garage', apps: 'Other apps' };
@@ -186,17 +186,17 @@ export function smartWarnings(c, now = new Date()) {
   const eco = CC.economy(c);
   if (eco.length >= 4) {
     const recent = eco.slice(-2), before = eco.slice(-6, -2), avg = (l) => l.reduce((t, e) => t + e.l100, 0) / l.length;
-    if (before.length >= 2) { const a = avg(recent), b = avg(before), up = (a - b) / b; if (up >= 0.15) out.push({ id: 'fuel', icon: '⛽', tone: 'soon', title: `Fuel use up ${Math.round(up * 100)} %`, text: `${r1(a)} L/100 km on the last tanks against ${r1(b)} before. Check the tyre pressures first, then the air filter and dragging brakes.` }); }
+    if (before.length >= 2) { const a = avg(recent), b = avg(before), up = (a - b) / b; if (up >= 0.15) out.push({ id: 'fuel', icon: 'fuel', tone: 'soon', title: `Fuel use up ${Math.round(up * 100)} %`, text: `${r1(a)} L/100 km on the last tanks against ${r1(b)} before. Check the tyre pressures first, then the air filter and dragging brakes.` }); }
   }
   const visits = (c.log || []).filter(v => v.items?.length).sort((a, b) => a.date.localeCompare(b.date)), seen = {};
   for (const v of visits) for (const i of v.items) {
     const def = CC.ITEMS[i]; if (!def || def.days || ['oil', 'rotate', 'balancing', 'alignment', 'wash', 'tyrePressure'].includes(i)) { seen[i] = v.date; continue; }
-    if (seen[i] && (fromKey(v.date) - fromKey(seen[i])) / 864e5 <= 92 && (startOfDay(now) - fromKey(v.date)) / 864e5 <= 365) out.push({ id: `repeat-${i}`, icon: '🔁', tone: 'soon', item: i, title: `${def.label} done twice in 3 months`, text: `On ${seen[i]} and ${v.date}. Ask the workshop why, and whether the first job is under warranty.` });
+    if (seen[i] && (fromKey(v.date) - fromKey(seen[i])) / 864e5 <= 92 && (startOfDay(now) - fromKey(v.date)) / 864e5 <= 365) out.push({ id: `repeat-${i}`, icon: 'repeat', tone: 'soon', item: i, title: `${def.label} done twice in 3 months`, text: `On ${seen[i]} and ${v.date}. Ask the workshop why, and whether the first job is under warranty.` });
     seen[i] = v.date;
   }
-  const b = batteryState(c); if (b && (b.state !== 'good' || b.falling)) out.push({ id: 'battery', icon: '🔋', tone: b.tone, title: `Battery ${b.v} V`, text: b.falling ? 'Falling over your last three checks. Have it load-tested before the heat.' : b.word + '.' });
-  const p = pressureIssues(c); if (p.length) out.push({ id: 'psi', icon: '🛞', tone: 'soon', title: 'Tyres need air', text: p.join('; ') + '.' });
-  const t = treadForecast(c, now); if (t && t.state !== 'ok') out.push({ id: 'tread', icon: '🛞', tone: t.state, title: `Tread ${t.mm} mm`, text: t.mm <= TREAD_LEGAL ? 'At the legal limit: change the tyres.' : 'Plan new tyres soon (legal limit 1.6 mm; under 3 mm they grip badly in rain).' });
+  const b = batteryState(c); if (b && (b.state !== 'good' || b.falling)) out.push({ id: 'battery', icon: 'battery', tone: b.tone, title: `Battery ${b.v} V`, text: b.falling ? 'Falling over your last three checks. Have it load-tested before the heat.' : b.word + '.' });
+  const p = pressureIssues(c); if (p.length) out.push({ id: 'psi', icon: 'tyre', tone: 'soon', title: 'Tyres need air', text: p.join('; ') + '.' });
+  const t = treadForecast(c, now); if (t && t.state !== 'ok') out.push({ id: 'tread', icon: 'tyre', tone: t.state, title: `Tread ${t.mm} mm`, text: t.mm <= TREAD_LEGAL ? 'At the legal limit: change the tyres.' : 'Plan new tyres soon (legal limit 1.6 mm; under 3 mm they grip badly in rain).' });
   return out;
 }
 
@@ -216,8 +216,8 @@ export function lifetime(c) {
 /** All-day events for the papers that have a date: what the calendar should hold. */
 export function paperEvents(c, driverLicence, papers) {
   const ev = [];
-  for (const [k, label, icon] of papers) if (isKey(c[k])) ev.push({ title: `${icon} ${c.name}: ${label.replace(/ \(.*\)$/, '')} expires`, date: c[k], key: `paper-${c.id}-${k}` });
-  if (isKey(driverLicence)) ev.push({ title: '🪪 Driving licence expires', date: driverLicence, key: 'paper-licence' });
+  for (const [k, label, icon] of papers) if (isKey(c[k])) ev.push({ title: `${c.name}: ${label.replace(/ \(.*\)$/, '')} expires`, date: c[k], key: `paper-${c.id}-${k}` });
+  if (isKey(driverLicence)) ev.push({ title: 'Driving licence expires', date: driverLicence, key: 'paper-licence' });
   return ev;
 }
 

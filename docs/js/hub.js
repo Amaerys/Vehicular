@@ -59,14 +59,14 @@ export function buildStatus(s, now = new Date()) {
   const t = keyOf(now), cars = L.carList(s), car = cars.find(c => c.model) || cars[0] || null;
   const base = SITE_URL, alerts = L.carAlerts(s, now);
   const actions = [
-    { id: 'car', label: 'The car', url: `${base}?do=dash`, icon: '🚗' },
-    { id: 'service', label: 'Service', url: `${base}?do=service`, icon: '🔧', minutes: 2 },
-    { id: 'papers', label: 'Papers', url: `${base}?do=papers`, icon: '📄', minutes: 2 },
-    { id: 'trip', label: 'Road trip', url: `${base}?do=trip`, icon: '🛣️', minutes: 3 },
-    { id: 'fuel', label: 'Log fuel', url: `${base}?do=fill`, icon: '⛽', minutes: 1 },
-    { id: 'accident', label: 'Accident card', url: `${base}?do=accident`, icon: '🚨' },
+    { id: 'car', label: 'The car', url: `${base}?do=dash`, icon: 'car' },
+    { id: 'service', label: 'Service', url: `${base}?do=service`, icon: 'wrench', minutes: 2 },
+    { id: 'papers', label: 'Papers', url: `${base}?do=papers`, icon: 'page', minutes: 2 },
+    { id: 'trip', label: 'Road trip', url: `${base}?do=trip`, icon: 'road', minutes: 3 },
+    { id: 'fuel', label: 'Log fuel', url: `${base}?do=fill`, icon: 'fuel', minutes: 1 },
+    { id: 'accident', label: 'Accident card', url: `${base}?do=accident`, icon: 'police' },
   ];
-  const head = { app: 'autolime', title: 'Vehicular', icon: '🚗', color: '#f5b931', url: base, contract: CONTRACT, updatedAt: now.toISOString(), drive: { byTag: true } };
+  const head = { app: 'autolime', title: 'Vehicular', icon: 'car', color: '#f5b931', url: base, contract: CONTRACT, updatedAt: now.toISOString(), drive: { byTag: true } };
   if (!car) return { ...head, summary: 'No car yet', today: { date: t, done: true }, next: null, asks: [], metrics: [], pending: [], inbox: [], dates: buildDates(s, now), actions, extra: {} };
 
   const items = car.model ? CC.plan(car, now) : [], hp = CC.health(items), urgent = items.filter(x => CC.isLate(x) || (x.state === 'soon' && !x.def.light)), asked = CI.questions(car, now), ask = asked.find(q => q.kind !== 'km');
@@ -121,7 +121,7 @@ export function buildStatus(s, now = new Date()) {
   if (hp.pct !== null) metrics.push({ key: 'health', label: 'Car health', value: hp.pct, goal: 100, unit: '%', date: t });
   if (urgent.length) metrics.push({ key: 'due', label: 'Care items due', value: urgent.length, goal: 0, unit: 'items', date: t });
 
-  const next = ask ? { title: ask.kind === 'service' ? '🔧 Did the service day happen?' : '🛣️ How was the trip?', minutes: 1 } : first ? { title: `🔧 ${CC.shortDue(first)}`, minutes: 30 } : nextPaper && nextPaper.days <= 30 ? { title: `📄 ${nextPaper.label} ${nextPaper.days < 0 ? 'expired' : `in ${nextPaper.days} d`}`, minutes: 20 } : null;
+  const next = ask ? { title: ask.kind === 'service' ? 'Did the service day happen?' : 'How was the trip?', minutes: 1 } : first ? { title: `${CC.shortDue(first)}`, minutes: 30 } : nextPaper && nextPaper.days <= 30 ? { title: `${nextPaper.label} ${nextPaper.days < 0 ? 'expired' : `in ${nextPaper.days} d`}`, minutes: 20 } : null;
   return {
     ...head,
     summary: bits.slice(0, 3).join(' · ').slice(0, 140),

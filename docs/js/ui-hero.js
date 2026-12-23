@@ -43,7 +43,7 @@ export function kmSheet(c) {
   const inp = h('input', { type: 'text', inputmode: 'numeric', maxlength: 9, class: 'ck-km', placeholder: odo.km ? String(Math.round(odo.km)) : '312 000', 'aria-label': `Odometer for ${c.name}` });
   const day = h('input', { type: 'date', value: keyOf(now), max: keyOf(now), 'aria-label': 'Read on' });
   const save = () => { const before = S(); saveReading(c, inp.value, day.value || keyOf(now)); if (S() !== before) close(); }; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
-  const { close } = ctx.sheet([h('h2', {}, 'Kilometres on the dash'), h('div', { class: 'small muted' }, odo.km ? `Last typed: ${kmT(odo.last || odo.km)}${odo.at ? ` on ${dmy(odo.at)}` : ''}.${kpd ? ` You drive about ${kpd} km a day.` : ' A second reading a week later gives your km a day.'}` : 'One number, and every part counts down by km too.'),
+  const { close } = ctx.sheet([h('h2', {}, 'Kilometres on the dash'), h('div', { class: 'small muted' }, odo.km ? `Last typed: ${kmT(odo.last || odo.km)}${odo.at ? ` on ${dmy(odo.at)}` : ''}.${kpd ? ` You drive about ${Math.round(kpd)} km a day.` : ' A second reading a week later gives your km a day.'}` : 'One number, and every part counts down by km too.'),
     h('div', { class: 'ck-row km', style: { marginTop: '12px' } }, inp, h('button', { class: 'btn primary ck-btn', onClick: save }, 'Save')), h('div', { class: 'field', style: { marginTop: '10px' } }, h('label', {}, 'Read on'), day),
     h('button', { class: 'btn', style: { width: '100%', marginTop: '10px' }, onClick: async () => { if (await ctx.takePhoto({ kind: 'odometer', car: c.id, note: 'Odometer' })) { close(); ctx.render(); } } }, art('camera'), 'Photo of the dash')]);
   setTimeout(() => inp.focus(), 60);
@@ -59,15 +59,23 @@ export function hero(c, items, now) {
   const pic = h('div', { class: 'stage-pic' }), foot = h('div', { class: 'stage-foot' }), label = h('div', { class: 'xlabel' });
   const paint = colourOf(c.colour)?.[1] || (c.model === 'camry-2016' ? '#8ec5f2' : '#c7cbd1'), dust = !wash ? 0 : wash.state === 'unknown' ? 0 : Math.max(0, Math.min(1, (wash.used - .45) / .6));
   const draw = (cls = '') => {
-    pic.innerHTML = stage({ now, scene: scene(), base: paint, dust, sky: a.sky, inside: mem.inside ? partState : null, uid: 'dash' }); pic.className = `stage-pic ${cls}`;
+    pic.innerHTML = stage({ now, scene: scene(), base: paint, dust, sky: a.sky, inside: mem.inside ? partState : null, uid: 'dash' }); pic.className = `stage-pic ${cls}`; view = [0, 0, 400, 264];
     const parts = INSIDE.filter(([, ids]) => ids.some(i => by[i])); if (mem.inside && !parts.some(x => x[0] === mem.part)) mem.part = [...parts].sort((x, y) => RANK[partState(y[0], y[1])] - RANK[partState(x[0], x[1])])[0]?.[0] || '';
     box.classList.toggle('inside', mem.inside); foot.replaceChildren(...(mem.inside ? [h('button', { class: 'st-b', 'aria-label': 'Close the look inside', onClick: () => { mem.inside = false; draw('swap'); } }, 'Close it up')] : [h('button', { class: 'st-b place', 'aria-label': `${sceneName(scene())}. Another place`, title: 'Another place', onClick: () => next(1) }, art('pin'), sceneName(scene())), h('button', { class: 'st-b look', onClick: () => { mem.inside = true; draw('swap'); } }, art('search'), 'Look inside')]));
     if (mem.inside) pick(mem.part, parts); label.hidden = !mem.inside; tipBox.hidden = mem.inside || !tipBox.dataset.has;
+  };
+  // the X-ray's camera: it glides to the part you picked
+  let view = [0, 0, 400, 264], ride = 0; const still = () => !z.look.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const camera = ([px, py]) => {
+    const svg = pic.firstElementChild; if (!svg) return; const w = 236, hg = w * .66, to = [Math.max(6, Math.min(394 - w, 20 + px * .9 - w / 2)), Math.max(40, Math.min(250 - hg, 95 + py * .9 - hg * .6)), w, hg], from = view; cancelAnimationFrame(ride);
+    const put = (v) => { view = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' ')); }; if (still() || typeof requestAnimationFrame !== 'function') return put(to);
+    let t0 = 0; const step = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 620), e = 1 - (1 - k) ** 3; put(from.map((n, i) => n + (to[i] - n) * e)); if (k < 1) ride = requestAnimationFrame(step); }; ride = requestAnimationFrame(step);
   };
   const next = (d) => { mem.scene = SCENE_IDS[(SCENE_IDS.indexOf(scene()) + d + SCENE_IDS.length) % SCENE_IDS.length]; draw('swap'); };
   const pick = (id, parts = INSIDE.filter(([, ids]) => ids.some(i => by[i]))) => {
     const i = Math.max(0, parts.findIndex(x => x[0] === id)), part = parts[i]; if (!part) return; mem.part = part[0];
     for (const g of pic.querySelectorAll('.xp')) g.classList.toggle('sel', g.dataset.part === part[0]);
+    camera(part[3]);
     const sts = part[1].map(x => by[x]).filter(Boolean).sort((x, y) => RANK[calm(y)] - RANK[calm(x)]), go = (d) => pick(parts[(i + d + parts.length) % parts.length][0], parts);
     label.replaceChildren(h('button', { class: 'xl-n', 'aria-label': 'Part before', onClick: () => go(-1) }, '‹'), h('div', { class: 'xl-m', 'aria-live': 'polite' }, h('b', {}, part[2]), h('div', { class: 'xl-i' }, sts.slice(0, 4).map(st => h('button', { class: `xl-c ${calm(st)}`, onClick: () => itemSheet(c, st.id) }, h('i'), h('span', {}, st.def.label), h('small', {}, st.state === 'unknown' ? 'no date yet' : CC.dueText(st, dmy)))))), h('button', { class: 'xl-n', 'aria-label': 'Next part', onClick: () => go(1) }, '›'));
   };
