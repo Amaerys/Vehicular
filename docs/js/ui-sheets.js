@@ -9,6 +9,7 @@ import * as AN from './anatomy.js';
 import * as GA from './garage.js';
 import * as PH from './photos.js';
 import * as EX from './extras.js';
+import * as PA from './papers.js';
 import * as CZ from './custom.js';
 import { receiptButton } from './ui-extras.js';
 import { ctx, S, field, dmy, kmT, sar, putCar, undoToast, tel, plateParts, colourName, careRow, tag } from './ui-kit.js';
@@ -88,18 +89,23 @@ export function visitSheet(c, pre = null) {
 // ───────────────────────── fuel
 export function fuelSheet(c, { paid = '' } = {}) {
   const now = new Date(), odo = CC.odoNow(c, now), lastPrice = (c.fuel || []).filter(f => f.cost && f.litres).slice(-1)[0];
-  const d = h('input', { type: 'date', value: keyOf(now), max: keyOf(now) }), l = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'litres', class: 'big', 'aria-label': 'Litres' }), sr = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', class: 'big', value: paid || null, 'aria-label': 'Paid (SAR)' }), k = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: odo.km ? `≈ ${Math.round(odo.km)}` : 'km', 'aria-label': 'Odometer (km)' });
+  const d = h('input', { type: 'date', value: keyOf(now), max: keyOf(now) }), l = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'litres', class: 'big', 'aria-label': 'Litres', enterkeyhint: 'next' }), sr = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', class: 'big', value: paid || null, 'aria-label': 'Paid (SAR)', enterkeyhint: 'next' }), k = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: odo.km ? `≈ ${Math.round(odo.km)}` : 'km', 'aria-label': 'Odometer (km)', enterkeyhint: 'done' });
   const per = h('div', { class: 'tiny dim' });
-  const upd = () => { const a = +l.value, b = +sr.value; per.textContent = a && b ? `${(b / a).toFixed(2)} SAR a litre` : lastPrice ? `Last time ${(lastPrice.cost / lastPrice.litres).toFixed(2)} SAR a litre` : ''; };
+  const price = lastPrice ? lastPrice.cost / lastPrice.litres : 0, litresOf = () => +l.value || (price && +sr.value ? Math.round(+sr.value / price * 100) / 100 : 0);   // petrol has one price here: either number gives the other
+  const upd = () => { l.placeholder = !l.value && litresOf() ? `≈ ${litresOf()}` : 'litres'; const a = +l.value, b = +sr.value; per.textContent = a && b ? `${(b / a).toFixed(2)} SAR a litre` : lastPrice ? `Last time ${(lastPrice.cost / lastPrice.litres).toFixed(2)} SAR a litre` : ''; };
   l.addEventListener('input', () => { if (!sr.value && lastPrice && +l.value) sr.placeholder = `≈ ${Math.round(+l.value * lastPrice.cost / lastPrice.litres)}`; upd(); }); sr.addEventListener('input', upd); upd();
   const stOn = CZ.on(S(), 'stations'), known = stOn ? EX.stations(c).map(x => x.name) : [], dl = 'st-' + Date.now().toString(36);
   const stn = stOn ? h('input', { maxlength: 40, list: dl, placeholder: 'station (optional)', value: (c.fuel || []).filter(f => f.station).slice(-1)[0]?.station || '', 'aria-label': 'Station' }) : null;
   const full = h('input', { type: 'checkbox', checked: true }), trip = c.trip && !c.trip.closed && c.trip.date && c.trip.date <= keyOf(now) && (!c.trip.end || c.trip.end >= keyOf(now)) ? h('input', { type: 'checkbox', checked: true }) : null, err = h('div', { class: 'err', role: 'alert' });
   const box = sheet([h('h2', {}, '⛽ Fill-up'), h('div', { class: 'grid2' }, field('Litres', l), field('Paid (SAR)', sr)), per, h('div', { class: 'grid2', style: { marginTop: '8px' } }, field('Odometer (km)', k), field('Date', d)), stn ? field('Station', stn, h('datalist', { id: dl }, known.map(n => h('option', { value: n })))) : null, h('label', { class: 'row small' }, full, ' Filled to full (needed for L/100 km)'), trip ? h('label', { class: 'row small' }, trip, ` Count it in the trip “${c.trip.name || 'road trip'}”`) : null, err,
     h('div', { class: 'tiny dim' }, 'Fill to full twice with the odometer and Vehicular works out your consumption and cost per km.'),
-    foot(h('button', { class: 'btn primary grow', onClick: () => { if (!(+l.value > 0)) { err.textContent = 'How many litres?'; return; } const before = S(); let car = CC.addFuel(c, { date: d.value, litres: l.value, cost: sr.value || (lastPrice ? Math.round(+l.value * lastPrice.cost / lastPrice.litres * 100) / 100 : 0), km: k.value, full: full.checked, station: stn?.value || '' });
-      if (trip?.checked) car = { ...car, trip: { ...car.trip, log: [...(car.trip.log || []), { date: d.value, kind: 'fuel', sar: +sr.value || 0, litres: +l.value, note: '', at: Date.now() }] } };
-      putCar(car); box.close(); ctx.render(); undoToast('Fill-up saved', before); } }, 'Save'), cancel(() => box))]);
+    foot(h('button', { class: 'btn primary grow', onClick: () => save() }, 'Save'), cancel(() => box))]);
+  const save = () => { const litres = litresOf(); if (!(litres > 0)) { err.textContent = 'How many litres?'; l.focus(); return; } const before = S(); let car = CC.addFuel(c, { date: d.value, litres, cost: sr.value || (lastPrice ? Math.round(+l.value * lastPrice.cost / lastPrice.litres * 100) / 100 : 0), km: k.value, full: full.checked, station: stn?.value || '' });
+      if (trip?.checked) car = { ...car, trip: { ...car.trip, log: [...(car.trip.log || []), { date: d.value, kind: 'fuel', sar: +sr.value || 0, litres, note: '', at: Date.now() }] } };
+      putCar(car); box.close(); ctx.render(); undoToast(+l.value ? 'Fill-up saved' : `Fill-up saved · about ${litres} L`, before); };
+  // at the pump: the keyboard is up at once, and its own key walks litres → paid → odometer → saved
+  const walk = [l, sr, k]; walk.forEach((x, i) => x.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const n = walk[i + 1]; n ? n.focus() : save(); }));
+  l.focus({ preventScroll: true });
 }
 
 // ───────────────────────── the car
@@ -202,6 +208,21 @@ export function driverSheet() {
     h('div', { class: 'grid2' }, field('Blood type (optional)', bl), field('Emergency contact (optional)', ice)),
     h('div', { class: 'tiny dim' }, 'Blood type and the emergency contact only show on the accident card. Renew the licence in Absher.'),
     foot(h('button', { class: 'btn primary grow', onClick: () => { const before = S(); ctx.update(st => L.setDriver(st, { licence: lic.value, issued: iss.value, type: ty.value, blood: bl.value, ice: ice.value })); box.close(); ctx.render(); undoToast('Saved', before); } }, 'Save'), cancel(() => box))]);
+}
+/** "Renewed ✓": the new end date in one tap. The fahas and the insurance run a year, so that is filled in; the istimara and the licence come
+ *  in several lengths, so you pick one. */
+const TERMS = { fahas: [1], insurance: [1], istimara: [1, 2, 3], licence: [2, 5, 10] };
+export function renewSheet(c, id) {
+  const r = PA.RENEW[id], now = new Date(), t = keyOf(now), old = id === 'licence' ? L.driverOf(S()).licence : c[id], from = L.daysUntil(old, now) < -30 ? t : old;   // lapsed for a month: counted from today
+  const terms = TERMS[id], after = (y) => L.addMonths(from, y * 12), d = h('input', { type: 'date', value: terms.length === 1 ? after(terms[0]) : '', min: t, 'aria-label': 'New end date' }), err = h('div', { class: 'err', role: 'alert' });
+  const chips = h('div', { class: 'chips' }), btn = h('button', { class: 'btn primary grow', onClick: () => {
+    if (!d.value || d.value <= old) { err.textContent = d.value ? `The old one already runs until ${dmy(old)}` : 'Until when?'; return; }
+    const before = S(); if (id === 'licence') ctx.update(s => L.setDriver(s, { licence: d.value })); else putCar({ ...c, [id]: d.value, ...(id === 'insurance' && c.ins?.start ? { ins: { ...c.ins, start: from } } : {}) });
+    box.close(); ctx.render(); undoToast(`${r.label.replace(/ \(.*\)$/, '')} until ${dmy(d.value)}`, before); } });
+  const paint = () => { err.textContent = ''; btn.textContent = d.value ? `Save: until ${dmy(d.value)}` : 'Save'; chips.replaceChildren(...terms.map(y => h('button', { class: `chip ${d.value === after(y) ? 'sel' : ''}`, 'aria-pressed': String(d.value === after(y)), onClick: () => { d.value = after(y); paint(); } }, `${y} year${y === 1 ? '' : 's'}`))); };
+  d.addEventListener('change', paint); paint();
+  const box = sheet([h('h2', {}, `${r.icon} ${r.label} renewed`), h('div', { class: 'small muted', style: { margin: '0 0 10px' } }, `The old one ${old < t ? 'ended' : 'ends'} ${dmy(old)}. Check the new date against the paper.`), terms.length > 1 ? field('For how long?', chips) : null, field('Runs until', d),
+    id === 'insurance' && c.ins?.policy ? h('div', { class: 'tiny dim' }, 'The policy number is a new one too: read the new PDF when you have it.') : null, err, foot(btn, cancel(() => box))]);
 }
 /** Insurance: typed, or read from the policy PDF / pasted text. With no car yet, the policy starts one (make, model, year, plate, VIN). */
 export function insSheet(c) {

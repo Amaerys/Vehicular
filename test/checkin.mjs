@@ -55,7 +55,7 @@ await p.click('.ck-btn:has-text("Didn’t go")'); await sleep(200); check(!(awai
 await p.fill('.ck-km', '312 450'); await p.click('.ck-row.km .btn'); await sleep(300); car = await state();
 check(car.odo === 312450 && !(await p.locator('.checkin').count()), 'the odometer is one number and a tap, then the card is gone');
 await p.fill('.odo-in input', '31300'); await p.click('.odo-in button'); await sleep(200); check((await state()).odo === 31300, 'a same-day reading corrects the one before');
-const small44 = await p.evaluate(() => [...document.querySelectorAll('.topbar button')].filter(b => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map(b => b.id)); check(!small44.length, `top-bar buttons are thumb size ${small44}`);
+const small44 = await p.evaluate(() => [...document.querySelectorAll('.topbar button')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map(b => b.id)); check(!small44.length, `top-bar buttons are thumb size ${small44}`);
 check(!errors.length, `no page errors ${errors.join(' | ')}`);
 await browser.close(); server.close();
 console.log(bad() ? `FAILED: ${bad()}` : 'all good'); process.exit(bad() ? 1 : 0);

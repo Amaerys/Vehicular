@@ -11,7 +11,7 @@ Your car, looked after. The car app of the citrus family: a PWA with no build st
 - **Trip** — legs with km, hours and fuel stops, what falls due on the way, shifts you need leave for, the checklist, a morning check on the road and the trip's money.
 - **Garage** — workshops and quotes side by side, engine-light codes in plain words, "what is that noise?" guided checks, and the anatomy with a Find-it game.
 
-Tests: `bash test/all.sh` (the page walks need Playwright). Before every push: raise `VERSION` in `docs/js/app.js`, then `sh scripts-bump.sh`, or devices keep the old files.
+Tests: `bash test/all.sh` (the page walks need Playwright). Before every push: raise `VERSION` in `docs/js/app.js`, then `sh scripts-bump.sh`, or devices keep the old files. How it works and how to repair it: `CLAUDE.md`.
 
 The internal ids stay `autolime` (storage keys, Drive tag, status file), so no data is lost.
 

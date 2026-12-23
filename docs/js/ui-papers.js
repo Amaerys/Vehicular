@@ -9,7 +9,7 @@ import * as PO from './policy.js';
 import * as PA from './papers.js';
 import * as PH from './photos.js';
 import { ctx, S, dmy, sar, putCar, currentCar, carChips, viewHead, stat, tag, copyBtn, colourOf, tel } from './ui-kit.js';
-import { carSheet, insSheet, driverSheet, accidentSheet, thumb } from './ui-sheets.js';
+import { carSheet, insSheet, driverSheet, accidentSheet, renewSheet, thumb } from './ui-sheets.js';
 
 export function renderPapers() {
   const s = S(), now = new Date(), c = currentCar(s);
@@ -31,9 +31,9 @@ function renewCard(c, r, open) {
   const first = L.carList(S())[0], owner = r.id === 'licence' ? first : c;
   if (!(r.id in renewOpen)) renewOpen[r.id] = open;
   return h('details', { class: `card ${r.days < 0 ? 'bad' : 'warn'}`, open: renewOpen[r.id], onToggle: (e) => { renewOpen[r.id] = e.currentTarget.open; } }, h('summary', { class: 'card-h', style: { listStyle: 'none', cursor: 'pointer', marginBottom: 0 } }, h('span', { class: 'ic' }, r.icon), h('div', { class: 'grow' }, h('div', { class: 'title', style: { margin: 0 } }, `Renew: ${r.label.replace(/ \(.*\)$/, '')}`), h('div', { class: 'tiny dim' }, `${r.days < 0 ? `expired ${-r.days} days ago` : `${r.days} days left`} · ${r.where}`)), tag(r.done === r.total ? 'ok' : 'soon', `${r.done}/${r.total}`)),
+    h('div', { class: 'row wrap', style: { marginTop: '10px' } }, h('button', { class: 'btn primary', onClick: () => renewSheet(owner, r.id) }, 'Renewed ✓'), r.id === 'insurance' ? h('button', { class: 'btn', onClick: () => insSheet(c) }, '📄 Read the new policy') : null),
     h('div', { class: 'steps', style: { marginTop: '10px' } }, r.steps.map(([id, en, ar]) => { const on = r.ticks.includes(id); return h('button', { class: `check ${on ? 'on' : ''}`, 'aria-pressed': String(on), onClick: () => { putCar(PA.tick(owner, r.id, r.date, id)); ctx.render(); } }, h('span', { class: 'box' }, on ? '✓' : ''), h('span', { class: 'grow' }, h('span', { class: 'ct small' }, en), h('span', { class: 'car', lang: 'ar' }, ar))); })),
-    r.id === 'insurance' && c.ins?.perks?.some(p => /loyal/i.test(p)) ? h('div', { class: 'note' }, '💎 Your policy mentions a loyalty discount for renewing before it ends.') : null,
-    h('div', { class: 'row wrap', style: { marginTop: '8px' } }, r.id === 'insurance' ? h('button', { class: 'btn sm', onClick: () => insSheet(c) }, '📄 Read the new policy') : r.id === 'licence' ? h('button', { class: 'btn sm', onClick: driverSheet }, 'New expiry date') : h('button', { class: 'btn sm', onClick: () => carSheet(c) }, 'New date')));
+    r.id === 'insurance' && c.ins?.perks?.some(p => /loyal/i.test(p)) ? h('div', { class: 'note' }, '💎 Your policy mentions a loyalty discount for renewing before it ends.') : null);
 }
 const renewOpen = {};
 const perkIcon = (p) => /tow/i.test(p) ? '🛻' : /battery/i.test(p) ? '🔋' : /fuel/i.test(p) ? '⛽' : /tyre/i.test(p) ? '🛞' : /taxi/i.test(p) ? '🚕' : /loyal/i.test(p) ? '💎' : /claim/i.test(p) ? '⭐' : '✓';

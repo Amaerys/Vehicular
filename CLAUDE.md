@@ -1,19 +1,66 @@
-# Vehicular (was Autolime) — notes for Claude
+# Vehicular (was Autolime): repair guide
 
-- Renamed Autolime → **Vehicular** on 26/11/2026 (display name only). The family's other renames show on screen too: Mandarin → **Opus**, Calamansi → **Broom** (their ids and Drive tags stay `mandarin`, `calamansi`). Internal ids stay `autolime`: the Drive tag `citrusApp=autolime`, status.json `app: autolime`, localStorage/IndexedDB keys. New Drive folders are named "Car - Vehicular"; old ones are found by tag.
+## 1. What it is
+The owner's car app: parts due by km or date with the Arabic workshop words, visits and quotes, papers and renewals, fuel and money, road trips, engine codes, noises, and an accident card. Live at https://vehicular.citrusgrove.dev/ (repo Amaerys/Vehicular). Split out of Broom's car tab on 25/11/2026, renamed on 26/11/2026. The old id `autolime` stays in the storage keys, the Drive tag and `status.json` (`app: autolime`), because the owner's data is found by it. In the code Mandarin = Opus, Calamansi = Broom, Sudachi = MyLibrary, Orange = SinSet.
 
-- The owner's car app (the citrus family). Split out of Calamansi's Car tab on 25/11/2026 (handoff: project doc `claude/autolime-handoff.md`; owner facts: `claude/owner-profile.md`). Plain English in the UI, dates dd/mm/yyyy, metric, SAR; Arabic workshop words beside every part.
-- Vanilla ES-module PWA, no build step. **Live at https://vehicular.citrusgrove.dev/**: the Cloudflare Worker `vehicular` serves `docs/` (`wrangler.jsonc`), and every push to main of Amaerys/Vehicular deploys it. `docs/_headers` sets the cache and security headers; Cloudflare redirects /index.html to /, so the manifest and the service worker use `./` only (`test/pages.mjs` checks it).
-- One data owner per kind: cars (identity, papers, insurance, care, odometer, fuel, visits with part prices, plan, trips, tyres, renewals), the driver (`settings.driver`), workshops, quotes and photo records → Autolime. Shifts → Mandarin (read `shifts.json`, tag `mandarin`, for days off and trip leave). Never write into another app's Drive folder.
-- Drive: folders by tag (`appProperties.citrusApp`), never by path (`google.js appFolder`). Autolime's own folder is made once inside the area tagged `citrusArea=life` as "Car - Autolime" and tagged at once; Citrus may move/rename it. It holds `state.json` + `records-0…7.json`, `status.json` (HUB.md contract v2, `drive.byTag`), `backups/`, `setup.json` (proposals from Claude, applied only on tap) and `photos/<kind>/`.
-- Cloud: the family cloud model (project doc `claude/cloud-model.md`, from Sudachi 1.4): IndexedDB two-slot device store + tab channel (`devstore.js`, `store.init/flushDevice`), Drive as core `state.json` + 8 parts `records-N.json` (`cloudparts.js`, fixed at 8), per-file rev/fingerprint, request deadlines, retry ladder 30 s/2/5/15 min, one syncing tab (Web Lock `autolime-drive`), mass-delete stop (any car, or ≥10 records and ≥20 %), "waiting to send" kept on the device (`autolime.drive.dirty`), Settings › Your data. `test/cloud.mjs` is the bar.
-- Photos: shrunk on the phone, kept in IndexedDB first (`photos.js`), uploaded on the next sync; only the record is in state.json.
-- The migration: once, from Calamansi's `state.json` (tag `calamansi`): cars + `settings.driver`, with a backup before and Undo. Calamansi is never written.
+## 2. Map of the code
+Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs` is a kept copy).
+- `docs/index.html` (shell, look before first paint, `interactive-widget` keeps sheets above the keyboard), `docs/css/app.css`.
+- `docs/js/app.js`: start, tabs, sheets, search, sync loop, calendar, backups, Settings, deep links (`?do=`), `VERSION`.
+- Rules without a screen: `carcare.js` (parts, intervals, due dates, fill-ups, `economy`), `car.js` (cars, papers, driver), `papers.js` (renewal steps), `money.js`, `trip.js`, `garage.js` (workshops, quotes), `checkin.js` (questions after a gap), `extras.js` (toolbox), `policy.js` with `pdftext.js` (insurance PDF), `obd.js`, `noises.js`, `anatomy.js`.
+- Screens: `ui-dash.js`, `ui-service.js`, `ui-fuel.js`, `ui-papers.js`, `ui-trip.js`, `ui-garage.js`, `ui-checkin.js`, `ui-extras.js`; `ui-sheets.js` holds every sheet (`visitSheet`, `fuelSheet`, `renewSheet`, `carSheet`, `accidentSheet`…); `ui-kit.js` the shared pieces.
+- `store.js` (state, clean-up, merge), `devstore.js` (IndexedDB, two slots), `cloudparts.js` (the split on Drive), `google.js` (sign-in and Drive), `photos.js`, `hub.js` (what Citrus reads), `migrate.js` (once, from Broom), `roster.js` (shifts from Opus).
+- `docs/sw.js`: offline copy. `tools/icons.mjs` redraws the PNG icons from `docs/icons/icon.svg`. `design/`: logo candidates.
+
+## 3. Run, test, release
+- Look at it: `cd docs && python3 -m http.server 8080`, open http://localhost:8080/.
+- Test: `bash test/all.sh`. It must pass before every release. Browser tests need Playwright (path at the top of `test/helpers.mjs`), pin the clock and run in Asia/Riyadh. `test/taps.mjs` guards the short paths, `test/cloud.mjs` is the bar for sync, `tools/check-imports.mjs` must stay green.
+- Release: raise `VERSION` in `docs/js/app.js` and `version` in `package.json`, run `sh scripts-bump.sh` (module list and cache name in `docs/sw.js`; without it devices keep old files), commit, push to main. Cloudflare Workers Builds deploys every push to main (Worker `vehicular`, `wrangler.jsonc`; its custom domain is set in the Cloudflare dashboard, not in the file).
+- Check: on GitHub open the latest commit and look for the "Workers Builds" check; then Settings in the app shows the version.
+- Go back: Cloudflare > the Worker > Deployments > Rollback, or `git revert` and push.
+- Seminal upgrades also go in the App Building Master Log (skill: app-master-log). Project docs: `claude/autolime-handoff.md`, `claude/owner-profile.md`, `claude/cloud-model.md`, `claude/drive-layout.md`.
+
+## 4. Data
+- Device: localStorage `autolime.state.v1` (`autolime.state.inIdb` set means it lives only in IndexedDB), `autolime.state.v1.bak`, `autolime.state.corrupt.<time>`, `autolime.preRestore`. IndexedDB `autolime` (two slots) and `autolime.photos` (pictures). Others: `autolime.drive.dirty` (waiting to send), `autolime.shifts`, `autolime.hub`, `autolime.ui`, `autolime.ask.skip`, `autolime.google*` and `autolime.drive.*`.
+- Drive: the folder tagged `appProperties.citrusApp = autolime`, made once inside the area tagged `citrusArea = life` as "Car - Vehicular" and tagged at once (older ones are "Car - Autolime"; Citrus may move or rename it). In it: `state.json` (core), `records-0.json` to `records-7.json`, `status.json`, `backups/` (newest 14 days and copies before risky steps), `setup.json` (proposals from Claude, applied only on a tap), `photos/<kind>/`. Each file carries `rev` and `h`; only changed parts travel.
+- Records: `cars` {name, model, istimara, fahas, insurance (end dates), identity, ins, care {part: {last, lastKm}}, odoLog, fuel [{date, litres, cost, km, full, station}], log (visits with `lines`), plan, trip, trips, tyre, renew, at}, `workshops`, `quotes`, `photos` (the record; the picture is a file), `settings.driver` {licence, issued, type, blood, ice}. `at` is the edit time that decides merges.
+- One owner per kind: cars, driver, workshops, quotes and photo records here. Read, never written: Opus `shifts.json` (days off, trip leave) and once Broom's `state.json` (cars and driver, with a backup before and Undo).
+- Citrus reads `status.json` (HUB.md contract 2, `drive.byTag`): summary, next, inbox, asks, metrics, `dates` (`hub.js buildDates`), `extra` {car, plan, trip, papers}; with "Tell my other apps" on also supplies, tripPlan, money. Broom shows a card from it. Never the plate, VIN or names.
+
+## 5. Never change
+- The id `autolime` anywhere, the storage keys, the folder tags, `PARTS` = 8 and its hash, the contract field names, the Google client id in `store.js`, and the return address (`https://vehicular.citrusgrove.dev/`, listed at Google as an origin and as a redirect address).
+- Folders are found by tag, never by path. Never write into another app's folder.
+- The repo is public: no plate, VIN, policy number, names or phone numbers. Tests use `test/fixture.mjs` and `test/policy-sample.*` (made up). Real data arrives only through the owner's tap (migration, setup link, setup file).
 - Undo everywhere: `ctx.undoTo(before)`.
-- Before every deploy: `bash test/all.sh` must pass, then `sh scripts-bump.sh` (service-worker module list and cache name).
-- Never commit real personal data: no plate, VIN, policy number, names or phone numbers. Tests use `test/fixture.mjs` and `test/policy-sample.*` (made up). Real data arrives only through the owner's tap (migration, setup link, setup file).
-- Browser tests pin the clock and run in Asia/Riyadh. Keep `tools/check-imports.mjs` green. `tools/icons.mjs` redraws the PNG icons from `docs/icons/icon.svg`.
-- Design: "the garage dashboard" in motor-oil colours, no citrus orange (owner, 26/11/2026). Clean = "the sump" (used-oil black, faint oil-slick sheen, oil-gold #f5b931 instruments; default), Paper = the workshop manual (cream, grid, oil-brown ink #5a3208), Arcade = 8-bit. Telltales: soon = oil-slick violet #a98bff, late = red, OK = green — never the gold. Saira Condensed for numbers, Manrope for text, Noto Kufi Arabic for Arabic. Logo: "5A · Refined" — a tyre with tread blocks, an iridescent oil-slick ring and a gold hub with five lug nuts (`design/logos5/A-refined.svg`; the other candidates are in `design/logos/` and `design/logos5/`). Signature marks (corner fold, fitted peel under titles, pip) in oil gold.
-- Add seminal upgrades to the App Building Master Log (skill: app-master-log).
-- Simple by default: every optional feature is a toolbox tool (`extras.js TOOLS`), off unless switched on; never put a new feature straight on a main screen.
-- 2.2 (23/12/2026): coming back after a while = `checkin.js` (what to ask, pure) + `ui-checkin.js` (the card): a passed service day and a passed trip are one question each, never red; the odometer is asked for once, a dash photo (`photos` kind `odometer`) can be typed later. A long plan can be split (`plan.later`). `ITEMS[…].light` jobs (balancing, wipers, wash…) never show red and never reach Citrus as alerts. status.json `dates` = `hub.js buildDates`; km-based dates sit on that week's Sunday so the calendar isn't rewritten daily. Safety wording lives in `noises.js`, `obd.js`, `policy.js` (accident: with injuries it is 997/911 and 993, not Najm). `test/checkin.mjs`.
+- Simple by default: an optional feature is a toolbox tool (`extras.js TOOLS`), off unless switched on; never put a new one straight on a main screen.
+- UI: plain English, dd/mm/yyyy, metric, SAR, Arabic workshop words beside every part.
+- Look, "the garage dashboard" in motor-oil colours, no citrus orange (owner, 26/11/2026). Clean = "the sump" (used-oil black, faint sheen, oil-gold #f5b931 instruments; default), Paper = the workshop manual (cream, grid, oil-brown ink #5a3208), Arcade = 8-bit. Warning lights: soon = violet #a98bff, late = red, OK = green, never the gold. Saira Condensed for numbers, Manrope for text, Noto Kufi Arabic for Arabic. Logo "5A Refined": tyre with tread blocks, oil-slick ring, gold hub with five lug nuts (`design/logos5/A-refined.svg`). Corner fold, fitted peel under titles and pip in oil gold.
+
+## 6. Known traps
+- `saveCar` in `car.js` (with `cleanCare` in `carcare.js`) rebuilds a car from known fields: a new field not added there is silently lost.
+- Safety wording lives in `noises.js`, `obd.js`, `policy.js`. An accident with injuries is 997/911 and 993, not Najm. Don't soften it.
+- Coming back after a while: a passed service day and a passed trip are one question each, never red; the odometer is asked for once (a dash photo, kind `odometer`, can be typed later). A long plan can be split (`plan.later`).
+- `ITEMS[...].light` jobs (balancing, wipers, wash) never show red and never reach Citrus as alerts.
+- Dates worked out from km sit on that week's Sunday in `status.json`, so the calendar is not rewritten every day.
+- Fill-ups are sorted by date, then km: a fill-up without km sorts first on its day, and counts for nothing in L/100 km. Litres may be worked out from the money and the last price (`fuelSheet`).
+- `renewSheet` fills in a year for the fahas and the insurance only; the istimara and the licence come in several lengths and are never guessed.
+- Photos are shrunk, kept in IndexedDB first and uploaded on the next sync. Only the device that took one can upload it.
+- A mass delete from another device (any car, or at least 10 records and a fifth) leaves a copy on Drive and asks at once: bring them back, or keep them removed.
+- Cloudflare redirects /index.html to /: the worker, manifest and shortcuts use `./` only, and a redirect is never cached (`test/pages.mjs`). `docs/_headers` must not get a policy that blocks Google's popup.
+- On a weak signal each file used to wait 2.5 s in turn, about 10 s to start. `weakUntil` in `docs/sw.js` makes the first wait the only one.
+- A sheet opened by a tap does not focus a field on touch screens; `fuelSheet` calls `focus()` itself, inside the tap.
+- Shared with the family, the same in every app (change it everywhere or nowhere): `docs/js/quiet.js` and the one-line script at the top of `index.html` that hands Google's answer to it. Without that line Vehicular would start a second time inside the hidden frame. `test/quiet.mjs`.
+- The one backup in Citrus: `checkBackup` takes Vehicular's part out of a file of `kind: 'family-backup'`, and `?do=restore&file=<Drive id>` opens the usual preview with it. Citrus's `test/family.mjs` runs that against this repo. A collection added to `RECORD_MAPS` in `store.js` must also be in `MAPS` in `backup-check.js`, or a restore loses it.
+
+## 7. If X breaks, look at Y
+- Won't sync: Settings > Your data says why; then the sync loop in `app.js` and `loadRemoteState` in `google.js`. Retries after 30 s, 2, 5, 15 min; one tab at a time (lock `autolime-drive`).
+- Asks for Google again: since this release `quiet.js` fetches the next hour's key in a hidden frame, so a tap is only needed when that fails (the browser blocks Google's cookies in frames, or Google wants its yes again). tokens last an hour and renew on the next tap (`renewOnTap`); installed apps go to Google and back (`redirectMode`). While the shared Google project is in Testing mode, Google itself may end a sign-in after 7 days.
+- Shows an old version: was `scripts-bump.sh` run, did the Workers build pass? Then close and reopen the app.
+- White screen: a broken screen shows a card with the error; a fully white page is a module that failed to load (`node tools/check-imports.mjs`).
+- Lost data: Settings > Daily backups (Drive), Undo restore, `autolime.state.v1.bak`, `autolime.state.corrupt.*`.
+- Nothing in Citrus or Broom: `publish()` in `app.js`, `hub.js`; is the folder tagged?
+- Photo missing: `photos.js flush`; the record without `file` is still waiting on the phone that took it.
+
+## Changes
+- 2.3 (23/12/2026): Fuel opens ready to type, the keyboard's own key walks litres, money, odometer, saved; either number is enough; "Renewed ✓" on each renewal; sheets stay above the keyboard; faster start on a weak signal. `test/taps.mjs`.
+- 2.2 (23/12/2026): the calm return (`checkin.js`, `ui-checkin.js`), light jobs, dates for Citrus. `test/checkin.mjs`.

@@ -533,3 +533,9 @@ svg .pip { fill: var(--sig); stroke: var(--card); stroke-width: 1.2; }
 @media (max-width: 359px) { .topbar .brand span { display: none; } }
 @media (pointer: coarse) { .btn.sm { min-height: 44px; } .chip:not(.static) { min-height: 40px; } .tt { min-height: 40px; } }
 @media (max-width: 480px) { .tag, .tt, .g-read small, .thumb .pend, .gt small { font-size: .8rem !important; letter-spacing: .04em; } .seg button, details > summary { min-height: 44px; } details > summary:not(.row):not(.card-h) { display: flex; align-items: center; } .tiny, .item .id, .field label { font-size: .84rem; } .odo-line { font-size: .84rem; } .stat span, .tile span:last-child { font-size: .8rem; } }
+/* 2.3: the keyboard is up (index.html: interactive-widget): its room is for what you type */
+@media (pointer: coarse) and (max-width: 599px) and (max-height: 540px) { nav.tabs { display: none; } }
+
+/* a small "Reconnect" beside the sync dot instead of a banner over every screen */
+#btnReconnect { min-height: 44px; padding: 0 10px; font-size: 13px; color: var(--muted); } #btnReconnect[hidden] { display: none; }
+@media (max-width: 520px) { #btnReconnect { display: none; } #btnRefresh.tap { position: relative; } #btnRefresh.tap::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ff9d2e; } }   /* no room on a phone: the round arrow does the same and wears a dot */

@@ -14,6 +14,9 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
  * ok is false (and state null) only when nothing usable is in it; otherwise bad records are dropped and listed.
  */
 export function checkBackup(json) {
+  if (isObj(json) && json.kind === 'family-backup') {   // one file with every app in it (Citrus › Settings › Backup): only Vehicular's part is looked at
+    json = json.apps?.autolime?.data; if (!isObj(json)) return { ok: false, error: 'There is nothing from Vehicular in this backup.', state: null, dropped: [], summary: null };
+  }
   if (!isObj(json)) return { ok: false, error: 'This is not an Vehicular backup (no data in it).', state: null, dropped: [], summary: null };
   if (json.app && json.app !== 'autolime') return { ok: false, error: `This is a backup of ${String(json.app).slice(0, 20)}, not Vehicular. To bring your car over from Broom, use Settings › Bring my car over from Broom.`, state: null, dropped: [], summary: null };
   if (!MAPS.slice(0, 4).some(k => isObj(json[k]))) return { ok: false, error: 'This is not an Vehicular backup: it has no cars or workshops.', state: null, dropped: [], summary: null };

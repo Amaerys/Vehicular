@@ -29,7 +29,7 @@ import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js'
 import { checkBackup, describeCounts } from './backup-check.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '2.2.0';
+export const VERSION = '2.3.0';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -43,7 +43,8 @@ async function boot() {
   await store.init().catch(e => console.warn('device store', e));   // IndexedDB's copy (two slots, other tabs) before the first screen
   applyLook();
   for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener('click', () => go(b.dataset.view));
-  $('#btnRefresh').addEventListener('click', () => refreshAll(true));
+  $('#btnRefresh').addEventListener('click', () => googleRest() ? reconnect() : refreshAll(true));   // the button is a deliberate tap: it may go to Google
+  $('#btnReconnect').addEventListener('click', reconnect);
   $('#btnMore').addEventListener('click', () => show('more'));
   $('#btnSearch').addEventListener('click', () => openSearch());
   $('#btnSOS').addEventListener('click', () => SH.accidentSheet(currentCar()));
@@ -80,15 +81,17 @@ async function boot() {
   if (!rt.handled) show(location.hash.replace('#', '') || CZ.custom(S()).start);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const cid = S().settings.clientId;
-  G.onAuthChange(() => { renderSync(); render(); });
+  G.onAuthChange(() => { renderSync(); render(); if (G.isSignedIn()) restoreFromCitrus(); });
   G.onLateToken(() => { toast('Signed in', 'ok'); refreshAll(true, { full: true }); });   // Google answered after reporting its window closed
   G.renewOnTap(() => { render(); refreshAll(false); });
   if (cid && rt.online) {
-    try { await G.init(cid); } catch (e) { console.warn(e); }
+    const ready = G.init(cid).catch(e => console.warn(e)); await G.renewQuietly(); await ready;   // no tap needed while this browser is signed in to Google
+    G.stayFresh(() => { render(); refreshAll(false); });
     if (G.isSignedIn() && !back?.ok) refreshAll(false);
-    else if (!G.isSignedIn() && G.wasSignedIn()) { G.auth.needsSignIn = true; render(); }
+    else if (!G.isSignedIn() && G.wasSignedIn()) { G.auth.needsSignIn = true; renderSync(); render(); }
   }
   if (back) { toast(back.ok ? 'Signed in' : back.message, back.ok ? 'ok' : 'err'); if (back.ok) refreshAll(true, { full: true }); }
+  restoreFromCitrus(true);
   navigator.storage?.persist?.().then(ok => { rt.storagePersisted = ok; }).catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { store.flushDevice(); flushRemoteSave(); return; }
@@ -114,6 +117,7 @@ function handleIncoming() {
   try {
     const q = new URLSearchParams(location.search);
     const from = String(q.get('from') || '').toLowerCase(), action = String(q.get('do') || '').toLowerCase();
+    if (action === 'restore' && /^[\w-]{3,}$/.test(q.get('file') || '')) { try { sessionStorage.setItem(RESTORE, q.get('file')); } catch {} history.replaceState(null, '', location.pathname + '#more'); rt.handled = true; go('more'); return; }
     if (from === 'citrus') { rt.fromCitrus = true; try { sessionStorage.setItem('autolime.fromCitrus', '1'); } catch {} }
     else { try { if (sessionStorage.getItem('autolime.fromCitrus')) rt.fromCitrus = true; } catch {} }
     const sm = /(?:^#|&)setup=([A-Za-z0-9_\-]+)/.exec(location.hash); let setup = null;
@@ -129,10 +133,15 @@ function handleIncoming() {
     else if (target[1] === 'fill' && c) later(() => SH.fuelSheet(c));
   } catch (e) { console.warn('incoming', e); }
 }
+// Shown at the top of every screen when Google has been out of reach for a day. Before that a small "Reconnect" in the top bar is
+// enough: the hourly token has nearly always run out when you open the app, and nothing on screen needs it.
+const googleRest = () => G.auth.needsSignIn && rt.online && G.wasSignedIn();
+const longAgo = () => Date.now() - (S().google.lastSync || 0) > 24 * 3600000;
+async function reconnect() { try { await G.signIn({ renew: G.wasSignedIn() }); refreshAll(true); } catch (e) { try { await G.signIn(); refreshAll(true); } catch (e2) { toast(e2.message, 'err'); } } }
 function authBanner() {
-  if (!G.auth.needsSignIn || !rt.online) return null;
+  if (!G.auth.needsSignIn || !rt.online || (G.wasSignedIn() && !longAgo())) return null;
   return h('div', { class: 'banner' }, h('span', { class: 'grow' }, 'Google needs a tap to reconnect — nothing is lost, sync resumes after.'),
-    h('button', { class: 'btn sm primary', onClick: async () => { try { await G.signIn({ renew: G.wasSignedIn() }); refreshAll(true); } catch (e) { try { await G.signIn(); refreshAll(true); } catch (e2) { toast(e2.message, 'err'); } } } }, 'Reconnect'));
+    h('button', { class: 'btn sm primary', onClick: reconnect }, 'Reconnect'));
 }
 function backBar() {
   if (!rt.fromCitrus) return null;
@@ -193,6 +202,7 @@ function renderSync() {
   const dot = $('#syncDot'), txt = $('#syncText'), signed = G.isSignedIn();
   dot.className = 'sync ' + (rt.syncing ? 'busy' : signed && rt.online ? 'on' : '');
   txt.textContent = !rt.online ? 'offline' : rt.syncing ? 'syncing…' : '';
+  const tap = !rt.syncing && googleRest(), arrow = $('#btnRefresh'); $('#btnReconnect').hidden = !tap; arrow.classList.toggle('tap', !!tap); arrow.setAttribute('aria-label', tap ? 'Reconnect' : 'Refresh');
 }
 let saveTimer = null, saving = null;
 // "Waiting to go to Drive" is kept on the device too, so a change made just before the app closed still goes up next time.
@@ -529,12 +539,21 @@ function keepPreRestore() { const snap = { at: Date.now(), state: S() }; rt.preR
 function dropPreRestore() { rt.preRestore = null; try { localStorage.removeItem(PRE_KEY); } catch {} }
 function smokeRender() { for (const fn of [renderDash, renderService, renderFuel, renderPapers, renderTrip, renderGarage]) fn(); HUB.buildStatus(S(), new Date()); }
 const when = (t) => t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown date';
+const RESTORE = 'autolime.restore';   // a Drive file id, for this visit only: it survives the trip to Google's sign-in
+/** Citrus › Backup sends you here with its dated file of every app: the usual preview, and nothing changes before you choose. */
+async function restoreFromCitrus(say = false) {
+  let id = ''; try { id = sessionStorage.getItem(RESTORE) || ''; } catch {} if (!id) return;
+  if (!G.isSignedIn()) { if (say) toast('Reconnect Google, then the backup opens here'); return; }
+  try { sessionStorage.removeItem(RESTORE); } catch {}
+  try { restoreSheet(await G.readBackup(id), { source: 'Your one backup from Citrus' }); } catch (e) { toast(e.message, 'err'); }
+}
 function restoreSheet(json, { source = 'Backup file' } = {}) {
   const chk = checkBackup(json); if (!chk.ok) { toast(`${source}: ${chk.error}`, 'err'); return; }
-  const sm = chk.summary, cur = checkBackup({ ...S(), app: 'autolime' }).summary;
+  const sm = chk.summary, cur = checkBackup({ ...S(), app: 'autolime' }).summary, older = sm.savedAt && (S().updatedAt || 0) > sm.savedAt;
   const kv = (rows) => h('div', { class: 'kv' }, ...rows.flatMap(([a, b]) => [h('b', {}, a), h('span', {}, b)]));
   const { close } = sheet([h('h2', {}, 'Restore this backup?'), h('div', { class: 'small muted', style: { marginBottom: '10px' } }, source),
     h('div', { class: 'grid2' }, h('div', { class: 'card' }, h('div', { class: 'title' }, 'In the backup'), kv([['Saved', when(sm.savedAt)], ['Holds', describeCounts(sm.counts)]])), h('div', { class: 'card' }, h('div', { class: 'title' }, 'On this device'), kv([['Saved', when(S().updatedAt)], ['Holds', describeCounts(cur?.counts)]]))),
+    older ? h('div', { class: 'note warn' }, 'This backup is older than the data on this device. “Merge into mine” keeps your newer changes.') : null,
     chk.dropped.length ? h('div', { class: 'note warn' }, `Left out: ${chk.dropped.slice(0, 8).join(' · ')}`) : null,
     h('p', { class: 'small muted' }, 'Replace puts the backup in place of everything here, then on your other devices. Merge keeps both: for each record the newest edit wins. Either way a copy of your data as it is now is kept, so you can undo.'),
     h('div', { class: 'row wrap' }, h('button', { class: 'btn danger grow', onClick: () => { close(); applyRestore(chk.state, { merge: false }); } }, 'Replace everything'), h('button', { class: 'btn primary grow', onClick: () => { close(); applyRestore(chk.state, { merge: true }); } }, 'Merge into mine'), h('button', { class: 'btn ghost', onClick: () => close() }, 'Cancel'))]);
