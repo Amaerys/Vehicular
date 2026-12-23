@@ -1,0 +1,9 @@
+{
+  // Vehicular (repo Amaerys/Vehicular) on Cloudflare Workers (static assets only): the site is /docs, as it is.
+  // Workers Builds deploys this repo on every push to main (no build command; deploy command: npx wrangler deploy).
+  "name": "vehicular",
+  "compatibility_date": "2026-12-15",
+  "assets": { "directory": "./docs" },
+  "workers_dev": false
+  // No routes here on purpose: the custom domain vehicular.citrusgrove.dev is managed in the Cloudflare dashboard.
+}

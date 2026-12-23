@@ -29,7 +29,7 @@ import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js'
 import { checkBackup, describeCounts } from './backup-check.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.1.1';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -647,7 +647,7 @@ function renderMore() {
   out.push(diagnosticsCard());
   return out;
 }
-function downloadBackup() { const blob = new Blob([store.exportJSON()], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `autolime-backup-${keyOf(new Date())}.json` }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function downloadBackup() { const blob = new Blob([store.exportJSON()], { type: 'application/json' }); const a = h('a', { href: URL.createObjectURL(blob), download: `vehicular-backup-${keyOf(new Date())}.json` }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 const ownKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('autolime.')) out.push(k); } } catch {} return out; };
 function eraseSheet() {
   const signed = G.isSignedIn() || G.wasSignedIn();

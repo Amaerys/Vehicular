@@ -1,5 +1,7 @@
 # Vehicular (was Autolime)
 
+Live: https://vehicular.citrusgrove.dev/ (Cloudflare Worker `vehicular`; every push to main goes live).
+
 Your car, looked after. The car app of the citrus family: a PWA with no build step, served from `docs/`.
 
 - **Dash** — an instrument cluster: health as a tachometer, the odometer roller, fuel use, the warning lights that would be on, the plate, and one tap to log a service, fuel, show the workshop list or open the accident card.
@@ -9,4 +11,6 @@ Your car, looked after. The car app of the citrus family: a PWA with no build st
 - **Trip** — legs with km, hours and fuel stops, what falls due on the way, shifts you need leave for, the checklist, a morning check on the road and the trip's money.
 - **Garage** — workshops and quotes side by side, engine-light codes in plain words, "what is that noise?" guided checks, and the anatomy with a Find-it game.
 
-Tests: `bash test/all.sh`. Before a deploy: `sh scripts-bump.sh`.
+Tests: `bash test/all.sh` (the page walks need Playwright). Before every push: raise `VERSION` in `docs/js/app.js`, then `sh scripts-bump.sh`, or devices keep the old files.
+
+The internal ids stay `autolime` (storage keys, Drive tag, status file), so no data is lost.
