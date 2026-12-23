@@ -9,18 +9,20 @@ import * as AN from './anatomy.js';
 import * as GA from './garage.js';
 import * as OBD from './obd.js';
 import * as NZ from './noises.js';
+import { knowView, counterView, knowTab, fairText } from './ui-know.js';
+import { lightsView } from './ui-lights.js';
 import { ctx, S, field, dmy, sar, currentCar, carChips, viewHead, tag, undoToast, tel, careRow, art, ic, pic } from './ui-kit.js';
 import { itemSheet } from './ui-sheets.js';
 
-let part = 'shops', codeQ = '', symId = '', picks = [], anView = 'bay', game = null, cmp = new Set();
-const PARTS = [['shops', 'wrench', 'Workshops', 'and quotes side by side'], ['codes', 'checkengine', 'Codes', 'engine light in plain words'], ['noises', 'ear', 'Noises', 'what is that sound?'], ['anatomy', 'search', 'Anatomy', 'every part, in Arabic too']];
+let part = 'lights', codeQ = '', symId = '', picks = [], anView = 'bay', game = null, cmp = new Set();
+const PARTS = [['lights', 'warn', 'Dash lights', 'stop, go or wait'], ['noises', 'ear', 'Something wrong', 'noise, smell, leak, smoke'], ['counter', 'chat', 'At the counter', 'Arabic, prices, tricks'], ['camry', 'car', 'Your Camry', 'figures and weak points'], ['shops', 'wrench', 'Workshops', 'and quotes side by side'], ['codes', 'checkengine', 'Codes', 'engine light in plain words'], ['anatomy', 'search', 'Anatomy', 'every part, in Arabic too']], ALWAYS = ['lights', 'counter', 'shops'];
 export function garagePart(p) { if (PARTS.some(x => x[0] === p)) part = p; }
 export function renderGarage() {
-  const s = S(), c = currentCar(s), tiles = PARTS.filter(([id]) => id === 'shops' || CZ.on(s, id));
-  if (!tiles.some(t => t[0] === part)) part = 'shops';
+  const s = S(), c = currentCar(s), tiles = PARTS.filter(([id]) => ALWAYS.includes(id) || (id === 'camry' ? c?.model === 'camry-2016' : CZ.on(s, id)));
+  if (!tiles.some(t => t[0] === part)) part = 'lights';
   return [viewHead('Garage'), carChips(s),
     tiles.length > 1 ? h('div', { class: 'garage-tiles', role: 'tablist', style: { '--n': tiles.length } }, tiles.map(([id, key, t, sub]) => h('button', { class: `gt ${part === id ? 'active' : ''}`, role: 'tab', 'aria-selected': String(part === id), onClick: () => { part = id; ctx.render(); } }, h('span', {}, art(key, { size: 28 })), h('b', {}, t), h('small', {}, sub)))) : null,
-    ...(part === 'codes' ? codesView(c) : part === 'noises' ? noisesView(c) : part === 'anatomy' ? anatomyView(c) : [h('div', { class: 'wide pair' }, shopsView(s, c)), ...EXU.tabTools('garage', c)]), EXU.toolsHint('garage')];
+    ...(part === 'codes' ? codesView(c) : part === 'noises' ? noisesView(c) : part === 'anatomy' ? anatomyView(c) : part === 'lights' ? lightsView(c) : part === 'camry' ? knowView(c) : part === 'counter' ? counterView() : [h('div', { class: 'wide pair' }, shopsView(s, c)), ...EXU.tabTools('garage', c)]), EXU.toolsHint('garage')];
 }
 
 // ───────────────────────── workshops + quotes
@@ -69,7 +71,7 @@ export function quoteSheet(c, q, preItems = []) {
   let lines = x.lines.map(l => ({ ...l })); const wrap = h('div', { class: 'rows' }), total = h('b', { class: 'n', style: { fontSize: '1.3rem' } });
   const sum = () => { total.textContent = sar(lines.reduce((t, l) => t + (+l.price || 0) + (+l.labour || 0), 0)); };
   const paint = () => { wrap.replaceChildren(...lines.map((l, i) => { const last = l.item ? GA.lastPaid(s, c.id, l.item) : null;
-    return h('div', { class: 'item', style: { cursor: 'default', flexWrap: 'wrap' } }, h('span', { class: 'ii' }, pic(CC.ITEMS[l.item]?.icon || 'boltnut')), h('span', { class: 'im' }, h('span', { class: 'in' }, l.item ? GA.lineName(l) : h('input', { value: l.label || '', maxlength: 60, placeholder: 'What is it?', 'aria-label': 'What is it?', onInput: (e) => { l.label = e.target.value; } }), CC.ITEMS[l.item]?.ar ? h('span', { class: 'ia', lang: 'ar' }, CC.ITEMS[l.item].ar) : null), last ? h('span', { class: 'id' }, `you paid ${sar(last.price)} on ${dmy(last.date)}`) : null), h('button', { class: 'btn sm ghost', 'aria-label': `Remove ${GA.lineName(l)}`, onClick: () => { lines.splice(i, 1); paint(); } }, '✕'),
+    return h('div', { class: 'item', style: { cursor: 'default', flexWrap: 'wrap' } }, h('span', { class: 'ii' }, pic(CC.ITEMS[l.item]?.icon || 'boltnut')), h('span', { class: 'im' }, h('span', { class: 'in' }, l.item ? GA.lineName(l) : h('input', { value: l.label || '', maxlength: 60, placeholder: 'What is it?', 'aria-label': 'What is it?', onInput: (e) => { l.label = e.target.value; } }), CC.ITEMS[l.item]?.ar ? h('span', { class: 'ia', lang: 'ar' }, CC.ITEMS[l.item].ar) : null), last ? h('span', { class: 'id' }, `you paid ${sar(last.price)} on ${dmy(last.date)}`) : null, l.item && fairText(l.item) ? h('span', { class: 'id' }, `fair in 2026: ${fairText(l.item)}`) : null), h('button', { class: 'btn sm ghost', 'aria-label': `Remove ${GA.lineName(l)}`, onClick: () => { lines.splice(i, 1); paint(); } }, '✕'),
       h('div', { class: 'grid3', style: { width: '100%' } }, h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: l.price || '', placeholder: 'parts SAR', 'aria-label': `${GA.lineName(l)} parts price`, onInput: (e) => { l.price = +e.target.value || 0; sum(); } }), h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: l.labour || '', placeholder: 'labour SAR', 'aria-label': `${GA.lineName(l)} labour`, onInput: (e) => { l.labour = +e.target.value || 0; sum(); } }), h('input', { value: l.part || '', maxlength: 60, placeholder: 'which part', 'aria-label': `${GA.lineName(l)} part`, onInput: (e) => { l.part = e.target.value; } }))); })); sum(); };
   const addSel = h('select', { 'aria-label': 'Add an item' }, h('option', { value: '' }, '+ Add an item…'), CC.GROUPS.map(([name, , ids]) => h('optgroup', { label: name }, ids.filter(id => !CC.ITEMS[id].days).map(id => h('option', { value: id }, CC.ITEMS[id].label)))), h('option', { value: '*' }, 'Something else…'));
   addSel.addEventListener('change', () => { const v = addSel.value; addSel.value = ''; if (!v) return; if (v === '*') lines.push({ item: '', label: '', price: 0, labour: 0, part: '' }); else if (!lines.some(l => l.item === v)) lines.push({ item: v, price: 0, labour: 0, part: '' }); paint(); });
@@ -89,7 +91,7 @@ function codesView(c) {
   paint();
   setTimeout(() => { if (codeQ) { inp.focus(); inp.setSelectionRange(codeQ.length, codeQ.length); } }, 0);
   return [h('div', { class: 'card' }, h('div', { class: 'title' }, 'Engine light code'), inp, h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `Type the code from any OBD-II reader (a cheap Bluetooth one and a free app work), or a word like “misfire”. ${Object.keys(OBD.CODES).length} common codes are explained offline.`), out),
-    h('div', { class: 'card' }, h('div', { class: 'title' }, 'Dashboard lights'), h('div', { class: 'lights' }, OBD.LIGHTS.map(l => h('details', { class: 'item', style: { display: 'block' } }, h('summary', { class: 'row', style: { listStyle: 'none', cursor: 'pointer' } }, h('span', { class: 'ii' }, pic(l.icon)), h('b', { class: 'grow small' }, l.name), h('span', { class: `lvl ${l.level}` }, OBD.LEVELS[l.level].label)), h('div', { class: 'small', style: { marginTop: '6px' } }, l.say)))))];
+    h('button', { class: 'card cta', onClick: () => { part = 'lights'; ctx.render(); } }, h('span', { class: 'ic' }, pic('warn')), h('span', { class: 'grow' }, h('b', {}, 'A light on the dashboard?')), h('span', { class: 'arrow' }, '→'))];
 }
 function codeCard(c, r) {
   const lv = OBD.LEVELS[r.level];

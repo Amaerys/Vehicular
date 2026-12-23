@@ -8,9 +8,10 @@ import * as PH from './photos.js';
 import { ctx, S, dmy, kmT, sar, putCar, currentCar, carChips, viewHead, stat, tag, careRow, ic, pic } from './ui-kit.js';
 import { visitSheet, planSheet, workshopSheet, tyreSheet, thumb } from './ui-sheets.js';
 import { planCard } from './ui-dash.js';
+import { lifeView } from './ui-know.js';
 
-let filter = 'all';   // stays as you left it, also after a refresh
-try { const v = localStorage.getItem('autolime.serviceView'); if (['all', 'due', 'unknown'].includes(v)) filter = v; } catch {}
+let filter = 'life';   // stays as you left it, also after a refresh
+try { const v = localStorage.getItem('autolime.serviceView'); if (['all', 'due', 'unknown', 'life'].includes(v)) filter = v; } catch {}
 const saveView = () => { try { localStorage.setItem('autolime.serviceView', filter); } catch {} };
 export const serviceFilter = (f) => { filter = f; };
 export function renderService() {
@@ -28,10 +29,10 @@ export function renderService() {
         h('button', { class: `chip ${c.severe !== false ? 'sel' : ''}`, 'aria-pressed': String(c.severe !== false), title: 'Toyota’s severe-use plan: heat, dust, city traffic', onClick: () => { putCar({ ...c, severe: c.severe === false }); ctx.render(); } }, c.severe !== false ? ic('fire', 'Hot & dusty plan') : 'Normal plan')),
       sticker ? h('div', { class: 'row', style: { marginTop: '10px' } }, h('div', { style: { width: '96px' } }, thumb(sticker)), h('div', { class: 'tiny dim grow' }, `Last sticker photo ${dmy(sticker.date)}. Compare its next-change km with the plan below.`)) : null),
     c.plan ? planCard(c, now) : null),
-    h('div', { class: 'seg', role: 'tablist', style: { marginBottom: '10px' } }, [['all', 'All parts'], ['due', `Due (${counts.late + counts.soon})`], ['unknown', `Not set up (${counts.unknown})`]].map(([id, l]) => h('button', { class: filter === id ? 'active' : '', role: 'tab', 'aria-selected': String(filter === id), onClick: () => { filter = id; ctx.render(); } }, l))),
-    ...CC.GROUPS.map(([name, icon, ids]) => { const rows = ids.filter(id => by[id] && show(by[id])).map(id => by[id]); if (!rows.length) return null;
+    h('div', { class: 'seg', role: 'tablist', style: { marginBottom: '10px' } }, [['life', 'For life'], ['all', 'All parts'], ['due', `Due (${counts.late + counts.soon})`], ['unknown', `Not set (${counts.unknown})`]].map(([id, l]) => h('button', { class: filter === id ? 'active' : '', role: 'tab', 'aria-selected': String(filter === id), onClick: () => { filter = id; ctx.render(); } }, l))),
+    ...(filter === 'life' ? lifeView(c, items, now) : CC.GROUPS.map(([name, icon, ids]) => { const rows = ids.filter(id => by[id] && show(by[id])).map(id => by[id]); if (!rows.length) return null;
       const late = rows.filter(CC.isLate).length;
-      return h('div', { class: 'card' }, h('div', { class: 'group-h' }, h('span', { class: 'ic' }, pic(icon)), h('div', { class: 'title' }, name), late ? tag('late', `${late} overdue`) : null), h('div', { class: 'rows' }, rows.map(st => careRow(c, st)))); }),
+      return h('div', { class: 'card' }, h('div', { class: 'group-h' }, h('span', { class: 'ic' }, pic(icon)), h('div', { class: 'title' }, name), late ? tag('late', `${late} overdue`) : null), h('div', { class: 'rows' }, rows.map(st => careRow(c, st)))); })),
     c.tyre ? tyreCard(c, now) : h('button', { class: 'card cta', onClick: () => tyreSheet(c) }, h('span', { class: 'ic' }, pic('tyre')), h('span', { class: 'grow' }, h('b', {}, 'Your tyres'), h('span', { class: 'tiny dim' }, ' · brand, size, DOT year, warranty')), h('span', { class: 'arrow' }, '+')),
     historyCard(c, s),
     ...EXU.tabTools('service', c),

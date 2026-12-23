@@ -25,6 +25,9 @@ import { renderService, serviceFilter } from './ui-service.js';
 import { renderFuel } from './ui-fuel.js';
 import { renderPapers } from './ui-papers.js';
 import { renderTrip } from './ui-trip.js';
+import * as KNOW from './camry.js';
+import * as LT from './lights.js';
+import { knowTab } from './ui-know.js';
 import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js';
 import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
@@ -506,6 +509,8 @@ function openSearch() {
   if (c?.model) for (const id of CC.ITEM_ORDER) { const d = CC.ITEMS[id]; all.push({ icon: d.icon, name: d.label, sub: `part · ${d.ar}`, open: () => SH.itemSheet(c, id) }); }
   for (const code of Object.values(OBD.CODES)) all.push({ icon: 'checkengine', name: code.code, sub: `code · ${code.title}`, open: () => { go('garage', 'codes'); } , code: code.code });
   for (const x of NZ.SYMPTOMS) all.push({ icon: x.icon, name: x.title, sub: `noise or feeling · ${x.ar}`, open: () => go('garage', 'noises') });
+  if (c?.model === 'camry-2016') { for (const [, g, name, val] of KNOW.SPECS) all.push({ icon: 'car', name, sub: `${g} · ${val}`, open: () => { knowTab('figures', name); go('garage', 'camry'); } }); for (const w of KNOW.WEAK) all.push({ icon: 'warn', name: w.title, sub: `weak point · ${w.signs}`, open: () => { knowTab('weak', w.title); go('garage', 'camry'); } }); }
+  for (const l of LT.LIGHTS) all.push({ icon: 'warn', name: l.name, sub: `dash light · ${LT.LEVELS[l.level][0]}`, open: () => { go('garage', 'lights'); } });
   for (const w of GA.shopList(s)) all.push({ icon: 'wrench', name: w.name, sub: `workshop · ${w.area}`, open: () => go('garage', 'shops') });
   const tOn = CZ.allOn(s);
   // codes, noises and anatomy follow the toolbox; every tool can be found (and switched on) by name

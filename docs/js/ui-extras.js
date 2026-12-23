@@ -82,7 +82,7 @@ export function treadCard(c) {
   const cell = (w) => h('div', { class: 'wheel' }, h('span', { class: 'tiny dim' }, w), h('b', { class: 'n' }, last?.tread?.[w] != null ? `${last.tread[w]} mm` : '—'), h('span', { class: `tiny ${rec && last?.psi?.[w] && last.psi[w] < rec - 3 ? 'warn' : 'dim'}` }, last?.psi?.[w] ? `${last.psi[w]} psi` : ''));
   return h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, ic('tyre', 'Tread and pressure')), h('button', { class: 'btn sm primary', onClick: () => treadSheet(c) }, '+ Reading')),
     last ? h('div', {}, h('div', { class: 'wheels', role: 'img', 'aria-label': `Last reading ${dmy(last.date)}` }, ['FL', 'FR', 'RL', 'RR'].map(cell)),
-      h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `Read ${dmy(last.date)}${rec ? ` · sticker pressure ${rec} psi cold` : ''}`),
+      h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `Read ${dmy(last.date)}${rec ? ` · sticker pressure ${rec} psi cold` : ' · type the pressure from the driver’s door sticker once, to compare'}`),
       f?.legal ? h('div', { class: 'small', style: { marginTop: '6px' } }, `At ${f.perMonth} mm a month the tread reaches 1.6 mm around `, h('b', {}, dmy(f.legal)), '.') : f ? h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, 'Two readings a few weeks apart show when you’ll need new tyres.') : null,
       issues.length ? h('div', { class: 'banner warn', style: { marginTop: '8px' } }, `Add air: ${issues.join('; ')}.`) : null)
       : h('div', { class: 'small muted' }, 'A 10-riyal tread gauge and the pump at the station: note each wheel once a month, cold.'));
@@ -90,11 +90,12 @@ export function treadCard(c) {
 function treadSheet(c) {
   const d = date(), ins = {}; const row = (w) => { ins[w] = { t: num({ max: 12, placeholder: 'mm', 'aria-label': `${EX.WHEEL_NAME[w]} tread mm` }), p: num({ max: 80, placeholder: 'psi', 'aria-label': `${EX.WHEEL_NAME[w]} pressure psi` }) }; return h('div', { class: 'grid3' }, h('span', { class: 'small' }, EX.WHEEL_NAME[w]), ins[w].t, ins[w].p); };
   const err = h('div', { class: 'err', role: 'alert' });
+  const stk = num({ max: 60, value: c.x?.sticker || '', placeholder: 'psi', 'aria-label': 'Pressure on the door sticker (psi)' });
   const box = sheet([h('h2', {}, ic('tyre', 'Tyre reading')), h('div', { class: 'small muted' }, 'Tread in mm (new ≈ 8, legal limit 1.6). Pressure cold, before driving.'), field('Date', d), ...['FL', 'FR', 'RL', 'RR'].map(row), err,
     foot(h('button', { class: 'btn primary grow', onClick: () => {
       const tread = {}, psi = {}; for (const [w, x] of Object.entries(ins)) { if (+x.t.value) tread[w] = +x.t.value; if (+x.p.value) psi[w] = +x.p.value; }
       if (!Object.keys(tread).length && !Object.keys(psi).length) { err.textContent = 'Type at least one number'; return; }
-      saveX(c, { tyreLog: [...(c.x?.tyreLog || []), { date: d.value, tread, psi }] }, 'Tyre reading saved'); box.close(); } }, 'Save'), cancel(() => box))]);
+      saveX(c, { sticker: +stk.value || c.x?.sticker || 0, tyreLog: [...(c.x?.tyreLog || []), { date: d.value, tread, psi }] }, 'Tyre reading saved'); box.close(); } }, 'Save'), cancel(() => box))]);
 }
 export function batteryCard(c) {
   const b = EX.batteryState(c), log = (c.x?.battery || []).slice(-5).reverse();

@@ -57,6 +57,8 @@ export function cleanX(x) {
     stock: arr(x.stock).filter(r => txt(r.name)).map(r => ({ id: txt(r.id, 20) || 's' + uid(), name: txt(r.name, 40), qty: r1(num(r.qty, 0, 999, 0)), per: r1(num(r.per, 0, 99, 1)) || 1, unit: txt(r.unit, 10), item: CC.ITEMS[r.item] ? r.item : '' })).slice(0, 40),
     insQuotes: arr(x.insQuotes).filter(r => txt(r.company)).map(r => ({ id: txt(r.id, 20) || 'q' + uid(), date: isKey(r.date) ? r.date : '', company: txt(r.company, 40), premium: Math.round(num(r.premium, 0, 1e5, 0)), kind: ['third', 'comp'].includes(r.kind) ? r.kind : '', excess: Math.round(num(r.excess, 0, 1e5, 0)), towing: !!r.towing, agency: !!r.agency, note: txt(r.note, 80) })).slice(-20),
     fines: arr(x.fines).filter(r => isKey(r.date)).map(r => ({ date: r.date, sar: Math.round(num(r.sar, 0, 1e5, 0)), what: txt(r.what, 60), at: +r.at || 0 })).sort(byDate).slice(-100),
+    once: Object.fromEntries(Object.entries(x.once && typeof x.once === 'object' ? x.once : {}).filter(([k, v]) => /^[a-z0-9_]{2,24}$/.test(k) && ['ok', 'watch', 'fix'].includes(v?.s)).slice(0, 80).map(([k, v]) => [k, { s: v.s, at: isKey(v.at) ? v.at : '' }])),   // what was found at each weak point
+    sticker: Math.round(num(x.sticker, 0, 60, 0)),   // tyre pressure on the driver's door sticker (psi, cold)
     finesChecked: isKey(x.finesChecked) ? x.finesChecked : '',
     parked: x.parked && typeof x.parked === 'object' && (+x.parked.at > 0) ? { at: +x.parked.at, lat: Number.isFinite(+x.parked.lat) && x.parked.lat !== null && x.parked.lat !== '' ? +x.parked.lat : null, lon: Number.isFinite(+x.parked.lon) && x.parked.lon !== null && x.parked.lon !== '' ? +x.parked.lon : null, note: txt(x.parked.note, 80), photo: txt(x.parked.photo, 40) } : null,
     values: arr(x.values).filter(r => isKey(r.date) && +r.sar > 0).map(r => ({ date: r.date, sar: Math.round(num(r.sar, 0, 1e7, 0)), src: txt(r.src, 40) })).sort(byDate).slice(-40),
@@ -69,8 +71,8 @@ export const withX = (c, patch) => ({ ...c, x: { ...(c.x || {}), ...patch } });
 
 // ───────────────────────── tyres
 export const TREAD_LEGAL = 1.6, TREAD_NEW = 8;
-/** Recommended cold pressure (psi): the door-pillar sticker of a 2016 Camry says 35; others ask the sticker. */
-export const psiFor = (c) => c.model === 'camry-2016' ? 35 : 0;
+/** The cold pressure to compare with (psi): the number the owner read on the door sticker, never one of ours. 0 = not typed yet. */
+export const psiFor = (c) => c.x?.sticker || 0;
 /** The lowest tread at each reading, and when it will reach the legal 1.6 mm at the rate seen so far. */
 export function treadForecast(c, now = new Date()) {
   const pts = (c.x?.tyreLog || []).map(r => ({ date: r.date, mm: Math.min(...Object.values(r.tread || {})) })).filter(p => Number.isFinite(p.mm));
