@@ -17,12 +17,14 @@ export const tel = (n) => `tel:${String(n).replace(/\s/g, '')}`;
 export const today = () => keyOf(new Date());
 
 // ── the car on screen (several cars: chips at the top of each tab pick one)
-let carId = '';
+let carId = ''; const CAR_KEY = 'autolime.car';   // the car you picked stays picked after a refresh
+try { carId = localStorage.getItem(CAR_KEY) || ''; } catch {}
+const keepCar = (id) => { carId = id; try { localStorage.setItem(CAR_KEY, id); } catch {} };
 export function currentCar(s = S()) { const cars = L.carList(s); return cars.find(c => c.id === carId) || cars.find(c => c.model) || cars[0] || null; }
-export function pickCar(id) { carId = id; }
+export function pickCar(id) { keepCar(id); }
 export function carChips(s = S()) {
   const cars = L.carList(s); if (cars.length < 2) return null; const c = currentCar(s);
-  return h('div', { class: 'chips', style: { marginBottom: '10px' } }, cars.map(x => h('button', { class: `chip ${x.id === c.id ? 'sel' : ''}`, 'aria-pressed': String(x.id === c.id), onClick: () => { carId = x.id; ctx.render(); } }, `${x.icon} ${x.name}`)));
+  return h('div', { class: 'chips', style: { marginBottom: '10px' } }, cars.map(x => h('button', { class: `chip ${x.id === c.id ? 'sel' : ''}`, 'aria-pressed': String(x.id === c.id), onClick: () => { keepCar(x.id); ctx.render(); } }, `${x.icon} ${x.name}`)));
 }
 export function viewHead(title, ...right) { return h('div', { class: 'view-head' }, h('h1', {}, title), ...right); }
 

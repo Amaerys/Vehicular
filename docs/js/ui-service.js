@@ -9,7 +9,9 @@ import { ctx, S, dmy, kmT, sar, putCar, currentCar, carChips, viewHead, stat, ta
 import { visitSheet, planSheet, workshopSheet, tyreSheet, thumb } from './ui-sheets.js';
 import { planCard } from './ui-dash.js';
 
-let filter = 'all';
+let filter = 'all';   // stays as you left it, also after a refresh
+try { const v = localStorage.getItem('autolime.serviceView'); if (['all', 'due', 'unknown'].includes(v)) filter = v; } catch {}
+const saveView = () => { try { localStorage.setItem('autolime.serviceView', filter); } catch {} };
 export const serviceFilter = (f) => { filter = f; };
 export function renderService() {
   const s = S(), now = new Date(), c = currentCar(s);
@@ -17,6 +19,7 @@ export function renderService() {
   if (!c.model) return [viewHead('Service'), carChips(s), h('div', { class: 'card' }, 'Give this car a care plan on the Dash.')];
   const items = CC.plan(c, now), by = Object.fromEntries(items.map(x => [x.id, x])), hp = CC.health(items);
   const counts = { late: items.filter(CC.isLate).length, soon: items.filter(x => x.state === 'soon' || (x.state === 'late' && x.def.light)).length, unknown: items.filter(x => x.state === 'unknown').length };
+  saveView();
   const show = (st) => filter === 'all' || (filter === 'due' ? st.state === 'late' || st.state === 'soon' : filter === 'unknown' ? st.state === 'unknown' : true);
   const sticker = PH.photoList(s, { car: c.id, kind: 'sticker' })[0];
   return [viewHead('Service', h('button', { class: 'btn primary', onClick: () => visitSheet(c) }, '🔧 Log a service')), carChips(s),
