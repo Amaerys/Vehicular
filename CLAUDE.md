@@ -33,6 +33,7 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - Folders are found by tag, never by path. Never write into another app's folder.
 - The repo is public: no plate, VIN, policy number, names or phone numbers. Tests use `test/fixture.mjs` and `test/policy-sample.*` (made up). Real data arrives only through the owner's tap (migration, setup link, setup file).
 - Undo everywhere: `ctx.undoTo(before)`.
+- No emoji on any screen, in titles, lists or `status.json` (owner, 23/12/2026). Icons in data modules are names from `seventies.js`; an emoji saved in his data is shown through its map and never rewritten.
 - Simple by default: an optional feature is a toolbox tool (`extras.js TOOLS`), off unless switched on; never put a new one straight on a main screen.
 - UI: plain English, dd/mm/yyyy, metric, SAR, Arabic workshop words beside every part.
 - Look, "the garage dashboard" in motor-oil colours, no citrus orange (owner, 26/11/2026). Clean = "the sump" (used-oil black, faint sheen, oil-gold #f5b931 instruments; default), Paper = the workshop manual (cream, grid, oil-brown ink #5a3208), Arcade = 8-bit. Warning lights: soon = violet #a98bff, late = red, OK = green, never the gold. Saira Condensed for numbers, Manrope for text, Noto Kufi Arabic for Arabic. Logo "5A Refined": tyre with tread blocks, oil-slick ring, gold hub with five lug nuts (`design/logos5/A-refined.svg`). Corner fold, fitted peel under titles and pip in oil gold.
@@ -64,6 +65,7 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - Photo missing: `photos.js flush`; the record without `file` is still waiting on the phone that took it.
 
 ## Changes
+- 3.0 (23/12/2026): the new look. `ui-hero.js` puts the car on a stage (`stage.js`: seven Saudi places, one a day, in the light of the hour from the real sun and moon; `weather.js`: Open-Meteo for the middle of Riyadh, a switch in Settings > Look), a look inside it (`car-art.js`, parts lit by their state), and a panel laid out like the car's own (`dials.js`). Every emoji is gone: `art()`, `ic()`, `pic()` in `ui-kit.js` draw from `seventies.js` (one source for all apps, never edited here). `test/walk.mjs` fails on an emoji on any screen.
 - 2.4 (23/12/2026): sign in from the top button, one sign-in for the family (`quiet.js`), a release is taken whole or not at all (`sw.js`, `updates.js`), the lab page.
 - 2.3 (23/12/2026): Fuel opens ready to type, the keyboard's own key walks litres, money, odometer, saved; either number is enough; "Renewed ✓" on each renewal; sheets stay above the keyboard; faster start on a weak signal. `test/taps.mjs`.
 - 2.2 (23/12/2026): the calm return (`checkin.js`, `ui-checkin.js`), light jobs, dates for Citrus. `test/checkin.mjs`.
