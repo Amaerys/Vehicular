@@ -9,19 +9,21 @@ import * as AN from './anatomy.js';
 import * as GA from './garage.js';
 import * as OBD from './obd.js';
 import * as NZ from './noises.js';
-import { knowView, counterView, knowTab, fairText } from './ui-know.js';
+import { knowView, counterView, knowTab, fairText, weakFor, bigSay } from './ui-know.js';
 import { lightsView } from './ui-lights.js';
 import { ctx, S, field, dmy, sar, currentCar, carChips, viewHead, tag, undoToast, tel, careRow, art, ic, pic } from './ui-kit.js';
 import { itemSheet } from './ui-sheets.js';
 
+const KEEP = 'autolime.garagePart', keep = (p) => { part = p; try { localStorage.setItem(KEEP, p); } catch {} };   // the page you left open is the page you find
 let part = 'lights', codeQ = '', symId = '', picks = [], anView = 'bay', game = null, cmp = new Set();
 const PARTS = [['lights', 'warn', 'Dash lights', 'stop, go or wait'], ['noises', 'ear', 'Something wrong', 'noise, smell, leak, smoke'], ['counter', 'chat', 'At the counter', 'Arabic, prices, tricks'], ['camry', 'car', 'Your Camry', 'figures and weak points'], ['shops', 'wrench', 'Workshops', 'and quotes side by side'], ['codes', 'checkengine', 'Codes', 'engine light in plain words'], ['anatomy', 'search', 'Anatomy', 'every part, in Arabic too']], ALWAYS = ['lights', 'counter', 'shops'];
-export function garagePart(p) { if (PARTS.some(x => x[0] === p)) part = p; }
+try { const v = localStorage.getItem(KEEP); if (PARTS.some(x => x[0] === v)) part = v; } catch {}
+export function garagePart(p) { if (PARTS.some(x => x[0] === p)) keep(p); }
 export function renderGarage() {
   const s = S(), c = currentCar(s), tiles = PARTS.filter(([id]) => ALWAYS.includes(id) || (id === 'camry' ? c?.model === 'camry-2016' : CZ.on(s, id)));
   if (!tiles.some(t => t[0] === part)) part = 'lights';
   return [viewHead('Garage'), carChips(s),
-    tiles.length > 1 ? h('div', { class: 'garage-tiles', role: 'tablist', style: { '--n': tiles.length } }, tiles.map(([id, key, t, sub]) => h('button', { class: `gt ${part === id ? 'active' : ''}`, role: 'tab', 'aria-selected': String(part === id), onClick: () => { part = id; ctx.render(); } }, h('span', {}, art(key, { size: 28 })), h('b', {}, t), h('small', {}, sub)))) : null,
+    tiles.length > 1 ? h('div', { class: 'garage-tiles', role: 'tablist', style: { '--n': tiles.length } }, tiles.map(([id, key, t, sub]) => h('button', { class: `gt ${part === id ? 'active' : ''}`, role: 'tab', 'aria-selected': String(part === id), onClick: () => { keep(id); ctx.render(); } }, h('span', {}, art(key, { size: 28 })), h('b', {}, t), h('small', {}, sub)))) : null,
     ...(part === 'codes' ? codesView(c) : part === 'noises' ? noisesView(c) : part === 'anatomy' ? anatomyView(c) : part === 'lights' ? lightsView(c) : part === 'camry' ? knowView(c) : part === 'counter' ? counterView() : [h('div', { class: 'wide pair' }, shopsView(s, c)), ...EXU.tabTools('garage', c)]), EXU.toolsHint('garage')];
 }
 
@@ -105,13 +107,15 @@ function noisesView(c) {
   const sym = NZ.symptom(symId);
   if (!sym) return [h('div', { class: 'card' }, h('div', { class: 'title' }, 'What are you noticing?'), h('div', { class: 'tiny dim', style: { marginBottom: '8px' } }, 'Pick the closest. One or two questions, then the likely causes in order, how urgent, and what to tell the workshop in Arabic.'),
     ...NZ.GROUPS.map(([g, label, key]) => h('div', { style: { marginBottom: '10px' } }, h('div', { class: 'tiny dim', style: { margin: '4px 0' } }, ic(key, label)), h('div', { class: 'sym-grid' }, NZ.SYMPTOMS.filter(x => x.group === g).map(x => h('button', { class: 'item', onClick: () => { symId = x.id; picks = []; ctx.render(); } }, h('span', { class: 'ii' }, pic(x.icon)), h('span', { class: 'im' }, h('span', { class: 'in' }, x.title))))))))];
-  const step = sym.ask && picks.length < sym.ask.length ? sym.ask[picks.length] : null, res = step ? null : NZ.answer(sym, picks), lv = res ? OBD.LEVELS[res.level] : null;
+  const step = sym.ask && picks.length < sym.ask.length ? sym.ask[picks.length] : null, res = step ? null : NZ.answer(sym, picks), lv = res ? OBD.LEVELS[res.level] : null, known = res ? weakFor(c, res.care, 3) : [], prices = res ? res.care.map(id => [id, fairText(id)]).filter(x => x[1]) : [];
   return [h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('span', { class: 'ic' }, pic(sym.icon)), h('div', { class: 'title grow' }, sym.title), h('button', { class: 'btn sm ghost', onClick: () => { symId = ''; picks = []; ctx.render(); } }, '← All')),
     step ? [h('div', { class: 'small', style: { fontWeight: 700, margin: '6px 0' } }, step.q), h('div', { class: 'rows' }, step.options.map(([id, l]) => h('button', { class: 'item', onClick: () => { picks = [...picks, id]; ctx.render(); } }, h('span', { class: 'im' }, h('span', { class: 'in' }, l)), h('span', { class: 'arrow' }, '→'))))]
       : [h('div', { class: 'row', style: { margin: '6px 0' } }, h('span', { class: `lvl ${res.level}` }, lv.label), h('span', { class: 'tiny dim grow' }, lv.say)),
         h('div', { class: 'an-sec' }, h('b', {}, 'Most likely'), h('ol', { class: 'small', style: { margin: 0, paddingLeft: '18px' } }, res.causes.map(x => h('li', {}, x)))),
         h('div', { class: 'an-sec' }, h('b', {}, 'Check'), ...res.check.map(x => h('div', { class: 'small' }, x))),
-        h('div', { class: 'an-sec' }, h('b', {}, 'Tell the workshop'), h('div', { class: 'ar', lang: 'ar', dir: 'rtl', style: { fontSize: '1.3rem', fontWeight: 700 } }, sym.ar)),
+        h('div', { class: 'an-sec' }, h('b', {}, 'Tell the workshop'), h('button', { class: 'item say', onClick: () => bigSay(sym.title, sym.ar, '') }, h('span', { class: 'im' }, h('span', { class: 'in ar', lang: 'ar', dir: 'rtl' }, sym.ar), h('span', { class: 'id' }, 'Tap to show it big')))),
+        known.length ? h('div', { class: 'an-sec' }, h('b', {}, 'Known on this Camry'), h('div', { class: 'rows' }, known)) : null,
+        prices.length ? h('div', { class: 'an-sec' }, h('b', {}, 'Fair in Riyadh, SAR'), ...prices.map(([id, t]) => h('div', { class: 'small' }, h('b', {}, CC.ITEMS[id].label), ` ${t}`))) : null,
         c?.model && res.care.length ? h('div', { class: 'rows' }, res.care.map(id => careRow(c, CC.itemState(c, id)))) : null,
         sym.ask ? h('button', { class: 'btn sm ghost', style: { marginTop: '8px' }, onClick: () => { picks = []; ctx.render(); } }, 'Answer again') : null])];
 }

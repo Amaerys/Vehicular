@@ -75,7 +75,14 @@ export const SRC = [
   ["baa.sa","https://www.baa.sa/car-inspection-guide/"],
   ["Remas Center, Riyadh","https://remascenter.com/services"],
   ["Sathaa KSA, Riyadh towing","https://sathaa-ksa.com/"],
-  ["Hammilha towing guide 2026","https://hammilha.com/blog/flatbed-towing-prices-saudi-guide"]
+  ["Hammilha towing guide 2026","https://hammilha.com/blog/flatbed-towing-prices-saudi-guide"],
+  ["Umm Al-Qura official gazette fee table","https://www.uqn.gov.sa/details?p=20977"],
+  ["MVPI official FAQ","https://mvpi.com.sa/ar/%D8%A3%D8%B3%D8%A6%D9%84%D8%A9-%D9%85%D8%AA%D9%83%D8%B1%D8%B1%D8%A9"],
+  ["Motory KSA fahas article","https://ksa.motory.com/ar/%D8%A7%D9%84%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%D9%81%D8%AD%D8%B5-%D9%81%D9%86%D9%8A-%D8%AF%D9%88%D8%B1%D9%8A-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9/"],
+  ["ArabWheels fahas guide","https://www.arabwheels.sa/blog/en/how-to-pass-fahas-saudi-arabia-2026/"],
+  ["Trends-G: list of inspection items","https://www.trends-g.com/2024/12/blog-post_24.html"],
+  ["Aramco retail fuels","https://www.aramco.com/ar/what-we-do/energy-products/retail-fuels"],
+  ["YallaMotor KSA fuel prices","https://www.yallamotor.com/ar/news/fuel-prices-ksa-december-2026-ar-55970"]
 ];
 /** [what, group, low, high (SAR), kind: genuine | aftermarket | package | labour, care item, note, date, sources] */
 export const PRICES = [
@@ -239,7 +246,7 @@ export const SAY = [
   ["When they say something is broken","وش اللي خلاك متأكد إنها خربانة؟ وريني على السيارة.","wesh illi khallak mit'akkid innaha kharbana? warrni 'ala as-sayyara","What makes you sure it is broken? Show me on the car."],
   ["Gearbox oil: method","زيت القير تفريغ وتعبئة بس، لا تسوي تنظيف بالجهاز.","zait al-geer tafreegh w ta'bi'a bas, la tsawwi tandheef bil-jihaz","Gearbox oil: drain and fill only, no machine flush."],
   ["Gearbox oil: which fluid","أبي زيت قير تويوتا WS الأصلي بس، وافتح العلبة قدامي.","abi zait geer Toyota WS al-asli bas, w iftah al-'ilba giddami","Only genuine Toyota WS fluid, and open the can in front of me."],
-  ["Engine oil","حط زيت 0W-20 تخليقي بالكامل. كم لتر حطيت؟","hutt zait zero-w-'ishreen takhleegi bil-kamil. kam litir hattait?","Use fully synthetic 0W-20. How many litres did you put in?"],
+  ["Engine oil","حط زيت 5W-30 تخليقي بالكامل، والعلبة مقفلة قدامي. كم لتر حطيت؟","hutt zait five-w-thalatheen takhleegi bil-kamil, wal-'ilba magfoola giddami. kam litir hattait?","Use fully synthetic 5W-30, from a sealed can in front of me. How many litres did you put in?"],
   ["When the wheels go back on","شد صواميل الكفرات باليد بمفتاح العزم، مو بمسدس الهواء.","shidd sawameel al-kafarat bil-yad bi miftah al-'azm, mu bi musaddas al-hawa","Tighten the wheel nuts by hand with a torque wrench, not the air gun."],
   ["When you suspect a leak","فيه تهريب؟ من وين بالضبط؟ وهو تهريب ولا بس ترشيح؟","feeh tahreeb? min wain biz-zabt? w hu tahreeb walla bas tarsheeh?","Is there a leak? From where exactly? Is it a real leak or just a seep?"],
   ["When you are not at the workshop","صورها لي وأرسلها واتساب قبل ما تسوي شي.","sawwirha li w arsilha WhatsApp gabl ma tsawwi shay","Take a photo and send it on WhatsApp before you do anything."],

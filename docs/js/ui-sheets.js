@@ -12,6 +12,7 @@ import * as EX from './extras.js';
 import * as PA from './papers.js';
 import * as CZ from './custom.js';
 import { receiptButton } from './ui-extras.js';
+import { weakFor, fairText, toCounter } from './ui-know.js';
 import { ctx, S, field, dmy, kmT, sar, putCar, undoToast, tel, plateParts, colourName, careRow, tag, art, ic, pic, signKey } from './ui-kit.js';
 
 const sheet = (content, cls = '') => { const b = ctx.sheet(content); if (cls) b.box.classList.add(...cls.split(' ')); return b; };
@@ -27,12 +28,15 @@ export function itemSheet(c, id) {
   const inPlan = !!c.plan?.items?.includes(id);
   const togglePlan = () => { const items = inPlan ? c.plan.items.filter(x => x !== id) : [...(c.plan?.items || []), id]; putCar({ ...c, plan: items.length ? { ...(c.plan || {}), date: c.plan?.date || '', note: c.plan?.note || '', added: (c.plan?.added || []).filter(x => items.includes(x)), items: CC.ITEM_ORDER.filter(x => items.includes(x)) } : null }); box.close(); ctx.render(); toast(inPlan ? 'Taken off the plan' : 'Added to the planned service', 'ok'); };
   const prices = GA.priceHistory(s, c.id, id).slice(0, 6), where = AN.partsFor(id), photos = PH.photoList(s, { car: c.id }).filter(p => p.item === id).slice(0, 6);
+  const weak = weakFor(c, [id]), fair = fairText(id);
   const whereBox = where.length ? whereMap(where) : null;
   const box = sheet([h('h2', {}, ic(def.icon, def.label)), def.ar ? h('div', { class: 'ar', lang: 'ar', dir: 'rtl', style: { fontSize: '1.35rem', fontWeight: 700, marginBottom: '6px' } }, def.ar) : null, (() => { const w = CZ.on(s, 'warranty') ? EX.coveredNow(c, id, now) : null; return w ? h('div', { class: 'banner ok', style: { marginBottom: '6px' } }, ic('shield', `Under warranty until ${dmy(w.until)}${w.part ? ` (${w.part})` : ''} — go back to the workshop first.`)) : null; })(), h('div', { class: 'small' }, def.what),
     CC.PARTS[id] && CC.PARTS[id] !== '—' ? h('div', { class: 'note' }, h('b', {}, 'Ask for: '), CC.PARTS[id]) : null, h('div', { class: 'tiny dim', style: { margin: '4px 0 10px' } }, def.why),
     h('div', { class: `item st-${st.state}`, style: { cursor: 'default' } }, h('span', { class: 'ii' }, pic(st.state === 'late' ? 'stop' : st.state === 'soon' ? 'warn' : st.state === 'ok' ? 'done' : 'question')), h('span', { class: 'im' }, h('span', { class: 'in' }, st.state === 'unknown' ? 'Not set up yet' : CC.dueText(st, dmy)), st.last ? h('span', { class: 'id' }, `Last done ${dmy(st.last)}${st.lastKm ? ` at ${kmT(st.lastKm)}` : ''}${st.count ? ` · ${st.count}× logged` : ''}`) : null)),
     foot(h('button', { class: 'btn primary grow', onClick: done }, 'Done today ✓'), def.days ? null : h('button', { class: 'btn', onClick: togglePlan }, inPlan ? ic('calendar', 'Off the plan') : ic('calendar', 'Add to plan'))),
+    fair ? h('div', { class: 'an-sec' }, h('b', {}, 'Fair in Riyadh, SAR'), h('span', { class: 'small' }, fair), h('button', { class: 'btn sm ghost', onClick: () => { box.close(); toCounter('price'); ctx.go('garage', 'counter'); } }, 'All prices')) : null,
     prices.length ? h('div', { class: 'an-sec' }, h('b', {}, 'What it has cost'), ...prices.map(p => h('div', { class: 'row small' }, h('span', { class: 'n', style: { minWidth: '72px' } }, dmy(p.date)), h('span', { class: 'grow' }, [p.where, p.part].filter(Boolean).join(' · ') || (p.paid ? 'paid' : 'quoted')), tag(p.paid ? 'ok' : 'sug', p.paid ? 'paid' : 'quote'), h('b', { class: 'n' }, sar(p.price))))) : null,
+    weak.length ? h('div', { class: 'an-sec' }, h('b', {}, 'Known on this Camry'), h('div', { class: 'rows' }, weak)) : null,
     whereBox ? h('div', { class: 'an-sec' }, h('b', {}, 'Where it is'), whereBox) : null,
     CC.VOICES[id] ? h('details', { class: 'adv' }, h('summary', { class: 'small' }, 'What Toyota, Saudi workshops and owners say'), ...CC.VOICES[id].map(([who, say]) => h('div', { class: 'an-sec' }, h('b', {}, who), h('span', { class: 'small' }, say)))) : null,
     photos.length ? h('div', { class: 'wallet', style: { margin: '8px 0' } }, photos.map(p => thumb(p))) : null,

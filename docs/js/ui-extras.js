@@ -91,9 +91,10 @@ function treadSheet(c) {
   const d = date(), ins = {}; const row = (w) => { ins[w] = { t: num({ max: 12, placeholder: 'mm', 'aria-label': `${EX.WHEEL_NAME[w]} tread mm` }), p: num({ max: 80, placeholder: 'psi', 'aria-label': `${EX.WHEEL_NAME[w]} pressure psi` }) }; return h('div', { class: 'grid3' }, h('span', { class: 'small' }, EX.WHEEL_NAME[w]), ins[w].t, ins[w].p); };
   const err = h('div', { class: 'err', role: 'alert' });
   const stk = num({ max: 60, value: c.x?.sticker || '', placeholder: 'psi', 'aria-label': 'Pressure on the door sticker (psi)' });
-  const box = sheet([h('h2', {}, ic('tyre', 'Tyre reading')), h('div', { class: 'small muted' }, 'Tread in mm (new ≈ 8, legal limit 1.6). Pressure cold, before driving.'), field('Date', d), ...['FL', 'FR', 'RL', 'RR'].map(row), err,
+  const box = sheet([h('h2', {}, ic('tyre', 'Tyre reading')), h('div', { class: 'small muted' }, 'Tread in mm (new ≈ 8, legal limit 1.6). Pressure cold, before driving.'), field('Date', d), ...['FL', 'FR', 'RL', 'RR'].map(row), field('On the sticker in the driver’s door (once)', stk), err,
     foot(h('button', { class: 'btn primary grow', onClick: () => {
       const tread = {}, psi = {}; for (const [w, x] of Object.entries(ins)) { if (+x.t.value) tread[w] = +x.t.value; if (+x.p.value) psi[w] = +x.p.value; }
+      if (!Object.keys(tread).length && !Object.keys(psi).length && +stk.value) { saveX(c, { sticker: +stk.value }, 'Sticker pressure saved'); box.close(); return; }
       if (!Object.keys(tread).length && !Object.keys(psi).length) { err.textContent = 'Type at least one number'; return; }
       saveX(c, { sticker: +stk.value || c.x?.sticker || 0, tyreLog: [...(c.x?.tyreLog || []), { date: d.value, tread, psi }] }, 'Tyre reading saved'); box.close(); } }, 'Save'), cancel(() => box))]);
 }

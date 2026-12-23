@@ -374,6 +374,7 @@ ol.how { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 8px; } ol.h
 .lights { display: grid; gap: 6px; }
 .shop { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 13px; background: var(--card2); border: 1px solid var(--line); cursor: pointer; width: 100%; color: var(--text); font: inherit; text-align: left; }
 .garage-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; margin-bottom: var(--gap); }
+@media (max-width: 899px) { .garage-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; } .garage-tiles .gt { padding: 10px 3px 9px; justify-items: center; align-content: start; text-align: center; gap: 6px; } .garage-tiles .gt small { display: none; } .garage-tiles .gt b { font: 700 .82rem/1.15 var(--font); text-transform: none; letter-spacing: 0; } }
 .gt { display: grid; gap: 4px; padding: 14px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-align: left; font: inherit; cursor: pointer; box-shadow: var(--shadow); }
 .gt.active { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
 .gt span { font-size: 1.5rem; } .gt b { font: 700 1.05rem var(--num); text-transform: uppercase; letter-spacing: .05em; } .gt small { color: var(--muted); font-size: .76rem; }

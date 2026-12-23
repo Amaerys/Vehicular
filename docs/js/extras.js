@@ -72,6 +72,8 @@ export const withX = (c, patch) => ({ ...c, x: { ...(c.x || {}), ...patch } });
 // ───────────────────────── tyres
 export const TREAD_LEGAL = 1.6, TREAD_NEW = 8;
 /** The cold pressure to compare with (psi): the number the owner read on the door sticker, never one of ours. 0 = not typed yet. */
+/** No sticker typed in yet: under this a cold tyre is low on any version of the car. */
+export const LOW_PSI = 29;
 export const psiFor = (c) => c.x?.sticker || 0;
 /** The lowest tread at each reading, and when it will reach the legal 1.6 mm at the rate seen so far. */
 export function treadForecast(c, now = new Date()) {
@@ -90,7 +92,7 @@ export function treadForecast(c, now = new Date()) {
 export function pressureIssues(c) {
   const r = [...(c.x?.tyreLog || [])].reverse().find(x => Object.keys(x.psi || {}).length); if (!r) return [];
   const rec = psiFor(c), out = [];
-  for (const w of WHEELS) if (rec && r.psi[w] && r.psi[w] < rec - 3) out.push(`${WHEEL_NAME[w]} ${r.psi[w]} psi (should be ${rec})`);
+  for (const w of WHEELS) if (rec && r.psi[w] && r.psi[w] < rec - 3) out.push(`${WHEEL_NAME[w]} ${r.psi[w]} psi (should be ${rec})`); else if (!rec && r.psi[w] && r.psi[w] < LOW_PSI) out.push(`${WHEEL_NAME[w]} ${r.psi[w]} psi, too low for this car`);
   for (const [a, b] of [['FL', 'FR'], ['RL', 'RR']]) if (r.psi[a] && r.psi[b] && Math.abs(r.psi[a] - r.psi[b]) > 3) out.push(`${WHEEL_NAME[a]} and ${WHEEL_NAME[b]} differ by ${r1(Math.abs(r.psi[a] - r.psi[b]))} psi`);
   return out;
 }

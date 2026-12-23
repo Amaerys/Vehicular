@@ -95,16 +95,3 @@ export function search(q, n = 12) {
   const code = normalise(w); if (code) return [lookup(code)];
   return Object.values(CODES).filter(c => `${c.code} ${c.title} ${c.causes.join(' ')} ${c.ar}`.toLowerCase().includes(w)).slice(0, n);
 }
-/** Lights on the dashboard and what they ask of you (no code reader needed). */
-export const LIGHTS = [
-  { icon: 'thermometer', name: 'Temperature (red)', level: 'stop', say: 'Engine overheating. AC off, heater on full, pull over when safe and switch off. Never open the radiator cap hot. Check the coolant once cold.' },
-  { icon: 'oil', name: 'Oil pressure (red oil can)', level: 'stop', say: 'Stop the engine now: no oil pressure wrecks it in minutes. Check the dipstick; don’t drive until it is found.' },
-  { icon: 'battery', name: 'Charging (red battery)', level: 'soon', say: 'The alternator isn’t charging: you are running on the battery. Turn off the AC and radio and drive straight to a workshop. If the temperature climbs too, the belt is gone: stop, it also drives the water pump.' },
-  { icon: 'stop', name: 'Brake (red, “!” in a circle)', level: 'stop', say: 'Handbrake still on, or the brake fluid is low (worn pads or a leak). If the pedal feels soft, don’t drive.' },
-  { icon: 'checkengine', name: 'Check engine (amber, steady)', level: 'soon', say: 'A fault is stored. Read the code (any OBD reader) and look it up here. Check the fuel cap first.' },
-  { icon: 'warn', name: 'Check engine (flashing)', level: 'stop', say: 'Misfiring badly: unburnt fuel is overheating the catalytic converter. Slow down, no hard acceleration, and get it seen today.' },
-  { icon: 'abs', name: 'ABS (amber)', level: 'soon', say: 'Normal brakes still work, but not the anti-lock. Usually a wheel speed sensor.' },
-  { icon: 'tyre', name: 'Tyre pressure (amber “!” in a tyre)', level: 'soon', say: 'A tyre is low: check all four cold. On older Camrys a TPMS sensor battery can keep it on with good pressures.' },
-  { icon: 'car', name: 'Slip / VSC (amber car with skid lines)', level: 'soon', say: 'Flashing: stability control is working (slippery road). Steady with “VSC”: often follows a check-engine fault.' },
-  { icon: 'person', name: 'Airbag (red seated person)', level: 'soon', say: 'An airbag may not fire in a crash. Get it read soon; never probe the wiring yourself.' },
-];

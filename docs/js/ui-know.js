@@ -66,9 +66,13 @@ export function knowView(c) {
   return [chips([['figures', 'Figures'], ['weak', 'Weak points'], ['opinions', 'Two opinions'], ['not', 'Doesn’t need'], ['recalls', 'Recalls']], tab, (t) => { tab = t; q = ''; }), ['figures', 'weak'].includes(tab) ? h('div', { class: 'card tight' }, find) : null, box, h('div', { class: 'tiny dim' }, 'Read in December 2026. The Gulf handbook of 2016 was not online, so where countries differ the car’s own sticker, stamp or handbook wins.')];
 }
 
+/** The known weak points that touch one care item, for its sheet. */
+export const weakFor = (c, ids, max = 9) => c?.model === 'camry-2016' ? K.WEAK.filter(w => w.care.some(id => ids.includes(id))).slice(0, max).map(w => fold(null, w.title, w.signs, urg(w.urgency), ...weakBody(w))) : [];
+export const toCounter = (t) => { ctab = t; };
+
 // ───────────────────────── Garage › At the counter
 let ctab = 'say', wq = '';
-const bigSay = (en, ar, how) => { const { box, close } = ctx.sheet([h('div', { class: 'say-big', lang: 'ar', dir: 'rtl' }, ar), h('div', { class: 'small muted', style: { textAlign: 'center' } }, how), h('div', { class: 'small', style: { textAlign: 'center', marginTop: '6px' } }, en), h('div', { class: 'row wrap sh-foot' }, h('button', { class: 'btn primary grow', onClick: () => close() }, 'Close'), copyBtn(ar, 'Arabic'))]); box.classList.add('say-sheet'); };
+export const bigSay = (en, ar, how) => { const { box, close } = ctx.sheet([h('div', { class: 'say-big', lang: 'ar', dir: 'rtl' }, ar), h('div', { class: 'small muted', style: { textAlign: 'center' } }, how), h('div', { class: 'small', style: { textAlign: 'center', marginTop: '6px' } }, en), h('div', { class: 'row wrap sh-foot' }, h('button', { class: 'btn primary grow', onClick: () => close() }, 'Close'), copyBtn(ar, 'Arabic'))]); box.classList.add('say-sheet'); };
 const KIND = { genuine: 'genuine part', aftermarket: 'commercial part', package: 'done, all in', labour: 'labour only' };
 export const money = (lo, hi) => Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}` : `${Math.round(lo)} to ${Math.round(hi)}`;
 /** Fair prices for one part of the plan: ["commercial part 70 to 115", …] */
