@@ -36,7 +36,7 @@ function renewCard(c, r, open) {
     r.id === 'insurance' && c.ins?.perks?.some(p => /loyal/i.test(p)) ? h('div', { class: 'note' }, ic('gem', 'Your policy mentions a loyalty discount for renewing before it ends.')) : null);
 }
 const renewOpen = {};
-const perkIcon = (p) => /tow/i.test(p) ? 'pickup' : /battery/i.test(p) ? 'battery' : /fuel/i.test(p) ? 'fuel' : /tyre/i.test(p) ? 'tyre' : /taxi/i.test(p) ? 'taxi' : /loyal/i.test(p) ? 'gem' : /claim/i.test(p) ? 'star' : '✓';
+const perkIcon = (p) => /tow/i.test(p) ? 'pickup' : /battery/i.test(p) ? 'battery' : /fuel/i.test(p) ? 'fuel' : /tyre/i.test(p) ? 'tyre' : /taxi/i.test(p) ? 'taxi' : /loyal/i.test(p) ? 'gem' : /claim/i.test(p) ? 'star' : 'done';
 function insCard(c, now) {
   const i = c.ins, days = L.daysUntil(c.insurance, now);
   if (!i) return h('button', { class: 'card cta', onClick: () => insSheet(c) }, h('span', { class: 'ic' }, pic('shield')), h('span', { class: 'grow' }, h('b', {}, 'Insurance'), h('span', { class: 'tiny dim' }, ' · read your policy PDF: the cover, the helpline, the extras and the renewal date')), h('span', { class: 'arrow' }, '+'));
@@ -46,7 +46,7 @@ function insCard(c, now) {
     c.insurance ? h('div', { class: 'period' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, i.start ? dmy(i.start) : ''), h('b', {}, days < 0 ? `Expired ${-days} d ago` : `${days} days left`), h('span', { class: 'grow', style: { textAlign: 'right' } }, dmy(c.insurance))), h('span', { class: `bar ${days < 0 ? 'late' : days <= 21 ? 'soon' : ''}` }, h('i', { style: { width: `${Math.round(used * 100)}%` } }))) : null,
     third ? h('div', { class: 'note warn' }, h('b', {}, 'Third party only. '), 'It pays for damage you cause to others', i.limit ? ` (${i.limit.replace(/^Up to /, 'up to ').replace(' for damage to others', '')})` : '', ' — repairs to your own car, theft and fire are not covered. A comprehensive policy would cover those.') : i.kind === 'comp' ? h('div', { class: 'note' }, 'Comprehensive: your own car is covered too, after the deductible.') : null,
     h('div', { class: 'stats' }, i.premium != null ? stat(i.premium.toLocaleString('en'), 'SAR a year') : null, i.deductible != null ? stat(i.deductible.toLocaleString('en'), 'SAR deductible') : null, i.repair ? stat(i.repair, third ? 'repairs to the other car' : 'repairs') : null),
-    i.perks?.length ? h('div', { class: 'chips', style: { marginTop: '8px' } }, i.perks.map(p => h('span', { class: 'chip static' }, perkIcon(p), ' ', p))) : null,
+    i.perks?.length ? h('div', { class: 'chips', style: { marginTop: '8px' } }, i.perks.map(p => h('span', { class: 'chip static' }, ic(perkIcon(p), p)))) : null,
     h('div', { class: 'row wrap', style: { marginTop: '10px' } }, i.phone ? h('a', { class: 'btn primary', href: tel(i.phone) }, ic('phone', `${i.phone}`)) : null, h('button', { class: 'btn', onClick: () => accidentSheet(c) }, ic('police', 'If you have an accident'))));
 }
 function driverCard(now) {

@@ -39,7 +39,7 @@ export function toolboxCard() {
 export function toolsHint(tab) {
   const ts = EX.toolsFor(tab); if (!ts.length) return null;
   const on = CZ.allOn(S()), k = ts.filter(t => on[t.id]).length;
-  return h('button', { class: 'tools-hint wide', onClick: () => toolsSheet(tab) }, h('span', { 'aria-hidden': 'true' }, 'toolbox'), ` Tools for ${EX.TAB_NAME[tab]} · ${k} of ${ts.length} on`);
+  return h('button', { class: 'tools-hint wide', onClick: () => toolsSheet(tab) }, art('toolbox'), ` Tools for ${EX.TAB_NAME[tab]} · ${k} of ${ts.length} on`);
 }
 export function toolsSheet(tab) {
   const list = h('div', { class: 'tool-group' });
