@@ -3,6 +3,7 @@
 import { h, toast, keyOf, fromKey, fmtDate } from './util.js';
 import * as L from './car.js';
 import * as CC from './carcare.js';
+import { signSvg } from './seventies.js';
 
 export let ctx = null;
 export function initKit(c) { ctx = c; }
@@ -29,6 +30,8 @@ export function carChips(s = S()) {
 export function viewHead(title, ...right) { return h('div', { class: 'view-head' }, h('h1', {}, title), ...right); }
 
 // ── small builders
+/** A drawing from the family's print set, by key or by an emoji saved in the data (never rewritten there). Beside words it is decoration; alone it needs a label. */
+export function art(key, { size = 22, label = '', cls = '' } = {}) { const s = h('span', { class: `art ${cls}` }); s.innerHTML = signSvg(key, { size, label }); return s; }
 export const stat = (n, l, cls = '') => h('div', { class: `stat ${cls}` }, h('b', { class: 'n' }, n), h('span', {}, l));
 export const tag = (cls, text) => h('span', { class: `tag ${cls}` }, text);
 export const copyBtn = (text, label) => h('button', { class: 'btn sm ghost', 'aria-label': `Copy ${label}`, title: `Copy ${label}`, onClick: async () => { try { await navigator.clipboard.writeText(text); toast(`${label} copied`, 'ok'); } catch { toast(text); } } }, '⧉');
@@ -63,33 +66,7 @@ export function plateBadge(c) {
     h('div', { class: 'kp-strip' }, h('span', {}, 'السعودية'), h('b', {}, 'KSA')));
 }
 
-// ── instruments
-const pt = (a, r, cx = 100, cy = 100) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
-const arc = (a0, a1, r) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
-/**
- * A dial like the tachometer: value 0–1 sweeps 240° (lower-left round the top to lower-right). opts: { label, read, sub,
- * ticks: [labels], red: [from, to] fractions shaded red, tone: 'good'|'mid'|'bad', small }.
- */
-export function gauge(frac, { read = '', sub = '', ticks = [], red = null, tone = 'good', small = false, label = '', off = false } = {}) {
-  const A0 = 150, A1 = 390, f = Math.max(0, Math.min(1, frac ?? 0)), ang = A0 + (A1 - A0) * f;
-  const n = Math.max(2, ticks.length), parts = [];
-  for (let i = 0; i <= (n - 1) * 5; i++) { const fr = i / ((n - 1) * 5), a = A0 + (A1 - A0) * fr, big = i % 5 === 0, isRed = red && fr >= red[0] - 1e-6 && fr <= red[1] + 1e-6; const [x0, y0] = pt(a, big ? 70 : 74), [x1, y1] = pt(a, 80); parts.push(`<line class="g-tick ${big ? 'big' : ''} ${isRed ? 'red' : ''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`); if (big && ticks[i / 5] !== undefined && !small) { const [lx, ly] = pt(a, 59); parts.push(`<text class="g-lab" x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle">${ticks[i / 5]}</text>`); } }
-  const [nx, ny] = pt(ang, small ? 56 : 62);
-  const svg = `<svg viewBox="0 0 200 172" aria-hidden="true"><path class="g-track" d="${arc(A0, A1, 88)}" stroke-width="8"/><path class="g-val" d="${arc(A0, A1, 88)}" stroke-width="8" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${(100 - f * 100).toFixed(1)}"/>${parts.join('')}<line class="g-needle" x1="100" y1="100" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/><circle class="g-hub" cx="100" cy="100" r="7"/><ellipse class="pip" cx="${pt(ang, 96)[0].toFixed(1)}" cy="${pt(ang, 96)[1].toFixed(1)}" rx="3.2" ry="4.4" transform="rotate(${(ang + 90).toFixed(0)} ${pt(ang, 96)[0].toFixed(1)} ${pt(ang, 96)[1].toFixed(1)})"/></svg>`;
-  const el = h('div', { class: `gauge ${tone} ${small ? 'small' : ''} ${off ? 'off' : ''}`, role: 'img', 'aria-label': `${label}: ${read} ${sub}`.trim() });
-  el.innerHTML = svg; el.append(h('div', { class: 'g-read' }, h('b', {}, read), h('small', {}, sub)));
-  return el;
-}
-/** The odometer as a mechanical roller: each digit rolls up to its place when it is drawn. */
-export function odometer(km, { guessed = false } = {}) {
-  const digits = String(Math.max(0, Math.round(km || 0))).padStart(6, '0').split('');
-  const el = h('div', { class: 'odo', role: 'img', 'aria-label': `${guessed ? 'About ' : ''}${Math.round(km || 0).toLocaleString('en')} km` });
-  if (!km) { el.setAttribute('aria-label', 'No odometer reading yet'); el.classList.add('blank'); el.append(...digits.map(() => h('span', { class: 'dg' }, h('span', {}, h('i', {}, '–')))), h('span', { class: 'unit' }, 'KM')); return el; }
-  for (const d of digits) { const col = h('span', {}, ...Array.from({ length: 10 }, (_, i) => h('i', {}, String(i)))); el.append(h('span', { class: 'dg' }, col)); col.dataset.to = d; }
-  el.append(h('span', { class: 'unit' }, 'KM'));
-  requestAnimationFrame(() => requestAnimationFrame(() => { for (const col of el.querySelectorAll('.dg > span')) col.style.transform = `translateY(-${+col.dataset.to * 1.45}em)`; }));
-  return el;
-}
+// ── the warning lights
 const ICONS = {
   oil: '<path d="M2.5 13.5h11.5l6-5 2 1.5-7.5 7.5H6z"/><path d="M6 13.5v-3h5v3M8.5 10.5V8.5"/><path d="M21 15.5c0 1-.6 1.8-1.3 1.8s-1.2-.8-1.2-1.8.7-2 1.2-2.6c.5.6 1.3 1.6 1.3 2.6z"/>',
   brake: '<circle cx="12" cy="12" r="6"/><path d="M12 9v3.5M12 15v.01"/><path d="M4.5 6.5a9 9 0 0 0 0 11M19.5 6.5a9 9 0 0 1 0 11"/>',

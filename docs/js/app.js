@@ -70,7 +70,7 @@ async function boot() {
   });
   window.addEventListener('online', () => { rt.online = true; renderSync(); setTimeout(() => { if (G.isSignedIn()) refreshAll(false); }, 1500); });   // back online: save what waited
   window.addEventListener('offline', () => { rt.online = false; renderSync(); });
-  initKit({ S, update: (fn) => store.update(fn), sheet, render: () => render(), go, undoTo, cheer, checkSetup: () => checkSetup(true), migrateNow,
+  initKit({ S, update: (fn) => store.update(fn), sheet, render: () => render(), go, tab: () => rt.view, undoTo, cheer, checkSetup: () => checkSetup(true), migrateNow,
     itemSheet: SH.itemSheet, partSheet, quoteSheet, takePhoto, photoUrl, binPhoto, calendarForPlan, calendarForPapers, signedIn: () => G.isSignedIn(),
     daysOff: (a, b) => HUB.daysOff(a, b), workDays: (a, b) => HUB.workDays(a, b), rotaEnd: () => R.coverEnd(), tank: () => CZ.custom(S()).car.tank });
   store.subscribe(() => { applyLook(); render(); publishSoon(); });

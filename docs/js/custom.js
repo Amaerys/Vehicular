@@ -6,7 +6,7 @@ export const ACCENTS = [['oil', 'Oil gold', '#f5b931'], ['honey', 'Fresh oil', '
 export const DEFAULTS = {
   start: 'dash',
   tabs: { hidden: [], order: TABS.map(t => t[0]) },
-  look: { accent: 'oil', density: 'comfy', fun: true, motion: true },
+  look: { accent: 'oil', density: 'comfy', fun: true, motion: true, air: true },
   car: { tank: 70, severe: true, commute: 0 },
   tools: {},
 };
@@ -21,7 +21,7 @@ export function custom(s) {
   return {
     start: ids(TABS).includes(c.start) && !hidden.includes(c.start) ? c.start : 'dash',
     tabs: { hidden, order },
-    look: { accent: ids(ACCENTS).includes(l.accent) ? l.accent : 'oil', density: ['comfy', 'compact'].includes(l.density) ? l.density : 'comfy', fun: l.fun !== false, motion: l.motion !== false },
+    look: { accent: ids(ACCENTS).includes(l.accent) ? l.accent : 'oil', density: ['comfy', 'compact'].includes(l.density) ? l.density : 'comfy', fun: l.fun !== false, motion: l.motion !== false, air: l.air !== false },
     car: { tank: num(k.tank, 30, 150, 70), severe: k.severe !== false, commute: num(k.commute, 0, 300, 0) },
     tools: Object.fromEntries(Object.entries(c.tools && typeof c.tools === 'object' ? c.tools : {}).filter(([id, v]) => TOOL[id] && typeof v === 'boolean')),
   };

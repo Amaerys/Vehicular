@@ -1,6 +1,4 @@
-// Dash: the instrument cluster — health as a tachometer, the odometer roller, fuel use on a small gauge, the warning lights
-// that would be on, the plate, and the four things you do most (log a service, fuel, the workshop list, the accident card).
-// Under it: what is due, the papers at a glance, the planned service, the trip and this month's money.
+// Dash: the car on its stage and the panel (ui-hero.js), then what is due, the papers at a glance, the planned service, the trip and this month's money.
 import * as EXU from './ui-extras.js';
 import * as CZ from './custom.js';
 import { h, toast, keyOf } from './util.js';
@@ -9,9 +7,10 @@ import * as CC from './carcare.js';
 import * as M from './money.js';
 import * as PA from './papers.js';
 import * as CI from './checkin.js';
-import { checkinCard, asks, saveReading } from './ui-checkin.js';
-import { ctx, S, dmy, kmT, sar, putCar, currentCar, carChips, stat, tag, careRow, plateBadge, colourName, gauge, odometer, telltales, icon } from './ui-kit.js';
-import { visitSheet, fuelSheet, workshopSheet, accidentSheet, carSheet, insSheet, planSheet, itemSheet, driverSheet } from './ui-sheets.js';
+import { checkinCard, asks } from './ui-checkin.js';
+import { hero } from './ui-hero.js';
+import { ctx, S, dmy, kmT, sar, putCar, currentCar, carChips, stat, tag, careRow } from './ui-kit.js';
+import { visitSheet, workshopSheet, carSheet, insSheet, planSheet, itemSheet, driverSheet } from './ui-sheets.js';
 
 export function renderDash() {
   const s = S(), now = new Date(), c = currentCar(s);
@@ -19,7 +18,7 @@ export function renderDash() {
   if (!c.model) return [carChips(s), legacy(c)];
   const items = CC.plan(c, now), urgent = items.filter(x => x.state === 'late' || x.state === 'soon'), known = items.filter(x => x.state === 'ok'), late = urgent.filter(x => CC.isLate(x) || (x.state === 'soon' && !x.def.light)), blind = items.filter(x => x.state === 'unknown' && ['oil', 'brakes', 'battery'].includes(x.id) && !c.plan?.items?.includes(x.id) && !c.plan?.later?.includes(x.id)), unknown = items.filter(x => x.state === 'unknown');
   const planned = new Set(c.plan?.items || []), renew = PA.openRenewals(s, c, now);
-  return [h('h1', { class: 'sr-only' }, 'Dash'), carChips(s), checkinCard(c, now), cluster(c, items, now),
+  return [h('h1', { class: 'sr-only' }, 'Dash'), carChips(s), checkinCard(c, now), hero(c, items, now),
     h('div', { class: 'dash-grid' },
       h('div', {},
         urgent.length ? h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, late.length ? `Due now · ${late.length}` : 'When it suits you'), h('button', { class: 'btn sm', onClick: () => planSheet(c) }, c.plan ? '🗓 Plan' : '🗓 Plan them')), h('div', { class: 'rows' }, urgent.filter(x => !planned.has(x.id)).slice(0, 4).map(st => careRow(c, st))), urgent.filter(x => !planned.has(x.id)).length > 4 ? h('button', { class: 'btn ghost', style: { width: '100%', marginTop: '6px' }, onClick: () => ctx.go('service', 'due') }, `${urgent.filter(x => !planned.has(x.id)).length - 4} more in Service →`) : null, urgent.some(x => planned.has(x.id)) ? h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `${urgent.filter(x => planned.has(x.id)).length} more are in your planned service.`) : null)
@@ -49,30 +48,6 @@ function legacy(c) {
     h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onClick: () => { putCar({ ...c, ...CC.fromModel('camry-2016'), name: c.name, icon: c.icon }); ctx.render(); } }, 'It’s a Camry 2016'), h('button', { class: 'btn', onClick: () => { putCar({ ...c, ...CC.fromModel('generic'), name: c.name, icon: c.icon }); ctx.render(); } }, 'Another car'), h('button', { class: 'btn ghost', onClick: () => carSheet(c) }, 'Edit')));
 }
 
-/** The hero: an instrument cluster. */
-function cluster(c, items, now) {
-  const odo = CC.odoNow(c, now), kpd = CC.kmPerDay(c), hp = CC.health(items), cost = CC.costs(c, now), m = CC.MODELS[c.model];
-  const tone = hp.pct === null ? 'good' : hp.pct >= 85 ? 'good' : hp.pct >= 60 ? 'mid' : 'bad';
-  const tacho = gauge(hp.pct === null ? hp.tracked / Math.max(1, hp.total) : hp.pct / 100, { read: hp.pct === null ? `${hp.tracked}/${hp.total}` : `${hp.pct}`, sub: hp.pct === null ? 'parts known' : 'health', ticks: ['0', '20', '40', '60', '80', '100'], red: [0, .4], tone, label: 'Car health', off: hp.pct === null });
-  tacho.title = hp.pct === null ? `${hp.tracked} of ${hp.total} parts have a last-done date; the health score starts once a third are known` : `${hp.tracked - hp.late - hp.soon} on time · ${hp.soon} soon · ${hp.late} overdue`;
-  const l100 = cost.l100, eco = gauge(l100 ? Math.max(0, Math.min(1, (l100 - 5) / 10)) : 0, { read: l100 ? `${l100}` : '—', sub: 'L/100 km', ticks: ['5', '', '', '', '', '15'], red: [.6, 1], tone: !l100 ? 'good' : l100 <= 8.5 ? 'good' : l100 <= 10.5 ? 'mid' : 'bad', small: true, label: 'Fuel use' }), hasFuel = l100 || c.fuel?.length;
-  const papers = L.carAlerts(S(), now).filter(a => (a.car.id === c.id || a.driver) && !a.care), pstate = papers.some(a => a.days < 0) ? 'late' : papers.length ? 'soon' : 'ok';
-  const lights = telltales(c, items, pstate);
-  const odoIn = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: 'km on the dash now', 'aria-label': `Odometer for ${c.name}` });
-  const saveKm = () => saveReading(c, odoIn.value);
-  odoIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveKm(); });
-  const tt = (x) => h('button', { class: `tt ${x.state}`, title: x.papers ? 'Papers' : x.worst ? `${x.label}: ${CC.dueText(x.worst, dmy)}` : x.label, 'aria-label': `${x.label}: ${x.state === 'late' ? 'overdue' : x.state === 'soon' ? 'due soon' : x.state === 'ok' ? 'on time' : 'not tracked'}`, onClick: () => x.papers ? ctx.go('papers') : x.worst ? itemSheet(c, x.worst.id) : ctx.go('service') }, icon(x.id), x.label, x.count > 1 ? ` ${x.count}` : '');
-  return h('div', { class: 'cluster' },
-    h('div', { class: 'cl-top' }, h('div', { class: 'grow' }, h('div', { class: 'cl-name' }, c.name), h('div', { class: 'cl-sub' }, [c.year || '', colourName(c.colour), m?.name && !c.year ? m.name : (c.model === 'camry-2016' ? '2.5 L · 6-speed' : '')].filter(Boolean).join(' · ')), c.plate ? plateBadge(c) : null), h('button', { class: 'btn sm ghost', 'aria-label': `Edit ${c.name}`, onClick: () => carSheet(c) }, '⋯')),
-    h('div', { class: 'cl-gauges' }, tacho, h('div', { class: 'cl-side' }, h('div', {}, odometer(odo.km, { guessed: odo.guessed }), h('div', { class: 'odo-line' }, odo.km ? `${odo.guessed ? `≈ from ${dmy(odo.at)} · ` : ''}${kpd ? `${kpd} km a day` : 'a second reading in a week gives your km a day'}` : 'No reading yet')), hasFuel ? eco : null)),
-    asks(c, 'km', now) ? null : h('div', { class: 'odo-in' }, odoIn, h('button', { class: 'btn sm primary', onClick: saveKm }, 'Save km')),
-    h('div', { class: 'telltales', role: 'group', 'aria-label': 'Warning lights' }, lights.map(tt)),
-    h('div', { class: 'cl-acts' },
-      h('button', { class: 'cl-act', onClick: () => visitSheet(c) }, h('span', {}, '🔧'), 'Log service'),
-      h('button', { class: 'cl-act', onClick: () => fuelSheet(c) }, h('span', {}, '⛽'), 'Fuel'),
-      h('button', { class: 'cl-act', onClick: () => workshopSheet(c) }, h('span', {}, '🧾'), 'Workshop list'),
-      h('button', { class: 'cl-act sos', onClick: () => accidentSheet(c) }, h('span', {}, '🚨'), 'Accident')));
-}
 function paperTiles(c, now) {
   const d = L.driverOf(S());
   const tile = (ic, label, key, warn) => { const n = L.daysUntil(key, now); return h('button', { class: `tile ${n === null ? 'none' : n < 0 ? 'late' : n <= warn ? 'soon' : ''}`, onClick: () => ctx.go('papers'), 'aria-label': `${label}: ${n === null ? 'not set' : n < 0 ? 'expired' : `${n} days left`}` }, h('span', { class: 'ti' }, ic), h('b', {}, n === null ? '—' : n < 0 ? 'exp.' : n > 365 ? `${(n / 365).toFixed(1)}y` : `${n}d`), h('span', {}, label)); };
