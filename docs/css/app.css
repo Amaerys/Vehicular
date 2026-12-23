@@ -190,7 +190,7 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-weight: 700; color
 .odo .unit { margin-left: 5px; font: 600 .72rem var(--num); color: #8f9b93; letter-spacing: .12em; }
 .odo-line { font-size: .74rem; color: #8f9b93; margin-top: 4px; } :root[data-ui="paper"] .odo-line { color: var(--muted); }
 .telltales { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.tt { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 7px; border-radius: 9px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); color: #6f7a73; font: 700 .74rem var(--font); cursor: pointer; }
+.tt { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 7px; border-radius: 9px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); color: #8b968f; font: 700 .74rem var(--font); cursor: pointer; }
 .tt svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tt.soon { color: var(--amber); border-color: rgba(169, 139, 255, .4); background: rgba(169, 139, 255, .08); text-shadow: 0 0 8px rgba(169, 139, 255, .6); } .tt.soon svg { filter: drop-shadow(0 0 4px rgba(169, 139, 255, .8)); }
 .tt.late { color: #ff5a4f; border-color: rgba(255, 59, 48, .5); background: rgba(255, 59, 48, .1); text-shadow: 0 0 8px rgba(255, 59, 48, .6); } .tt.late svg { filter: drop-shadow(0 0 4px rgba(255, 59, 48, .9)); }
