@@ -37,9 +37,9 @@ export function renderDash() {
   ];
 }
 function welcome() {
-  const pic = h('div', { class: 'stage-pic', 'aria-hidden': 'true' }), p = phase(new Date()); pic.innerHTML = stage({ uid: 'hello' });
+  const scene = h('div', { class: 'stage-pic', 'aria-hidden': 'true' }), p = phase(new Date()); scene.innerHTML = stage({ uid: 'hello' });
   return [h('h1', { class: 'sr-only' }, 'Vehicular'),
-    h('div', { class: 'cluster hero hello' }, h('div', { class: `stage ph-${p}` }, pic), h('div', { class: 'hello-b' }, h('div', { class: 'cl-name' }, 'Your car, looked after'), h('div', { class: 'cl-sub', style: { margin: '6px 0 12px', maxWidth: '520px' } }, 'Every part due by km or by date, what each light on the dash means, fair prices, and the Arabic for the workshop.'),
+    h('div', { class: 'cluster hero hello' }, h('div', { class: `stage ph-${p}` }, scene), h('div', { class: 'hello-b' }, h('div', { class: 'cl-name' }, 'Your car, looked after'), h('div', { class: 'cl-sub', style: { margin: '6px 0 12px', maxWidth: '520px' } }, 'Every part due by km or by date, what each light on the dash means, fair prices, and the Arabic for the workshop.'),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onClick: () => carSheet(null, CC.fromModel('camry-2016')) }, ic('car', 'Toyota Camry 2016')), h('button', { class: 'btn', onClick: () => carSheet(null, CC.fromModel('generic')) }, 'Another car'), h('button', { class: 'btn', onClick: () => insSheet(null) }, ic('page', 'From my insurance PDF'))))),
     h('div', { class: 'card' }, h('div', { class: 'title' }, 'New phone?'), h('div', { class: 'small muted' }, ctx.signedIn() ? 'You are signed in. If your car is on Drive it appears here after the first sync.' : 'Sign in to Google and your car, its papers, history and photos come back from your Drive.'),
       h('div', { class: 'row wrap', style: { marginTop: '10px' } }, h('button', { class: 'btn primary', onClick: () => ctx.go('more') }, ctx.signedIn() ? 'Open Settings' : 'Sign in'), h('button', { class: 'btn ghost', onClick: () => ctx.migrateNow() }, 'Bring it from Broom'), h('button', { class: 'btn ghost', onClick: () => ctx.checkSetup?.() }, 'Look for a setup file'))),
