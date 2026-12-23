@@ -14,3 +14,5 @@ Your car, looked after. The car app of the citrus family: a PWA with no build st
 Tests: `bash test/all.sh` (the page walks need Playwright). Before every push: raise `VERSION` in `docs/js/app.js`, then `sh scripts-bump.sh`, or devices keep the old files.
 
 The internal ids stay `autolime` (storage keys, Drive tag, status file), so no data is lost.
+
+Linked to Cloudflare on 23/12/2026. To check a release, open the latest commit on GitHub and look for the "Workers Builds" check.
