@@ -325,7 +325,7 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-weight: 700; color
 .thumb.add { border-style: dashed; font-size: .8rem; font-weight: 700; }
 .thumb .pend { position: absolute; top: 4px; right: 4px; background: var(--amber); color: #1a1000; border-radius: 6px; padding: 0 5px; font-size: .66rem; font-weight: 800; }
 .photo-big { width: 100%; border-radius: 12px; display: block; background: var(--card3); min-height: 120px; }
-.calls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .calls .btn { min-height: 54px; white-space: normal; text-align: center; line-height: 1.15; }
+.calls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; } .calls .btn br { display: none; } .calls .btn { padding: 0 10px; min-height: 54px; white-space: normal; text-align: center; line-height: 1.15; }
 .read-out { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; } .read-out b { font: 700 1.15rem var(--num); letter-spacing: .03em; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 ol.how { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 8px; } ol.how li b { display: block; }
 .ins-third { border-left: 4px solid var(--amber); }
