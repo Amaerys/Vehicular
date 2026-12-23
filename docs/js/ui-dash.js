@@ -7,7 +7,8 @@ import * as CC from './carcare.js';
 import * as M from './money.js';
 import * as PA from './papers.js';
 import * as CI from './checkin.js';
-import { checkinCard, asks } from './ui-checkin.js';
+import { stage, phase } from './stage.js';
+import { checkinCard, citrusCard, asks } from './ui-checkin.js';
 import { hero } from './ui-hero.js';
 import { ctx, S, dmy, kmT, sar, putCar, currentCar, carChips, stat, tag, careRow, art, ic, pic } from './ui-kit.js';
 import { visitSheet, workshopSheet, carSheet, insSheet, planSheet, itemSheet, driverSheet } from './ui-sheets.js';
@@ -18,7 +19,7 @@ export function renderDash() {
   if (!c.model) return [carChips(s), legacy(c)];
   const items = CC.plan(c, now), urgent = items.filter(x => x.state === 'late' || x.state === 'soon'), known = items.filter(x => x.state === 'ok'), late = urgent.filter(x => CC.isLate(x) || (x.state === 'soon' && !x.def.light)), blind = items.filter(x => x.state === 'unknown' && ['oil', 'brakes', 'battery'].includes(x.id) && !c.plan?.items?.includes(x.id) && !c.plan?.later?.includes(x.id)), unknown = items.filter(x => x.state === 'unknown');
   const planned = new Set(c.plan?.items || []), renew = PA.openRenewals(s, c, now);
-  return [h('h1', { class: 'sr-only' }, 'Dash'), carChips(s), checkinCard(c, now), hero(c, items, now),
+  return [h('h1', { class: 'sr-only' }, 'Dash'), carChips(s), checkinCard(c, now), hero(c, items, now), citrusCard(c),
     h('div', { class: 'dash-grid' },
       h('div', {},
         urgent.length ? h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, late.length ? `Due now · ${late.length}` : 'When it suits you'), h('button', { class: 'btn sm', onClick: () => planSheet(c) }, ic('calendar', c.plan ? 'Plan' : 'Plan them'))), h('div', { class: 'rows' }, urgent.filter(x => !planned.has(x.id)).slice(0, 4).map(st => careRow(c, st))), urgent.filter(x => !planned.has(x.id)).length > 4 ? h('button', { class: 'btn ghost', style: { width: '100%', marginTop: '6px' }, onClick: () => ctx.go('service', 'due') }, `${urgent.filter(x => !planned.has(x.id)).length - 4} more in Service →`) : null, urgent.some(x => planned.has(x.id)) ? h('div', { class: 'tiny dim', style: { marginTop: '6px' } }, `${urgent.filter(x => planned.has(x.id)).length} more are in your planned service.`) : null)
@@ -36,9 +37,10 @@ export function renderDash() {
   ];
 }
 function welcome() {
-  return [h('h1', {}, 'Vehicular'),
-    h('div', { class: 'cluster' }, h('div', { class: 'cl-name' }, 'Your car, looked after'), h('div', { class: 'cl-sub', style: { margin: '6px 0 12px', maxWidth: '520px' } }, 'Oil, brakes, tyres, suspension and the rest — each due by km or by date, with the Arabic words for the workshop. The papers and renewals, fuel and money, road trips and the accident card.'),
-      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onClick: () => carSheet(null, CC.fromModel('camry-2016')) }, ic('car', 'Toyota Camry 2016')), h('button', { class: 'btn', onClick: () => carSheet(null, CC.fromModel('generic')) }, 'Another car'), h('button', { class: 'btn', onClick: () => insSheet(null) }, ic('page', 'From my insurance PDF')))),
+  const pic = h('div', { class: 'stage-pic', 'aria-hidden': 'true' }), p = phase(new Date()); pic.innerHTML = stage({ uid: 'hello' });
+  return [h('h1', { class: 'sr-only' }, 'Vehicular'),
+    h('div', { class: 'cluster hero hello' }, h('div', { class: `stage ph-${p}` }, pic), h('div', { class: 'hello-b' }, h('div', { class: 'cl-name' }, 'Your car, looked after'), h('div', { class: 'cl-sub', style: { margin: '6px 0 12px', maxWidth: '520px' } }, 'Every part due by km or by date, what each light on the dash means, fair prices, and the Arabic for the workshop.'),
+      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onClick: () => carSheet(null, CC.fromModel('camry-2016')) }, ic('car', 'Toyota Camry 2016')), h('button', { class: 'btn', onClick: () => carSheet(null, CC.fromModel('generic')) }, 'Another car'), h('button', { class: 'btn', onClick: () => insSheet(null) }, ic('page', 'From my insurance PDF'))))),
     h('div', { class: 'card' }, h('div', { class: 'title' }, 'New phone?'), h('div', { class: 'small muted' }, ctx.signedIn() ? 'You are signed in. If your car is on Drive it appears here after the first sync.' : 'Sign in to Google and your car, its papers, history and photos come back from your Drive.'),
       h('div', { class: 'row wrap', style: { marginTop: '10px' } }, h('button', { class: 'btn primary', onClick: () => ctx.go('more') }, ctx.signedIn() ? 'Open Settings' : 'Sign in'), h('button', { class: 'btn ghost', onClick: () => ctx.migrateNow() }, 'Bring it from Broom'), h('button', { class: 'btn ghost', onClick: () => ctx.checkSetup?.() }, 'Look for a setup file'))),
     h('button', { class: 'card cta', onClick: driverSheet }, h('span', { class: 'ic' }, pic('id')), h('span', { class: 'grow' }, h('b', {}, 'Your licence'), h('span', { class: 'tiny dim' }, ' · reminded two months before it ends')), h('span', { class: 'arrow' }, '→'))];

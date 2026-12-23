@@ -200,7 +200,7 @@ export function addReading(car, km, date) {
   return { ...car, odoLog, odo: odoLog[odoLog.length - 1].km, odoAt: odoLog[odoLog.length - 1].date };
 }
 /** A service visit: every ticked item restarts from this date and reading; one log line with cost and place. */
-export function logVisit(car, { date, km = 0, items = [], cost = 0, place = '', note = '', shop = '', lines = [], photos = [] }) {
+export function logVisit(car, { date, km = 0, items = [], cost = 0, place = '', note = '', shop = '', lines = [], photos = [], id = '' }) {
   if (!isKey(date)) return car; const k = Math.round(num(km, 0, 2e6, 0));
   let out = { ...car, care: { ...(car.care || {}) } };
   for (const id of items) if (ITEMS[id]) { const cur = out.care[id] || {}; out.care[id] = { ...cur, last: !cur.last || date >= cur.last ? date : cur.last, lastKm: !cur.last || date >= cur.last ? (k || cur.lastKm || 0) : cur.lastKm, count: (cur.count || 0) + 1 }; }
@@ -208,7 +208,7 @@ export function logVisit(car, { date, km = 0, items = [], cost = 0, place = '', 
   // lines: what each item cost and which part went in ({item, price, part}) — the parts and price log the next quote is compared with
   const ln = (Array.isArray(lines) ? lines : []).filter(l => l && ITEMS[l.item] && (+l.price > 0 || txt(l.part) || +l.wm > 0)).map(l => ({ item: l.item, price: Math.round(num(l.price, 0, 1e6, 0)), part: txt(l.part, 60), ...(+l.wm > 0 ? { wm: Math.round(num(l.wm, 1, 120, 12)) } : {}) }));
   const total = Math.round(num(cost, 0, 1e6, 0)) || ln.reduce((t, l) => t + l.price, 0);
-  out.log = [...(out.log || []), { date, km: k, items: items.filter(i => ITEMS[i]), cost: total, place: txt(place, 60), note: txt(note, 140), what: items.length ? 'care' : 'note', ...(shop ? { shop: txt(shop, 40) } : {}), ...(ln.length ? { lines: ln } : {}), ...(photos.length ? { photos: photos.map(p => txt(p, 40)).slice(0, 10) } : {}) }].slice(-200);
+  out.log = [...(out.log || []), { date, km: k, items: items.filter(i => ITEMS[i]), cost: total, place: txt(place, 60), note: txt(note, 140), what: items.length ? 'care' : 'note', ...(shop ? { shop: txt(shop, 40) } : {}), ...(ln.length ? { lines: ln } : {}), ...(photos.length ? { photos: photos.map(p => txt(p, 40)).slice(0, 10) } : {}), ...(id ? { id: txt(id, 50) } : {}) }].slice(-200);
   return out;
 }
 /** Say when an item was last done, without a visit (setting up the plan). */
@@ -223,18 +223,19 @@ export function setInterval(car, id, { km, months, days, off } = {}) {
 
 // ───────────────────────── fuel
 /** A fill-up: litres, SAR, the reading, full tank or not. */
-export function addFuel(car, { date, litres, cost, km, full = true, station = '' }) {
+export function addFuel(car, { date, litres, cost, km, full = true, station = '', id = '' }) {
   const l = Math.round(num(litres, 0, 200, 0) * 100) / 100, k = Math.round(num(km, 0, 2e6, 0)); if (!isKey(date) || !l) return car;
-  let out = { ...car, fuel: [...(car.fuel || []), { date, litres: l, cost: Math.round(num(cost, 0, 5000, 0) * 100) / 100, km: k, full: !!full, ...(txt(station) ? { station: txt(station, 40) } : {}) }].sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km).slice(-300) };
+  let out = { ...car, fuel: [...(car.fuel || []), { date, litres: l, cost: Math.round(num(cost, 0, 5000, 0) * 100) / 100, km: k, full: !!full, ...(txt(station) ? { station: txt(station, 40) } : {}), ...(id ? { id: txt(id, 50) } : {}) }].sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km).slice(-300) };
   if (k) out = addReading(out, k, date) || out;
   return out;
 }
 /** L/100 km between full tanks (litres of every fill after the first full one, over the km between the two full ones). */
 export function economy(car) {
-  const f = (car.fuel || []).filter(x => x.km > 0).sort((a, b) => a.km - b.km), out = [];
+  // a fill-up typed without the odometer still went into the tank: its litres count for the stretch it falls in
+  const f = (car.fuel || []).filter(x => x.km > 0).sort((a, b) => a.km - b.km), loose = (car.fuel || []).filter(x => !(x.km > 0)), out = [];
   let start = null, litres = 0;
   for (const x of f) {
-    if (start && x.km > start.km) { litres += x.litres; if (x.full) { const km = x.km - start.km; if (km >= 50) out.push({ date: x.date, km, litres, l100: Math.round(litres / km * 1000) / 10 }); start = x; litres = 0; } }
+    if (start && x.km > start.km) { litres += x.litres; if (x.full) { litres += loose.filter(l => l.date > start.date && l.date <= x.date).reduce((t, l) => t + l.litres, 0); const km = x.km - start.km; if (km >= 50) out.push({ date: x.date, km, litres, l100: Math.round(litres / km * 1000) / 10 }); start = x; litres = 0; } }
     else if (x.full) { start = x; litres = 0; }
   }
   return out;
@@ -257,7 +258,7 @@ export function cleanCare(c) {
   const care = {};
   for (const [id, v] of Object.entries(c.care && typeof c.care === 'object' ? c.care : {})) if (ITEMS[id] && v && typeof v === 'object') care[id] = { ...(isKey(v.last) ? { last: v.last } : {}), ...(v.lastKm ? { lastKm: Math.round(num(v.lastKm, 0, 2e6, 0)) } : {}), ...(v.count ? { count: Math.round(num(v.count, 0, 999, 0)) } : {}), ...(v.km !== undefined && v.km !== '' ? { km: Math.round(num(v.km, 0, 400000, 0)) } : {}), ...(v.months !== undefined && v.months !== '' ? { months: Math.round(num(v.months, 0, 240, 0)) } : {}), ...(v.days ? { days: Math.round(num(v.days, 1, 365, 30)) } : {}), ...(v.off ? { off: true } : {}) };
   const odoLog = (Array.isArray(c.odoLog) ? c.odoLog : []).filter(r => r && isKey(r.date) && +r.km > 0).map(r => ({ date: r.date, km: Math.round(+r.km) })).slice(-120);
-  const fuel = (Array.isArray(c.fuel) ? c.fuel : []).filter(r => r && isKey(r.date) && +r.litres > 0).map(r => ({ date: r.date, litres: +r.litres, cost: +r.cost || 0, km: Math.round(+r.km || 0), full: r.full !== false, ...(r.station ? { station: txt(r.station, 40) } : {}) })).slice(-300);
+  const fuel = (Array.isArray(c.fuel) ? c.fuel : []).filter(r => r && isKey(r.date) && +r.litres > 0).map(r => ({ date: r.date, litres: +r.litres, cost: +r.cost || 0, km: Math.round(+r.km || 0), full: r.full !== false, ...(r.station ? { station: txt(r.station, 40) } : {}), ...(r.id ? { id: txt(r.id, 50) } : {}) })).slice(-300);
   return { model: MODELS[c.model] ? c.model : '', severe: c.severe !== false, care, odoLog, fuel };
 }
 

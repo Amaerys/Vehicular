@@ -12,6 +12,7 @@ import * as EX from './extras.js';
 import * as PA from './papers.js';
 import * as CZ from './custom.js';
 import { receiptButton } from './ui-extras.js';
+import { litrePrice } from './citrus-in.js';
 import { weakFor, fairText, toCounter } from './ui-know.js';
 import { ctx, S, field, dmy, kmT, sar, putCar, undoToast, tel, plateParts, colourName, careRow, tag, art, ic, pic, signKey } from './ui-kit.js';
 
@@ -91,20 +92,26 @@ export function visitSheet(c, pre = null) {
 }
 
 // ───────────────────────── fuel
+/** What he usually pays at the pump: the three most common amounts, or round ones to start with. */
+export function usualPaid(c) {
+  const n = {}; for (const f of (c.fuel || []).slice(-30)) { const v = Math.round((f.cost || 0) / 5) * 5; if (v >= 10) n[v] = (n[v] || 0) + 1; }
+  const own = Object.entries(n).sort((a, b) => b[1] - a[1] || b[0] - a[0]).slice(0, 3).map(x => +x[0]); return [...new Set([...own, 50, 80, 120])].slice(0, 3).sort((a, b) => a - b);
+}
 export function fuelSheet(c, { paid = '' } = {}) {
   const now = new Date(), odo = CC.odoNow(c, now), lastPrice = (c.fuel || []).filter(f => f.cost && f.litres).slice(-1)[0];
   const d = h('input', { type: 'date', value: keyOf(now), max: keyOf(now) }), l = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'litres', class: 'big', 'aria-label': 'Litres', enterkeyhint: 'next' }), sr = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'SAR', class: 'big', value: paid || null, 'aria-label': 'Paid (SAR)', enterkeyhint: 'next' }), k = h('input', { type: 'number', min: 0, inputmode: 'numeric', placeholder: odo.km ? `≈ ${Math.round(odo.km)}` : 'km', 'aria-label': 'Odometer (km)', enterkeyhint: 'done' });
   const per = h('div', { class: 'tiny dim' });
-  const price = lastPrice ? lastPrice.cost / lastPrice.litres : 0, litresOf = () => +l.value || (price && +sr.value ? Math.round(+sr.value / price * 100) / 100 : 0);   // petrol has one price here: either number gives the other
+  const price = litrePrice(c), litresOf = () => +l.value || (price && +sr.value ? Math.round(+sr.value / price * 100) / 100 : 0);   // petrol has one price here: either number gives the other
   const upd = () => { l.placeholder = !l.value && litresOf() ? `≈ ${litresOf()}` : 'litres'; const a = +l.value, b = +sr.value; per.textContent = a && b ? `${(b / a).toFixed(2)} SAR a litre` : lastPrice ? `Last time ${(lastPrice.cost / lastPrice.litres).toFixed(2)} SAR a litre` : ''; };
   l.addEventListener('input', () => { if (!sr.value && lastPrice && +l.value) sr.placeholder = `≈ ${Math.round(+l.value * lastPrice.cost / lastPrice.litres)}`; upd(); }); sr.addEventListener('input', upd); upd();
   const stOn = CZ.on(S(), 'stations'), known = stOn ? EX.stations(c).map(x => x.name) : [], dl = 'st-' + Date.now().toString(36);
   const stn = stOn ? h('input', { maxlength: 40, list: dl, placeholder: 'station (optional)', value: (c.fuel || []).filter(f => f.station).slice(-1)[0]?.station || '', 'aria-label': 'Station' }) : null;
   const full = h('input', { type: 'checkbox', checked: true }), trip = c.trip && !c.trip.closed && c.trip.date && c.trip.date <= keyOf(now) && (!c.trip.end || c.trip.end >= keyOf(now)) ? h('input', { type: 'checkbox', checked: true }) : null, err = h('div', { class: 'err', role: 'alert' });
-  const box = sheet([h('h2', {}, ic('fuel', 'Fill-up')), h('div', { class: 'grid2' }, field('Litres', l), field('Paid (SAR)', sr)), per, h('div', { class: 'grid2', style: { marginTop: '8px' } }, field('Odometer (km)', k), field('Date', d)), stn ? field('Station', stn, h('datalist', { id: dl }, known.map(n => h('option', { value: n })))) : null, h('label', { class: 'row small' }, full, ' Filled to full (needed for L/100 km)'), trip ? h('label', { class: 'row small' }, trip, ` Count it in the trip “${c.trip.name || 'road trip'}”`) : null, err,
+  const box = sheet([h('h2', {}, ic('fuel', 'Fill-up')), h('div', { class: 'chips quick', role: 'group', 'aria-label': 'Paid in one tap' }, usualPaid(c).map(n => h('button', { class: 'chip', onClick: () => { sr.value = n; l.value = ''; save(); } }, `${n} SAR`)), h('span', { class: 'tiny dim' }, 'one tap saves it')), h('div', { class: 'grid2' }, field('Litres', l), field('Paid (SAR)', sr)), per, h('div', { class: 'grid2', style: { marginTop: '8px' } }, field('Odometer (km)', k), field('Date', d)), stn ? field('Station', stn, h('datalist', { id: dl }, known.map(n => h('option', { value: n })))) : null, h('label', { class: 'row small' }, full, ' Filled to full (needed for L/100 km)'), trip ? h('label', { class: 'row small' }, trip, ` Count it in the trip “${c.trip.name || 'road trip'}”`) : null, err,
     h('div', { class: 'tiny dim' }, 'Fill to full twice with the odometer and Vehicular works out your consumption and cost per km.'),
     foot(h('button', { class: 'btn primary grow', onClick: () => save() }, 'Save'), cancel(() => box))]);
-  const save = () => { const litres = litresOf(); if (!(litres > 0)) { err.textContent = 'How many litres?'; l.focus(); return; } const before = S(); let car = CC.addFuel(c, { date: d.value, litres, cost: sr.value || (lastPrice ? Math.round(+l.value * lastPrice.cost / lastPrice.litres * 100) / 100 : 0), km: k.value, full: full.checked, station: stn?.value || '' });
+  // the amounts he usually pays, each a whole fill-up in one tap (litres worked out from the price)
+  const save = () => { const litres = litresOf(); if (!(litres > 0)) { err.textContent = 'How many litres?'; l.focus(); return; } const before = S(); let car = CC.addFuel(c, { date: d.value, litres, cost: sr.value || Math.round(+l.value * price * 100) / 100, km: k.value, full: full.checked, station: stn?.value || '' });
       if (trip?.checked) car = { ...car, trip: { ...car.trip, log: [...(car.trip.log || []), { date: d.value, kind: 'fuel', sar: +sr.value || 0, litres, note: '', at: Date.now() }] } };
       putCar(car); box.close(); ctx.render(); undoToast(+l.value ? 'Fill-up saved' : `Fill-up saved · about ${litres} L`, before); };
   // at the pump: the keyboard is up at once, and its own key walks litres → paid → odometer → saved

@@ -1,6 +1,7 @@
 // The toolbox: Vehicular stays simple until you switch a tool on. Each tool lives on one tab, shows nothing while it is off,
 // and never moves the main things (what is due, the papers, the fuel, the trip). Pure (no DOM): the registry, the data the
 // tools keep on a car (car.x), and what they work out. Settings › Toolbox and the "Tools for this tab" link switch them.
+import { cleanLedger } from './citrus-in.js';
 import { keyOf, fromKey, startOfDay, uid } from './util.js';
 import * as CC from './carcare.js';
 
@@ -58,11 +59,13 @@ export function cleanX(x) {
     insQuotes: arr(x.insQuotes).filter(r => txt(r.company)).map(r => ({ id: txt(r.id, 20) || 'q' + uid(), date: isKey(r.date) ? r.date : '', company: txt(r.company, 40), premium: Math.round(num(r.premium, 0, 1e5, 0)), kind: ['third', 'comp'].includes(r.kind) ? r.kind : '', excess: Math.round(num(r.excess, 0, 1e5, 0)), towing: !!r.towing, agency: !!r.agency, note: txt(r.note, 80) })).slice(-20),
     fines: arr(x.fines).filter(r => isKey(r.date)).map(r => ({ date: r.date, sar: Math.round(num(r.sar, 0, 1e5, 0)), what: txt(r.what, 60), at: +r.at || 0 })).sort(byDate).slice(-100),
     once: Object.fromEntries(Object.entries(x.once && typeof x.once === 'object' ? x.once : {}).filter(([k, v]) => /^[a-z0-9_]{2,24}$/.test(k) && ['ok', 'watch', 'fix'].includes(v?.s)).slice(0, 80).map(([k, v]) => [k, { s: v.s, at: isKey(v.at) ? v.at : '' }])),   // what was found at each weak point
+    cx: cleanLedger(x.cx),   // what came in from Citrus, by id (citrus-in.js)
     sticker: Math.round(num(x.sticker, 0, 60, 0)),   // tyre pressure on the driver's door sticker (psi, cold)
     finesChecked: isKey(x.finesChecked) ? x.finesChecked : '',
     parked: x.parked && typeof x.parked === 'object' && (+x.parked.at > 0) ? { at: +x.parked.at, lat: Number.isFinite(+x.parked.lat) && x.parked.lat !== null && x.parked.lat !== '' ? +x.parked.lat : null, lon: Number.isFinite(+x.parked.lon) && x.parked.lon !== null && x.parked.lon !== '' ? +x.parked.lon : null, note: txt(x.parked.note, 80), photo: txt(x.parked.photo, 40) } : null,
     values: arr(x.values).filter(r => isKey(r.date) && +r.sar > 0).map(r => ({ date: r.date, sar: Math.round(num(r.sar, 0, 1e7, 0)), src: txt(r.src, 40) })).sort(byDate).slice(-40),
   };
+  if (!Object.keys(o.cx).length) delete o.cx;
   for (const k of Object.keys(o)) if ((Array.isArray(o[k]) && !o[k].length) || o[k] === '' || o[k] === null) delete o[k];
   return o;
 }

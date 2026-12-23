@@ -7,9 +7,9 @@ import { from } from './ui-know.js';
 const TONE = [['red', 'Red', 'Stop when it is safe, then read.'], ['amber', 'Amber', 'Something needs a garage.'], ['green', 'Green and blue', 'Only information.']];
 const sym = (l, size) => { const s = h('span', { class: `sym-w ${l.tone} ${l.flash ? 'flash' : ''}` }); s.innerHTML = symbol(l.sym, size); return s; };
 export function lightsView() {
-  return [h('div', { class: 'lamps' }, TONE.map(([t, name, say]) => h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, name), h('span', { class: 'tiny dim' }, say)),
+  return [h('div', { class: 'lamps wide' }, TONE.map(([t, name, say]) => h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, name), h('span', { class: 'tiny dim' }, say)),
     h('div', { class: 'lamp-grid' }, LIGHTS.filter(l => l.tone === t || (t === 'green' && l.tone === 'blue')).map(l => h('button', { class: 'lamp', onClick: () => lightSheet(l.id) }, sym(l, 40), h('b', {}, l.name), h('small', { class: `lv-${l.level}` }, LEVELS[l.level][0]))))))),
-    h('div', { class: 'card tight small muted' }, 'All of them light up for a moment when you turn the car on. One that never lights up then has a dead bulb or a fault, and that matters for the red ones.')];
+    h('div', { class: 'card tight small muted wide' }, 'All of them light up for a moment when you turn the car on. One that never lights up then has a dead bulb or a fault, and that matters for the red ones.')];
 }
 export function lightSheet(id) {
   const l = LIGHTS.find(x => x.id === id); if (!l) return;

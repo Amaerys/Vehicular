@@ -10,6 +10,7 @@ import * as M from './money.js';
 import * as EX from './extras.js';
 import * as CZ from './custom.js';
 import * as CI from './checkin.js';
+import * as IN from './citrus-in.js';
 
 export const SITE_URL = 'https://vehicular.citrusgrove.dev/';   // Cloudflare Pages (09/12/2026)
 export const CONTRACT = 2;
@@ -67,7 +68,7 @@ export function buildStatus(s, now = new Date()) {
     { id: 'accident', label: 'Accident card', url: `${base}?do=accident`, icon: 'police' },
   ];
   const head = { app: 'autolime', title: 'Vehicular', icon: 'car', color: '#f5b931', url: base, contract: CONTRACT, updatedAt: now.toISOString(), drive: { byTag: true } };
-  if (!car) return { ...head, summary: 'No car yet', today: { date: t, done: true }, next: null, asks: [], metrics: [], pending: [], inbox: [], dates: buildDates(s, now), actions, extra: {} };
+  if (!car) return { ...head, summary: 'No car yet', today: { date: t, done: true }, next: null, asks: [], metrics: [], pending: [], inbox: [], dates: buildDates(s, now), actions, extra: { outbox: IN.report(cars, base, now), opens: IN.OPENS } };
 
   const items = car.model ? CC.plan(car, now) : [], hp = CC.health(items), urgent = items.filter(x => CC.isLate(x) || (x.state === 'soon' && !x.def.light)), asked = CI.questions(car, now), ask = asked.find(q => q.kind !== 'km');
   const papers = L.CAR_PAPERS.map(([k, label]) => ({ kind: k, label: label.replace(/ \(.*\)$/, ''), date: car[k] || '', days: L.daysUntil(car[k], now) })).filter(p => p.date);
@@ -128,6 +129,7 @@ export function buildStatus(s, now = new Date()) {
     today: { date: t, done: !urgent.some(x => x.state === 'late') && !alerts.some(a => a.days < 0) },
     next, asks: asks.slice(0, 3), metrics, pending: pending.slice(0, 10), inbox: inbox.slice(0, 25), dates: buildDates(s, now), actions,
     extra: {
+      outbox: IN.report(cars, base, now), opens: IN.OPENS,   // the hand-over contract: what Citrus may send, and what became of it
       car: { name: car.name, odo: Math.round(odo.km) || 0, guessed: !!odo.guessed, health: hp.pct, kmPerDay: kpd || 0 },
       plan: car.plan && !CI.planPassed(car.plan, now) ? { date: car.plan.date, items: car.plan.items.map(i => CC.ITEMS[i]?.label || i) } : null,
       trip: trip ? { name: trip.name, date: trip.date, end: tripEnd(trip), km: trip.km || L.legsTotal(trip).km } : null,

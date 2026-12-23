@@ -25,6 +25,8 @@ import { renderService, serviceFilter } from './ui-service.js';
 import { renderFuel } from './ui-fuel.js';
 import { renderPapers } from './ui-papers.js';
 import { renderTrip } from './ui-trip.js';
+import * as IN from './citrus-in.js';
+import { citrusSheet } from './ui-checkin.js';
 import * as KNOW from './camry.js';
 import * as LT from './lights.js';
 import { knowTab } from './ui-know.js';
@@ -33,7 +35,7 @@ import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '3.1.0';
+export const VERSION = '3.2.0';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -118,11 +120,25 @@ function undoTo(before) { store.replaceState(before, { bump: true, exact: S() })
 
 // Arriving from another app or a link: ?from=citrus shows "← Citrus"; ?do=<action> jumps straight there; #setup=… proposes a car.
 const DO = { dash: ['dash'], car: ['dash'], service: ['service'], plan: ['service'], fuel: ['fuel'], money: ['fuel'], papers: ['papers'], insurance: ['papers'], trip: ['trip'], garage: ['garage'], workshops: ['garage', 'shops'], quotes: ['garage', 'shops'], codes: ['garage', 'codes'], noises: ['garage', 'noises'], lights: ['garage', 'lights'], camry: ['garage', 'camry'], counter: ['garage', 'counter'], life: ['service', 'life'], anatomy: ['garage', 'anatomy'], accident: ['dash', 'accident'], log: ['dash', 'log'], fill: ['fuel', 'fill'] };
+/** ?do=open&id=…: a part (oil), a paper (fahas), or a fill-up or visit that came from Citrus (cx-…). */
+function openById(id) {
+  const c = currentCar(), paper = ['istimara', 'fahas', 'insurance', 'licence'].includes(id), part = CC.ITEMS[id] && c?.model, rec = id.startsWith('cx-') && c, fuel = rec && (c.fuel || []).some(x => x.id === id);
+  history.replaceState(null, '', location.pathname); go(paper ? 'papers' : fuel ? 'fuel' : part || rec ? 'service' : 'dash');
+  if (part) setTimeout(() => SH.itemSheet(currentCar(), id), 300);
+}
 function handleIncoming() {
   try {
     const q = new URLSearchParams(location.search);
     const from = String(q.get('from') || '').toLowerCase(), action = String(q.get('do') || '').toLowerCase();
     if (action === 'restore' && /^[\w-]{3,}$/.test(q.get('file') || '')) { try { sessionStorage.setItem(RESTORE, q.get('file')); } catch {} history.replaceState(null, '', location.pathname + '#more'); rt.handled = true; go('more'); return; }
+    if (action === 'take') {   // typed in Citrus and handed over by link: shown filled in, saved on his tap (or at once when Citrus's own outbox has it)
+      const it = IN.fromHash(location.hash), c = currentCar(), known = it && IN.ledger(c)[it.id]; history.replaceState(null, '', `${location.pathname}#dash`); rt.handled = rt.byLink = true; go('dash');
+      if (from === 'citrus') rt.fromCitrus = true;
+      if (!it) toast('That link from Citrus could not be read', 'err'); else if (!c?.model) toast('Add your car first, then send it again'); else if (known && known.s !== 'ask') toast(known.s === 'done' ? 'Already saved' : 'You took this one back');
+      else if ((rt.hub.outbox || []).includes(it.id)) setTimeout(() => { takeOutbox({ kind: 'outbox', items: [{ ...it, to: IN.APP }] }); render(); publishSoon(); }, 300); else setTimeout(() => citrusSheet(c, it), 300);
+      return;
+    }
+    if (action === 'open') { openById(String(q.get('id') || '')); if (from === 'citrus') rt.fromCitrus = true; rt.handled = rt.byLink = true; return; }
     if (from === 'citrus') { rt.fromCitrus = true; try { sessionStorage.setItem('autolime.fromCitrus', '1'); } catch {} }
     else { try { if (sessionStorage.getItem('autolime.fromCitrus')) rt.fromCitrus = true; } catch {} }
     const sm = /(?:^#|&)setup=([A-Za-z0-9_\-]+)/.exec(location.hash); let setup = null;
@@ -347,6 +363,7 @@ function classifyChanges(changes, w) {
     if (par.includes(w.me) && c.name === 'setup.json' && !c.trashed && !c.removed) plan.setup = true;
     if (par.includes(w.me) && (c.name === 'state.json' || isPart(c.name)) && (c.props?.rev || '') !== G.seenRev(c.name)) plan.state = true;
     if (w.mandarin && par.includes(w.mandarin) && c.name === 'shifts.json') plan.hub = true;
+    if (w.citrus && par.includes(w.citrus) && c.name === 'outbox.json') plan.hub = true;
     const tag = c.mimeType === 'application/vnd.google-apps.folder' && !c.trashed && !c.removed ? c.props?.citrusApp : '';
     if (tag && TAG_WATCH[tag] && c.id !== w[TAG_WATCH[tag]]) { G.forgetApp(tag); return null; }
   }
@@ -363,9 +380,18 @@ async function syncHub() {
   const sh = await G.readOtherFile(root, 'mandarin', 'shifts.json').catch(() => null);
   if (sh?.data) { if (R.set(sh.data)) { rt.hub.shiftsAt = sh.modifiedTime || ''; rt.hub.shiftsError = ''; } else rt.hub.shiftsError = 'Opus’s shifts.json could not be read'; }
   else rt.hub.shiftsError = 'Opus has not published shifts.json yet';
+  const box = await G.readOtherFile(root, 'citrus', 'outbox.json').catch(() => null); if (box?.data) { rt.hub.outbox = IN.idsIn(box.data); takeOutbox(box.data); }
   rt.hub.at = Date.now();
   if (!S().migrated) { const cal = await G.readOtherFile(root, 'calamansi', 'state.json').catch(() => null); if (cal?.data && !S().migrated) offerMigration(cal.data, 'Broom on Drive'); }
   saveHubCache();
+}
+/** What he typed in Citrus and confirmed there: saved without asking again, one quiet line, Undo (which keeps the ids known). */
+function takeOutbox(file) {
+  const c = currentCar(); if (!c?.model) return;
+  if (L.carList(S()).length > 1 && !localStorage.getItem('autolime.car')) return;   // several cars and none picked: wait, do not guess
+  const r = IN.takeAll(c, file); if (r.car === c) return;
+  store.update(s => L.saveCar(s, r.car));
+  if (r.said.length) toast(`From Citrus: ${r.said.slice(0, 3).join(', ')}${r.said.length > 3 ? ` and ${r.said.length - 3} more` : ''}`, 'ok', { ms: 9000, action: { label: 'Undo', run: () => { store.update(s => L.saveCar(s, r.ids.reduce((x, id) => IN.refuse(x, id, 'Undone in Vehicular'), { ...c, x: { ...(c.x || {}), cx: IN.ledger(r.car) } }))); render(); toast('Undone'); publishSoon(); } } });
 }
 let migrationOffered = false;
 function offerMigration(cal, source) {

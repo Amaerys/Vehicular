@@ -5,6 +5,7 @@ import * as L from './car.js';
 import * as CC from './carcare.js';
 import * as CI from './checkin.js';
 import * as PH from './photos.js';
+import * as IN from './citrus-in.js';
 import { ctx, S, field, dmy, kmT, putCar, undoToast, ic, pic } from './ui-kit.js';
 
 const SKIP = 'autolime.ask.skip', SEEN = 'autolime.opened';
@@ -49,6 +50,24 @@ function askKm(c, now) {
   return [h('div', { class: 'ck-q' }, 'What does the odometer say?'), h('div', { class: 'small muted' }, p ? `From your photo of ${dmy(p.date)}: type the number you see.` : 'One number, and every part counts down by km. In the car later? Take a photo and type it at home.'), pic,
     h('div', { class: 'ck-row km' }, inp, h('button', { class: 'btn primary ck-btn', onClick: save }, 'Save')),
     p ? null : h('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onClick: async () => { if (await ctx.takePhoto({ kind: 'odometer', car: c.id, note: 'Odometer' })) ctx.render(); } }, ic('camera', 'Photo of the dash'))];
+}
+/** One item typed in Citrus, filled in, for him to look at and save. */
+export function citrusSheet(c, it) {
+  const d = it.data, num = (v, label, ph) => h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: v || '', placeholder: ph || '', 'aria-label': label });
+  const date = h('input', { type: 'date', value: it.date, max: keyOf(new Date()) }), km = num(d.km, 'Odometer (km)', 'km'), sar = num(d.sar, 'Paid (SAR)', 'SAR'), litres = num(d.litres, 'Litres', d.sar ? `≈ ${Math.round(d.sar / IN.litrePrice(c))}` : 'litres'), title = h('input', { maxlength: 80, value: d.title || '', 'aria-label': 'What was done' }), place = h('input', { maxlength: 60, value: d.place || '', placeholder: 'workshop', 'aria-label': 'Where' }), err = h('div', { class: 'err', role: 'alert' }, IN.ledger(c)[it.id]?.why || '');
+  const save = () => {
+    const item = IN.clean({ id: it.id, to: IN.APP, type: it.type, date: date.value, data: { ...d, km: +km.value, sar: +sar.value, litres: +litres.value, title: title.value, place: place.value } }); if (!item) { err.textContent = it.type === 'odo' ? 'Type the km on the dash' : it.type === 'fuel' ? 'Type the money or the litres' : 'What was done?'; return; }
+    const before = S(), r = IN.take(c, item, { sure: true }); if (r.s !== 'done') { err.textContent = r.say || 'Already saved'; return; }
+    putCar(r.car); close(); ctx.render(); ctx.publishSoon?.(); toast(`Saved: ${r.say}`, 'ok', { action: { label: 'Undo', run: () => { const was = before.cars[c.id]; putCar(IN.refuse(was, it.id, 'Undone in Vehicular')); ctx.render(); toast('Undone'); } } });
+  };
+  const { close } = ctx.sheet([h('h2', {}, ic(it.type === 'fuel' ? 'fuel' : it.type === 'service' ? 'wrench' : 'gauge', 'From Citrus')), it.type === 'service' ? field('What was done', title) : null,
+    it.type === 'odo' ? null : h('div', { class: 'grid2' }, field('Paid (SAR)', sar), it.type === 'fuel' ? field('Litres', litres) : field('Where', place)), h('div', { class: 'grid2' }, field('Odometer (km)', km), field('Date', date)), err,
+    h('div', { class: 'row wrap sh-foot' }, h('button', { class: 'btn primary grow', onClick: save }, 'Save'), h('button', { class: 'btn ghost', onClick: () => { putCar(IN.refuse(c, it.id)); close(); ctx.render(); } }, 'Not needed'))]);
+}
+/** What came from Citrus and did not fit by itself: a line each, one tap to look. */
+export function citrusCard(c) {
+  const list = IN.asking(c); if (!list.length) return null;
+  return h('div', { class: 'card' }, h('div', { class: 'title' }, 'From Citrus'), h('div', { class: 'rows' }, list.map(x => h('button', { class: 'item', onClick: () => citrusSheet(c, x.item) }, h('span', { class: 'im' }, h('span', { class: 'in' }, x.item.data.title || (x.item.type === 'fuel' ? 'Fuel' : `${x.item.data.km.toLocaleString('en')} km`)), h('span', { class: 'id' }, x.why)), h('span', { class: 'arrow' }, '→')))));
 }
 /** Save a typed reading; when it looks wrong, say so and offer the way out (a typo last time must not block today's). */
 export function saveReading(c, value, date = keyOf(new Date())) {
