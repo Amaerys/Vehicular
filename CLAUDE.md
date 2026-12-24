@@ -11,6 +11,7 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - Screens: `ui-dash.js`, `ui-service.js`, `ui-fuel.js`, `ui-papers.js`, `ui-trip.js`, `ui-garage.js`, `ui-checkin.js`, `ui-extras.js`; `ui-sheets.js` holds every sheet (`visitSheet`, `fuelSheet`, `renewSheet`, `carSheet`, `accidentSheet`…); `ui-kit.js` the shared pieces.
 - `store.js` (state, clean-up, merge), `devstore.js` (IndexedDB, two slots), `cloudparts.js` (the split on Drive), `google.js` (sign-in and Drive), `photos.js`, `hub.js` (what Citrus reads), `migrate.js` (once, from Broom), `roster.js` (shifts from Opus).
 - `docs/sw.js`: offline copy. `tools/icons.mjs` redraws the PNG icons from `docs/icons/icon.svg`. `design/`: logo candidates.
+- `docs/js/feedback.js` (24/12/2026, shared by all the apps, the same file everywhere): "Needs a fix or an idea", the last thing in Settings and a row in the hold menus. It keeps a line (and a picture) here and sends it to the owner's own Drive, tag `citrusFeedback`; Claude reads it only when the owner asks. The apps never call Claude. Its key is `autolime.feedback`.
 
 ## 3. Run, test, release
 - Look at it: `cd docs && python3 -m http.server 8080`, open http://localhost:8080/.
