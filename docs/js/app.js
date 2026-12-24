@@ -35,9 +35,10 @@ import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
 import { startLogoPlay } from './logoplay.js';
 import { keepTyping, holdTyping, giveBack } from './typing.js';
+import { drawSign } from './syncsign.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '3.4.1';
+export const VERSION = '3.4.2';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -240,8 +241,7 @@ function applyTheme() { const u = getUi(), r = document.documentElement; r.datas
 // ---------------- sync ----------------
 function renderSync() {
   const dot = $('#syncDot'), txt = $('#syncText'), signed = G.isSignedIn(), top = G.showTop($('#btnReconnect'), $('#btnRefresh'), { signedIn: signed, before: G.wasSignedIn(), syncing: rt.syncing });
-  dot.className = 'sync ' + (rt.syncing || top.word === 'Syncing…' ? 'busy' : signed && rt.online ? 'on' : '');
-  txt.textContent = !rt.online ? 'offline' : rt.syncing || top.word === 'Syncing…' ? 'syncing…' : '';
+  drawSign(dot, txt, { online: rt.online, signed, before: G.wasSignedIn(), syncing: rt.syncing || top.word === 'Syncing…', saving: !!saving, dirty: rt.saveDirty, waiting: (S().outbox || []).length, problems: rt.lastProblems || [] }, '');
   return top;
 }
 let saveTimer = null, saving = null;
@@ -250,7 +250,7 @@ const DIRTY_KEY = 'autolime.drive.dirty';
 const markDirty = (on) => { rt.saveDirty = on; try { on ? localStorage.setItem(DIRTY_KEY, '1') : localStorage.removeItem(DIRTY_KEY); } catch {} };
 function scheduleRemoteSave() {
   if (!G.wasSignedIn()) return;
-  markDirty(true); clearTimeout(saveTimer);
+  markDirty(true); renderSync(); clearTimeout(saveTimer);
   if (!G.isSignedIn() || !rt.online) return;
   saveTimer = setTimeout(() => withDriveLock(() => saveStateNow()).catch(e => { console.warn('remote save failed', e.message); retryLater([e.message]); }), 2500);
 }
@@ -268,7 +268,7 @@ async function saveStateNow() {
     }
     if (!rt.saveDirty) markDirty(false);
     rt.lastSave = Date.now();
-  })().finally(() => { saving = null; });
+  })().finally(() => { saving = null; renderSync(); }); renderSync();
   return saving;
 }
 function stripForRemote(s) { const { outbox, google, ...rest } = s; return rest; }

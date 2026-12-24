@@ -76,3 +76,5 @@ Plain ES modules in `docs/`, no build step, no dependencies (`docs/vendor/pdfjs`
 - 2.2 (23/12/2026): the calm return (`checkin.js`, `ui-checkin.js`), light jobs, dates for Citrus. `test/checkin.mjs`.
 
 `docs/js/typing.js` is the same file in seven apps (Citrus tests it for all: `../citrus-maxima/test/typing.mjs`): a redraw goes between `holdTyping(el)` and its answer, and every new sheet calls `giveBack(box)`. Change it in all of them or in none.
+
+`docs/js/syncsign.js` (the same file in seven apps, test: `../citrus-maxima/test/sign.mjs`): the sync sign is green only when Drive has everything; a ring means not sent yet, red means the last try failed.
