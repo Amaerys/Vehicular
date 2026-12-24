@@ -34,9 +34,10 @@ import { renderGarage, garagePart, quoteSheet, partSheet } from './ui-garage.js'
 import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
 import { startLogoPlay } from './logoplay.js';
+import { keepTyping, holdTyping, giveBack } from './typing.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '3.4.0';
+export const VERSION = '3.4.1';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -201,6 +202,7 @@ function render() {
   applyTabs(CZ.custom(S()));
   const fn = { dash: renderDash, service: renderService, fuel: renderFuel, papers: renderPapers, trip: renderTrip, garage: renderGarage, more: renderMore }[rt.view] || renderDash;
   const el = $(`#view-${rt.view}`); if (!el) return;
+  const typing = holdTyping(el);   // a redraw while you type leaves the box as it is
   const y = window.scrollY, focusCode = document.activeElement?.classList?.contains('code-in');
   let body; try { body = fn(); } catch (e) { console.error(e); body = crashCard(e); }
   el.replaceChildren(...[backBar(), authBanner(), body].flat(Infinity).filter(Boolean));
@@ -209,6 +211,7 @@ function render() {
   if (focusCode) el.querySelector('.code-in')?.focus();
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   const pt = document.getElementById('pageTitle'), d = new Date(); if (pt) pt.textContent = `${DAY_NAMES[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+  typing(); giveBack(el);
 }
 // The paper fold on a card's corner shrinks it to its title (as in Opus); a press on the title opens it again. Remembered on this device.
 const FOLD_KEY = 'autolime.folded';
@@ -506,7 +509,7 @@ function sheet(content) {
   const box = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', tabindex: '-1' }, h('div', { class: 'handle' }), x, ...[content].flat());
   const title = box.querySelector('h2'); if (title) { title.id ||= 'sh-' + uid(); box.setAttribute('aria-labelledby', title.id); } else box.setAttribute('aria-label', 'Details');
   box.addEventListener('input', (e) => { if (e.target.matches?.('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file])')) bg.dataset.dirty = '1'; });
-  bg.append(box); document.body.append(bg); sheetOpeners.set(bg, opener);
+  bg.append(box); document.body.append(bg); sheetOpeners.set(bg, opener); giveBack(box);
   const close = () => bg.remove();
   queueMicrotask(() => { if (!bg.isConnected || box.contains(document.activeElement)) return; const f = box.querySelector('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([data-nofocus]), textarea, select'); (f && !matchMedia('(hover: none)').matches ? f : box).focus({ preventScroll: true }); });
   return { close, box };
@@ -645,10 +648,11 @@ function cloudCard() {
       row(true, 'Two devices at once', 'changes merge record by record; nothing is overwritten')),
     h('div', { class: 'row wrap', style: { marginTop: '10px' } }, G.isSignedIn() ? h('button', { class: 'btn sm primary', onClick: () => refreshAll(true) }, '↻ Save & check now') : null, G.isSignedIn() ? h('button', { class: 'btn sm', onClick: backupsSheet }, '⟲ Backups') : null, h('button', { class: 'btn sm', onClick: downloadBackup }, ic('download', 'Download a copy'))));
 }
+const czOpen = new Map();   // the parts of Customise you opened stay open when the page is drawn again
 function customiseCard() {
   const c = CZ.custom(S()), set = (part, patch) => store.update(s => CZ.setCustom(s, part, patch));
   const chip = (on, label, onClick) => h('button', { class: `chip ${on ? 'sel' : ''}`, 'aria-pressed': on ? 'true' : 'false', onClick }, label);
-  const sec = (title, sub, open, ...kids) => h('details', { class: 'cz-sec', open }, h('summary', {}, h('b', {}, title), h('small', {}, sub)), ...kids);
+  const sec = (title, sub, open, ...kids) => h('details', { class: 'cz-sec', open: czOpen.get(title) ?? open, onToggle: (e) => czOpen.set(title, e.currentTarget.open) }, h('summary', {}, h('b', {}, title), h('small', {}, sub)), ...kids);
   return h('div', { class: 'card' }, h('div', { class: 'title' }, 'Customise'), h('div', { class: 'tiny dim' }, 'Synced to all your devices.'),
     sec('Look', 'accent, spacing, motion, celebrations', true,
       h('div', { class: 'cz-accents', role: 'radiogroup', 'aria-label': 'Accent colour' }, CZ.ACCENTS.map(([id, l, hex]) => h('button', { class: `cz-acc ${c.look.accent === id ? 'sel' : ''}`, role: 'radio', 'aria-checked': String(c.look.accent === id), style: { '--c': hex }, onClick: () => set('look', { accent: id }) }, h('i'), l))),
@@ -728,5 +732,7 @@ function eraseSheet() {
 }
 
 window.__autolime = { refreshAll, checkSetup, publish, saveStateNow, pullState, store, G, R, rt, VERSION, HUB, L, CC, GA, PH };   // for the console and the tests
-startLogoPlay({ home: () => go('dash'), atHome: () => rt.view === 'dash' });   // the logo plays, the name goes home
+
+  keepTyping('autolime', (t) => toast(t, 'ok'));
+  startLogoPlay({ home: () => go('dash'), atHome: () => rt.view === 'dash' });   // the logo plays, the name goes home
 boot();

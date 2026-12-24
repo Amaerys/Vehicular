@@ -16,7 +16,7 @@ export const daysUntil = (key, now = new Date()) => isKey(key) ? Math.round((fro
 // ───────────────────────── the car
 // Saudi papers: istimara (registration), fahas (periodic inspection, MVPI), and the insurance. Renewals are done in Absher /
 // the inspection centres; Vehicular only remembers the dates.
-export const CAR_PAPERS = [['istimara', 'Istimara (registration)', 'page', 30], ['fahas', 'Fahas (inspection)', 'gauge', 30], ['insurance', 'Insurance', 'shield', 21]];
+export const CAR_PAPERS = [['istimara', 'Istimara (registration)', 'page', 30], ['fahas', 'Fahas (inspection)', 'gauge', 30], ['insurance', 'Insurance', 'shield', 30]];
 export function saveCar(s, c, now = new Date()) {
   const name = txt(c.name, 40); if (!name) return s; const id = c.id || 'c' + uid();
   const car = { id, name, icon: txt(c.icon, 8) || 'car', ...Object.fromEntries(CAR_PAPERS.map(([k]) => [k, isKey(c[k]) ? c[k] : ''])),

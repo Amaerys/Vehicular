@@ -42,7 +42,7 @@ export function buildDates(s, now = new Date()) {
   const t = keyOf(now), max = keyOf(addDays(now, 400)), out = [], base = SITE_URL;
   const add = (id, title, date, kind, lead, act) => { if (date && date >= t && date <= max) out.push({ id: id.slice(0, 60), title: title.slice(0, 60), date, kind, lead, url: `${base}?do=${act}` }); };
   for (const c of L.carList(s)) {
-    for (const [k, title, kind, lead] of [['istimara', 'Renew the istimara', 'paper', 30], ['fahas', 'Fahas inspection', 'paper', 30], ['insurance', 'Car insurance ends', 'paper', 21]]) add(`${k}-${c.id}`, `${title}: ${c.name}`, c[k], kind, lead, 'papers');
+    for (const [k, title, kind, lead] of [['istimara', 'Renew the istimara', 'paper', 30], ['fahas', 'Fahas inspection', 'paper', 30], ['insurance', 'Car insurance ends', 'paper', 30]]) add(`${k}-${c.id}`, `${title}: ${c.name}`, c[k], kind, lead, 'papers');
     if (c.plan?.date) add(`plan-${c.id}`, `Service day: ${c.name}`, c.plan.date, 'service', 1, 'service');
     if (c.trip?.date && !c.trip.closed) add(`trip-${c.id}`, c.trip.name || 'Road trip', c.trip.date, 'plan', 7, 'trip');
     if (c.model) for (const st of CC.plan(c, now)) if (DATED.includes(st.id) && st.date && !c.plan?.items?.includes(st.id)) {
@@ -115,7 +115,7 @@ export function buildStatus(s, now = new Date()) {
 
   const odo = CC.odoNow(car, now), kpd = CC.kmPerDay(car), cost = CC.costs(car, now), month = M.summary(car, now);
   const metrics = [
-    { key: 'km-week', label: 'km this week', value: kpd ? Math.round(kpd * 7) : 0, unit: 'km', date: t },
+    { key: 'km-week', label: 'km a week, on average', value: kpd ? Math.round(kpd * 7) : 0, unit: 'km', date: t },
     { key: 'l100', label: 'Fuel use', value: cost.l100 || 0, unit: 'L/100 km', date: t },
     { key: 'sar-month', label: 'On the car this month', value: month.month, unit: 'SAR', date: t },
   ];

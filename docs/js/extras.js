@@ -78,9 +78,13 @@ export const TREAD_LEGAL = 1.6, TREAD_NEW = 8;
 /** No sticker typed in yet: under this a cold tyre is low on any version of the car. */
 export const LOW_PSI = 29;
 export const psiFor = (c) => c.x?.sticker || 0;
+/** When one of these jobs was last done ('' = never): a reading from before it says nothing about the new part (a new battery still read
+ *  "weak", and pumped tyres "do not drive on it", until the next measurement). */
+export const lastDone = (c, ...items) => (c.log || []).filter(v => v.items?.some(i => items.includes(i))).reduce((d, v) => (v.date > d ? v.date : d), '');
+const since = (list, d) => (list || []).filter(r => !d || (r.date || '') > d);
 /** The lowest tread at each reading, and when it will reach the legal 1.6 mm at the rate seen so far. */
 export function treadForecast(c, now = new Date()) {
-  const pts = (c.x?.tyreLog || []).map(r => ({ date: r.date, mm: Math.min(...Object.values(r.tread || {})) })).filter(p => Number.isFinite(p.mm));
+  const pts = since(c.x?.tyreLog, lastDone(c, 'tyres')).map(r => ({ date: r.date, mm: Math.min(...Object.values(r.tread || {})) })).filter(p => Number.isFinite(p.mm));
   if (!pts.length) return null;
   const last = pts[pts.length - 1], out = { mm: last.mm, date: last.date, state: last.mm <= 2 ? 'late' : last.mm <= 3 ? 'soon' : 'ok', points: pts };
   const first = pts[0], days = (fromKey(last.date) - fromKey(first.date)) / 864e5;
@@ -92,10 +96,11 @@ export function treadForecast(c, now = new Date()) {
   return out;
 }
 /** A tyre so low that driving on it heats and tears it. */
-export const veryLow = (c) => { const r = [...(c.x?.tyreLog || [])].reverse().find(x => Object.keys(x.psi || {}).length); return !!r && Object.values(r.psi).some(v => v && v < 24); };
+const psiLog = (c) => since(c.x?.tyreLog, lastDone(c, 'tyres', 'tyrePressure'));
+export const veryLow = (c) => { const r = [...psiLog(c)].reverse().find(x => Object.keys(x.psi || {}).length); return !!r && Object.values(r.psi).some(v => v && v < 24); };
 /** Pressure readings that need air: more than 3 psi under the sticker, or 3 psi apart on one axle. */
 export function pressureIssues(c) {
-  const r = [...(c.x?.tyreLog || [])].reverse().find(x => Object.keys(x.psi || {}).length); if (!r) return [];
+  const r = [...psiLog(c)].reverse().find(x => Object.keys(x.psi || {}).length); if (!r) return [];
   const rec = psiFor(c), out = [];
   for (const w of WHEELS) if (rec && r.psi[w] && r.psi[w] < rec - 3) out.push(`${WHEEL_NAME[w]} ${r.psi[w]} psi (should be ${rec})`); else if (!rec && r.psi[w] && r.psi[w] < LOW_PSI) out.push(`${WHEEL_NAME[w]} ${r.psi[w]} psi, too low for this car`);
   for (const [a, b] of [['FL', 'FR'], ['RL', 'RR']]) if (r.psi[a] && r.psi[b] && Math.abs(r.psi[a] - r.psi[b]) > 3) out.push(`${WHEEL_NAME[a]} and ${WHEEL_NAME[b]} differ by ${r1(Math.abs(r.psi[a] - r.psi[b]))} psi`);
@@ -105,7 +110,7 @@ export function pressureIssues(c) {
 // ───────────────────────── battery
 /** Resting voltage (engine off a few hours): 12.6+ good, 12.4–12.6 fair, under 12.4 weak. A drop of 0.2 V over the last three readings warns early. */
 export function batteryState(c) {
-  const b = c.x?.battery || []; if (!b.length) return null;
+  const b = since(c.x?.battery, lastDone(c, 'batteryNew')); if (!b.length) return null;
   const last = b[b.length - 1], v = last.v, state = v >= 12.6 ? 'good' : v >= 12.4 ? 'fair' : 'weak';
   const prev = b.slice(-3)[0], falling = b.length >= 3 && prev.v - v >= 0.2;
   return { v, date: last.date, state, falling, word: state === 'good' ? 'Good' : state === 'fair' ? 'Getting tired' : 'Weak — test it at a battery shop', tone: state === 'good' && !falling ? 'good' : state === 'weak' ? 'late' : 'soon' };

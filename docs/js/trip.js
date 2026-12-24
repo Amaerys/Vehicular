@@ -46,9 +46,9 @@ export function fuelPlan(leg, l100 = 7.5, tank = 70) {
   return { every: half, stops: leg.km > half ? Math.ceil(leg.km / half) - 1 : 0, litres, fillBefore: leg.km > half * 0.6 };
 }
 /** Plain driving advice for a leg by its length. */
-export function legTip(leg) {
+export function legTip(leg, plan = fuelPlan(leg)) {
   if (leg.km >= 700) return 'Long day: start early, rest every 2 hours, fill up at half a tank.';
-  if (leg.km >= 400) return 'Fill up before you leave and once on the way; one proper rest stop.';
+  if (leg.km >= 400) return `Fill up before you leave${plan.stops ? ` and ${plan.stops === 1 ? 'once' : `${plan.stops} times`} on the way` : ''}; one proper rest stop.`;
   if (leg.km >= 150) return 'Leave with at least half a tank.';
   return '';
 }

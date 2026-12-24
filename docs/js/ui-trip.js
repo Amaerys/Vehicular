@@ -56,7 +56,7 @@ function legsCard(c, t, fu) {
   const l100 = fu?.l100 || 7.5, tank = ctx.tank?.() || 70;
   const toggle = (i) => { const legs = t.legs.map((l, j) => j === i ? { ...l, done: !l.done } : l); putCar({ ...c, trip: { ...t, legs } }); ctx.render(); };
   return h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'title' }, `Legs · ${t.legs.length}`), h('span', { class: 'tiny dim' }, 'tap a stop when you get there')),
-    h('div', { class: 'legs' }, t.legs.map((l, i) => { const fp = TR.fuelPlan(l, l100, tank), tip = TR.legTip(l);
+    h('div', { class: 'legs' }, t.legs.map((l, i) => { const fp = TR.fuelPlan(l, l100, tank), tip = TR.legTip(l, fp);
       return h('div', { class: `leg ${l.done ? 'done' : ''}` }, h('button', { class: 'dot', 'aria-label': `${l.done ? 'Not yet at' : 'Arrived at'} ${l.to}`, 'aria-pressed': String(!!l.done), onClick: () => toggle(i), style: { cursor: 'pointer', padding: 0 } }, l.done ? '✓' : String(i + 1)),
         h('div', {}, h('div', { class: 'lt' }, `${l.from} → ${l.to}`), h('div', { class: 'ls' }, [l.day ? dmy(l.day) : '', tip].filter(Boolean).join(' · ')), fp.stops ? h('div', { class: 'fuel' }, ic('fuel', `fill up before you leave${fp.stops ? ` and ${fp.stops === 1 ? 'once' : `${fp.stops} times`} on the way (every ~${fp.every} km)` : ''}`)) : fp.fillBefore ? h('div', { class: 'fuel' }, ic('fuel', 'leave with a full tank')) : null),
         h('div', { class: 'lk' }, l.km ? `${l.km.toLocaleString('en')}` : '?', h('small', {}, l.hrs ? `km · ${l.hrs} h` : 'km'))); })));
