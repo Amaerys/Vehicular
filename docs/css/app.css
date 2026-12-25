@@ -618,3 +618,5 @@ html[data-lp-on] [data-lp="logo"] svg { opacity: 0 !important; }
   .dash-grid > div:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-grid > div:last-child > .tiles { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) and (max-width: 1599px) { .view > .life { column-span: all; } }   /* it has two columns of its own; inside one of the page's two they were too thin */
+/* a fold corner that reaches over the top edge of its card keeps Chromium from starting a new column with that card: the right half of Service stayed empty */
+@media (min-width: 900px) { .view .life > .card > .fold-x { top: 0; right: 0; } }
