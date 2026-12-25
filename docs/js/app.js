@@ -36,10 +36,11 @@ import { startUpdates, checkNow } from './updates.js';
 import { checkBackup, describeCounts } from './backup-check.js';
 import { startLogoPlay } from './logoplay.js';
 import { keepTyping, holdTyping, giveBack } from './typing.js';
+import { onTurn } from './turn.js';
 import { drawSign } from './syncsign.js';
 import { h, toast, keyOf, addDays, startOfDay, fromKey, fmtDate, DAY_NAMES, MONTHS, uid } from './util.js';
 
-export const VERSION = '3.5.0';
+export const VERSION = '3.6.0';
 const CITRUS_URL = 'https://citrus.citrusgrove.dev/';
 const CALAMANSI_URL = 'https://broom.citrusgrove.dev/';   // the home app, now called Broom (ids stay calamansi)
 
@@ -79,6 +80,7 @@ async function boot() {
   });
   window.addEventListener('online', () => { rt.online = true; renderSync(); setTimeout(() => { if (G.isSignedIn()) refreshAll(false); }, 1500); });   // back online: save what waited
   window.addEventListener('offline', () => { rt.online = false; renderSync(); });
+  onTurn([], () => {});   // no page is drawn differently by its width; this only keeps the card in view when the tablet is turned
   initKit({ S, update: (fn) => store.update(fn), sheet, render: () => render(), go, tab: () => rt.view, undoTo, cheer, checkSetup: () => checkSetup(true), migrateNow,
     itemSheet: SH.itemSheet, partSheet, quoteSheet, takePhoto, photoUrl, binPhoto, calendarForPlan, calendarForPapers, signedIn: () => G.isSignedIn(),
     daysOff: (a, b) => HUB.daysOff(a, b), workDays: (a, b) => HUB.workDays(a, b), rotaEnd: () => R.coverEnd(), tank: () => CZ.custom(S()).car.tank });
