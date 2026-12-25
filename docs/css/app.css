@@ -596,7 +596,8 @@ html[data-lp-on] [data-lp="logo"] svg { opacity: 0 !important; }
 
 /* ───────── the tablet (25/12/2026: a Galaxy Tab S8 Ultra is 1480 x 924 sideways, 924 x 1480 upright, about 735 and 985 in split screen).
    Everything here is between 900 and 1399 px or for fingers, so the phone and the monitor keep their own page. Sideways it has the page of 1400 px. */
-@media (min-width: 900px) and (max-width: 1199px) {   /* upright: the menu is a slim column of pictures with their names */
+/* A phone turned sideways is about 915 x 412: every rule from 900 px also asks for 600 px of height, or for 970 px of width (the tablet with its keyboard open is low too). */
+@media (min-width: 900px) and (min-height: 600px) and (max-width: 1199px), (min-width: 970px) and (max-width: 1199px) {   /* upright: the menu is a slim column of pictures with their names */
   body { padding-left: 94px; } main { padding: 16px 20px 40px; }
   nav.tabs { width: 94px; padding: 92px 8px 14px; gap: 6px; }
   nav.tabs button { grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 4px; min-height: 64px; padding: 8px 2px; font-size: 12.5px; }
@@ -606,10 +607,10 @@ html[data-lp-on] [data-lp="logo"] svg { opacity: 0 !important; }
   #toasts { left: calc(50% + 47px); }
   .cl-name { font-size: 1.55rem; } .stage-top .ksa-plate { zoom: .8; } .hero > .stage { min-height: 380px; }
 }
-@media (min-width: 900px) and (max-width: 1199px) and (max-height: 520px) {   /* a phone held sideways */
+@media (min-width: 970px) and (max-width: 1199px) and (max-height: 520px) {   /* half the tablet with the keyboard open */
   nav.tabs { padding-top: 60px; overflow-y: auto; gap: 2px; } nav.tabs button { min-height: 46px; padding: 3px 2px; } .rail-brand.rail-brand.rail-brand { top: 8px; } .rail-brand.rail-brand .mark { width: 28px; height: 28px; }
 }
-@media (min-width: 900px) and (max-width: 1399px) {   /* two columns of cards, as from 1400 px */
+@media (min-width: 900px) and (min-height: 600px) and (max-width: 1399px), (min-width: 970px) and (max-width: 1399px) {   /* two columns of cards, as from 1400 px */
   .view.active { column-count: 2; column-gap: var(--gap); } #view-dash.active { column-count: 1; }
   .view > * { break-inside: avoid; } .view > .card, .view > details.card { display: inline-block; width: 100%; vertical-align: top; }
   .view > :is(.view-head, h1, .chips, .cluster, .garage-tiles, .seg, .back-bar, .banner, .dash-grid, .wide) { column-span: all; }
@@ -617,6 +618,6 @@ html[data-lp-on] [data-lp="logo"] svg { opacity: 0 !important; }
   .dash-grid { display: grid; gap: var(--gap); align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-grid > div { display: grid; gap: var(--gap); align-content: start; } .dash-grid > div > * { margin-bottom: 0; }
   .dash-grid > div:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-grid > div:last-child > .tiles { grid-column: 1 / -1; }
 }
-@media (min-width: 900px) and (max-width: 1599px) { .view > .life { column-span: all; } }   /* it has two columns of its own; inside one of the page's two they were too thin */
+@media (min-width: 900px) and (min-height: 600px) and (max-width: 1599px), (min-width: 970px) and (max-width: 1599px) { .view > .life { column-span: all; } }   /* it has two columns of its own; inside one of the page's two they were too thin */
 /* a fold corner that reaches over the top edge of its card keeps Chromium from starting a new column with that card: the right half of Service stayed empty */
-@media (min-width: 900px) { .view .life > .card > .fold-x { top: 0; right: 0; } }
+@media (min-width: 900px) and (min-height: 600px), (min-width: 970px) { .view .life > .card > .fold-x { top: 0; right: 0; } }
